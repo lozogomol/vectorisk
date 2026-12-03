@@ -12,6 +12,7 @@ import '../../welcome/fondo/fondo.css';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
 import { Plus, Minus, Menu, Map as MapIcon, ChevronLeft, ChevronRight, Cloud, MapPin, TrendingUp } from 'lucide-react';
 import { ICONO } from '../../shared/iconos';
+import { API_URL } from '../../../shared/config';
 
 const radarMarker = new L.divIcon({
   className: 'radar-marker-wrapper',
@@ -185,7 +186,7 @@ const [vistaActual, setVistaActual] = useState('geografia');
 
         try {
           // AQUI ESTA LA CORRECCIÓN MÁGICA: bolivia/bolivia/
-          const response = await fetch('http://localhost:8000/bolivia/bolivia/', {
+          const response = await fetch(`${API_URL}/bolivia/bolivia/`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

@@ -2,7 +2,7 @@ import os
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import AllowAny
+from usuarios.autenticacion import TokenFirmadoAuthentication, EsSuperAdmin
 from django.http import FileResponse, Http404
 from .models import RegistroBackup
 from .services import (
@@ -15,7 +15,8 @@ from .services import (
 )
 
 class BackupsListView(APIView):
-    permission_classes = [AllowAny]
+    authentication_classes = [TokenFirmadoAuthentication]
+    permission_classes = [EsSuperAdmin]
 
     def get(self, request):
         # Asegurar verificación de respaldo de 2h al consultar
@@ -77,7 +78,8 @@ class BackupsListView(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class BackupDetailView(APIView):
-    permission_classes = [AllowAny]
+    authentication_classes = [TokenFirmadoAuthentication]
+    permission_classes = [EsSuperAdmin]
 
     def delete(self, request, pk):
         ip = request.META.get('REMOTE_ADDR', '127.0.0.1')
@@ -93,7 +95,8 @@ class BackupDetailView(APIView):
             return Response({'success': False, 'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class BackupDownloadView(APIView):
-    permission_classes = [AllowAny]
+    authentication_classes = [TokenFirmadoAuthentication]
+    permission_classes = [EsSuperAdmin]
 
     def get(self, request, pk):
         try:
@@ -111,7 +114,8 @@ class BackupDownloadView(APIView):
             raise Http404("Respaldo no encontrado.")
 
 class BackupRestoreView(APIView):
-    permission_classes = [AllowAny]
+    authentication_classes = [TokenFirmadoAuthentication]
+    permission_classes = [EsSuperAdmin]
 
     def post(self, request, pk):
         ip = request.META.get('REMOTE_ADDR', '127.0.0.1')

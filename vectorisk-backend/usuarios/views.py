@@ -4,6 +4,7 @@ from rest_framework import status
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from .models import PerfilUsuario
+from .autenticacion import crear_token
 
 class RegistroView(APIView):
     def post(self, request):
@@ -61,7 +62,8 @@ class AccesoView(APIView):
                 PerfilUsuario.objects.create(user=user, rol=role)
                 
             return Response({
-                'mensaje': 'Acceso concedido', 
+                'mensaje': 'Acceso concedido',
+                'token': crear_token(user),
                 'user': {
                     'nombre': user.first_name,
                     'correo': user.email,

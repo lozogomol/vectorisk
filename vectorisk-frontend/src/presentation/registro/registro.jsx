@@ -4,7 +4,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import './registro.css';
 import '../welcome/fondo/fondo.css';
 import '../welcome/fondo/barra.css';
-import SpaceGL from '../welcome/fondo/SpaceGL'; 
+import SpaceGL from '../welcome/fondo/SpaceGL';
+import { API_URL } from '../../shared/config';
 
 export default function Registro() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export default function Registro() {
     setCargando(true);
 
     try {
-      const response = await fetch('http://localhost:8000/usuarios/registro/', {
+      const response = await fetch(`${API_URL}/usuarios/registro/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)

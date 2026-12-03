@@ -1,5 +1,7 @@
-const API_URL = 'http://localhost:8000/explorar-vectores/';
-const FALLBACK_URL = 'http://localhost:8000/api/vectores/';
+import { API_URL as BASE_URL } from '../../../shared/config';
+
+const API_URL = `${BASE_URL}/explorar-vectores/`;
+const FALLBACK_URL = `${BASE_URL}/api/vectores/`;
 
 export async function obtenerVectores() {
   try {

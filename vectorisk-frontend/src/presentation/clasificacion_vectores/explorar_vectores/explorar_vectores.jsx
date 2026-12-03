@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import { useAuth } from '../../../contexts/AuthContext';
 import { obtenerVectores, crearVector, actualizarVector, eliminarVector } from './explorarVectoresService';
+import { API_URL } from '../../../shared/config';
 import '../../dashboard/Dashboard.css';
 import './explorar_vectores.css';
 
@@ -304,7 +305,7 @@ export default function ExplorarVectores() {
     if (typeof imgUrl !== 'string') return null;
     if (imgUrl.startsWith('http://') || imgUrl.startsWith('https://')) return imgUrl;
     const cleanPath = imgUrl.startsWith('/') ? imgUrl : `/${imgUrl}`;
-    return `http://localhost:8000${cleanPath}`;
+    return `${API_URL}${cleanPath}`;
   };
 
   // Helper para combinar enfermedades y sus tipos correspondientes

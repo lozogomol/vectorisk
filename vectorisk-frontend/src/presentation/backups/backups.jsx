@@ -5,7 +5,7 @@ import SharedDashboardBar from '../../shared/SharedDashboardBar';
 import '../dashboard/Dashboard.css';
 import './backups.css';
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
+import { API_URL as API_BASE_URL, cabeceraAuth } from '../../shared/config';
 
 export default function Backups() {
   const navigate = useNavigate();
@@ -30,7 +30,7 @@ export default function Backups() {
     try {
       setCargando(true);
       setError(null);
-      const res = await fetch(`${API_BASE_URL}/backups/`);
+      const res = await fetch(`${API_BASE_URL}/backups/`, { headers: cabeceraAuth() });
       const text = await res.text();
       let data;
       try {
@@ -39,7 +39,7 @@ export default function Backups() {
         throw new Error("Respuesta del servidor no válida (posible error de ruta).");
       }
       
-      if (!res.ok) throw new Error(data.error || `Error ${res.status} al obtener respaldos`);
+      if (!res.ok) throw new Error(data.error || data.detail || `Error ${res.status} al obtener respaldos`);
       setBackups(data.backups || []);
       setPaginaActual(1);
     } catch (err) {
@@ -56,7 +56,7 @@ export default function Backups() {
       setMensaje(null);
       const res = await fetch(`${API_BASE_URL}/backups/`, { 
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...cabeceraAuth() },
       });
       const text = await res.text();
       let data;
@@ -66,7 +66,7 @@ export default function Backups() {
         throw new Error("Respuesta del servidor no válida.");
       }
       
-      if (!res.ok || !data.success) throw new Error(data.error || 'No se pudo generar la copia.');
+      if (!res.ok || !data.success) throw new Error(data.error || data.detail || 'No se pudo generar la copia.');
       setMensaje(`Respaldo generado exitosamente.`);
       await cargarBackups();
     } catch (err) {
@@ -85,7 +85,7 @@ export default function Backups() {
     try {
       setDescargando(true);
       setError(null);
-      const res = await fetch(`${API_BASE_URL}/backups/${ultimo.id}/descargar/`);
+      const res = await fetch(`${API_BASE_URL}/backups/${ultimo.id}/descargar/`, { headers: cabeceraAuth() });
       if (!res.ok) throw new Error('Error al descargar el archivo del servidor.');
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);

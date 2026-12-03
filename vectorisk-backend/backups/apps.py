@@ -10,6 +10,9 @@ class BackupsConfig(AppConfig):
     verbose_name = 'Gestión de Respaldos (Backups)'
 
     def ready(self):
+        # El planificador solo corre si se activa explícitamente (en Render queda apagado)
+        if os.environ.get('ENABLE_BACKUP_SCHEDULER', 'False').lower() != 'true':
+            return
         # Iniciar el planificador en segundo plano solo en el proceso principal de Django
         if os.environ.get('RUN_MAIN') == 'true' or os.environ.get('WERKZEUG_RUN_MAIN') == 'true' or not settings.DEBUG:
             iniciar_demonio_backups_2h()

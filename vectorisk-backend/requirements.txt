@@ -52,3 +52,5 @@ webencodings==0.6.1
 xhtml2pdf==0.2.19
 yarl==1.24.5
 gunicorn==27.0.1
+dj-database-url==3.1.2
+whitenoise==6.12.0

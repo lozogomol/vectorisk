@@ -5,6 +5,7 @@ import './acceso.css';
 import '../welcome/fondo/fondo.css';
 import '../welcome/fondo/barra.css';
 import SpaceGL from '../welcome/fondo/SpaceGL';
+import { API_URL } from '../../shared/config';
 
 export default function Acceso() {
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ export default function Acceso() {
     setCargando(true);
 
     try {
-      const response = await fetch('http://localhost:8000/usuarios/acceso/', {
+      const response = await fetch(`${API_URL}/usuarios/acceso/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
@@ -38,6 +39,9 @@ export default function Acceso() {
           setRole(data.user.role);
           localStorage.setItem('vectorisk_role', data.user.role);
           localStorage.setItem('vectorisk_user', JSON.stringify(data.user));
+        }
+        if (data.token) {
+          localStorage.setItem('vectorisk_token', data.token);
         }
         navigate('/dashboard');
       } else {

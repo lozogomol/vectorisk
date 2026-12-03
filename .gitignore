@@ -12,6 +12,7 @@ db.sqlite3
 
 # Datos locales del backend
 vectorisk-backend/backups_storage/
+vectorisk-backend/staticfiles/
 *.log
 
 # Node / build

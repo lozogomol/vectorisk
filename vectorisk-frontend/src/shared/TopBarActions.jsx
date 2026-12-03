@@ -11,6 +11,7 @@ export default function TopBarActions() {
     try {
       localStorage.removeItem('vectorisk_role');
       localStorage.removeItem('vectorisk_user');
+      localStorage.removeItem('vectorisk_token');
     } catch {
       // ignore
     }
