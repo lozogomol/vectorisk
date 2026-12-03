@@ -1,0 +1,81 @@
+/* Adaptamos el frame para centrar su contenido perfectamente */
+.clasificacion-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+/* Contenedor que pone las dos tarjetas lado a lado */
+.tarjetas-container {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  max-width: 900px;
+  width: 100%;
+}
+
+/* Estilos de cada tarjeta individual */
+.clasificacion-card {
+  flex: 1;
+  min-width: 280px;
+  height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: 1px solid var(--color-gold);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  padding: 30px;
+  text-align: center;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Efecto al pasar el mouse (Hover) */
+.clasificacion-card:hover {
+  background-color: rgba(255, 215, 0, 0.05);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border-color: var(--color-white);
+}
+
+/* Icono dentro de la tarjeta */
+.card-icon {
+  color: var(--color-gold);
+  margin-bottom: 20px;
+  transition: transform 0.3s ease;
+}
+
+.clasificacion-card:hover .card-icon {
+  transform: scale(1.1);
+  color: var(--color-white);
+}
+
+/* Textos de la tarjeta */
+.clasificacion-card h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-gold);
+  margin: 0 0 15px 0;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.clasificacion-card p {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  color: var(--texto-claro); /* texto sobre el espacio: blanco */
+  margin: 0;
+  line-height: 1.4;
+}
+
+.clasificacion-card:hover h3 {
+  color: var(--color-white);
+}

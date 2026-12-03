@@ -1,0 +1,340 @@
+/* DISEÑO DE BOLIVIA: mismo estilo que Welcome / Dashboard.
+   Espacio azul (paleta en welcome/fondo/colores.js), puntas rectas, sin sombras, Calibri 14px negrita,
+   barra de 12mm, botones de 10mm e iconos de 5mm (Lucide, ver shared/iconos.js).
+   Se carga después de bolivia.css y lo pisa con mayor especificidad. */
+
+/* ---- Marco del mapa ---- */
+.dashboard-page .dashboard-content .dashboard-frame {
+  border: 2px solid var(--espacio-oscuro) !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+}
+
+/* ---- Superficies con fondo de espacio ---- */
+.dashboard-page .dashboard-frame .map-btn-group,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm,
+.dashboard-page .dashboard-frame .departamentos-dropdown {
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background-color: var(--espacio-base) !important;
+  background-image: var(--espacio-degradado) !important;
+  background-attachment: fixed !important;
+  border: 1px solid var(--espacio-borde) !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+/* ---- Grupos de botones flotantes (zoom e info) ---- */
+.dashboard-page .dashboard-frame .map-btn-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+/* ---- Barra inferior: 24mm (el doble que la de arriba), 6px de margen ---- */
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm {
+  left: 6px !important;
+  right: 6px !important;
+  bottom: 6px !important;
+  height: 24mm !important;
+  min-height: 24mm !important;
+  max-height: 24mm !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm.open {
+  bottom: 6px !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .panel-content-row-20mm {
+  width: 100% !important;
+  padding-left: calc(1mm - 1px) !important;
+  padding-right: calc(1mm - 1px) !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .panel-placeholder-msg,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item span,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item strong,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h span,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h strong {
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  color: var(--texto-claro) !important;
+}
+
+/* ---- Botones: 10mm, transparentes sobre el fondo, icono blanco y dorado al estar encima ---- */
+.dashboard-page .dashboard-frame .rect-btn,
+.dashboard-page .dashboard-frame .horiz-btn,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm button {
+  width: 10mm !important;
+  height: 10mm !important;
+  min-width: 10mm !important;
+  max-width: 10mm !important;
+  min-height: 10mm !important;
+  max-height: 10mm !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  color: var(--texto-claro) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: color 0.2s ease !important;
+}
+.dashboard-page .dashboard-frame .rect-btn svg,
+.dashboard-page .dashboard-frame .horiz-btn svg,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm button svg {
+  width: 5mm !important;
+  height: 5mm !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  color: inherit !important;
+}
+.dashboard-page .dashboard-frame .rect-btn:hover,
+.dashboard-page .dashboard-frame .horiz-btn:hover,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm button:hover,
+.dashboard-page .dashboard-frame .rect-btn:hover svg,
+.dashboard-page .dashboard-frame .horiz-btn:hover svg,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm button:hover svg {
+  color: var(--texto-acento) !important;
+  stroke: var(--texto-acento) !important;
+  background: transparent !important;
+  border: none !important;
+}
+.dashboard-page .dashboard-frame .horiz-action-stack {
+  height: 10mm !important;
+  gap: 0 !important;
+}
+
+/* ---- Menú de departamentos ---- */
+.dashboard-page .dashboard-frame .departamentos-dropdown {
+  /* arriba a 6px de la pared y 6px a la izquierda de los botones (que miden 12mm): igual que la barra con la pared */
+  top: 6px !important;
+  right: calc(6px + 12mm + 6px) !important;
+  width: 220px !important;
+}
+.dashboard-page .dashboard-frame .dep-item {
+  height: 10mm !important;
+  min-height: 10mm !important;
+  max-height: 10mm !important;
+  line-height: 10mm !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  padding: 0 12px !important;
+  background: transparent !important;
+  color: var(--texto-claro) !important;
+}
+.dashboard-page .dashboard-frame .dep-item:hover {
+  color: var(--texto-acento) !important;
+  background: transparent !important;
+}
+
+/* ---- Títulos (PAÍS, DEPARTAMENTO, TEMPERATURA...) en dorado; los valores en blanco ---- */
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item span,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h span {
+  color: var(--texto-claro) !important;
+  text-decoration-color: transparent !important;
+}
+
+/* ---- Títulos y valores bien separados: sin subrayado, interlineado y espacios parejos ---- */
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-row,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-row-20mm {
+  gap: 8px 24px !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h {
+  gap: 6px !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item span,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h span,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item strong,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h strong {
+  text-decoration: none !important;
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 1px !important;
+  white-space: nowrap !important;
+  display: block !important;
+}
+
+/* ---- Barra de información en 2 filas de 12mm, datos centrados ----
+   Fila de arriba: títulos (dorado). Fila de abajo: valores (blanco). */
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .panel-content-row-20mm {
+  position: relative !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .info-block-geo,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .info-block-clima {
+  flex: 0 1 auto !important;
+  height: 100% !important;
+  margin: 0 auto !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-row,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-row-20mm {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-template-rows: 1fr 1fr !important;
+  column-gap: 24px !important;
+  row-gap: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+  height: 100% !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h {
+  display: contents !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item span,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h span,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .geo-item strong,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .clima-item-h strong {
+  text-align: center !important;
+  align-self: center !important;
+  justify-self: center !important;
+}
+/* Botones a la derecha, centrados en vertical sobre las 2 filas */
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .panel-content-row-20mm > div:last-child {
+  position: absolute !important;
+  right: calc(1mm - 1px) !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  height: auto !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+/* ---- Botones alineados con las 2 filas de 12mm ----
+   4 botones: 2 arriba y 2 abajo. 2 botones: uno arriba y otro abajo. */
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .panel-content-row-20mm > div:last-child {
+  top: 0 !important;
+  bottom: 0 !important;
+  transform: none !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-around !important;
+  gap: 0 !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .horiz-action-stack {
+  flex: 1 1 0 !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm .panel-content-row-20mm > div:last-child > .horiz-action-stack:only-child {
+  flex-direction: column !important;
+  justify-content: space-around !important;
+  align-items: center !important;
+}
+
+/* ---- Barra inferior partida en 2 barras de 12mm ----
+   Separadas 6px entre sí: la misma distancia que hay entre los botones y la pared. */
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm,
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm.open {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+}
+.dashboard-page .dashboard-frame .bottom-info-bar-20mm.closed {
+  bottom: calc(-24mm - 30px) !important;
+}
+.dashboard-page .dashboard-frame .bolivia-barra {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  height: 12mm !important;
+  min-height: 12mm !important;
+  flex: 0 0 12mm !important;
+  display: flex !important;
+  align-items: center !important;
+  background-color: var(--espacio-base) !important;
+  background-image: var(--espacio-degradado) !important;
+  border: 1px solid var(--espacio-borde) !important;
+  border-radius: 0px !important;
+}
+.dashboard-page .dashboard-frame .bolivia-fila {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important; /* textos centrados en la barra */
+  overflow: hidden !important;
+  height: 100% !important;
+}
+.dashboard-page .dashboard-frame .bolivia-celda {
+  /* columna del ancho de su texto más largo (título o valor); entre columnas: --separacion-texto */
+  flex: 0 0 auto !important;
+  display: grid !important;
+  justify-items: center !important;
+  white-space: nowrap !important;
+  padding: 0 calc(var(--separacion-texto) / 2) !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important; /* igual que la barra del dashboard */
+}
+.dashboard-page .dashboard-frame .bolivia-celda > span {
+  grid-area: 1 / 1 !important;
+}
+.dashboard-page .dashboard-frame .bolivia-celda > .bolivia-fantasma {
+  visibility: hidden !important;
+}
+.dashboard-page .dashboard-frame .bolivia-titulo { color: var(--texto-acento) !important; }
+.dashboard-page .dashboard-frame .bolivia-valor { color: var(--texto-claro) !important; }
+.dashboard-page .dashboard-frame .bolivia-botones {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  height: 100% !important;
+  padding-right: calc(1mm - 1px) !important;
+}
+
+/* Mensaje "HAZ CLIC EN UN PUNTO..." con el texto suave de la paleta */
+.dashboard-page .dashboard-frame .bolivia-barra .panel-placeholder-msg {
+  color: var(--texto-suave) !important;
+}
+
+
+/* ---- Grupos de botones del mapa (zoom e información): cada botón 12mm, como el alto de las barras.
+   Con 2 botones el grupo mide 12mm de ancho y 24mm de alto exactos (el borde va por dentro). ---- */
+.dashboard-page .dashboard-frame .map-btn-group {
+  width: 12mm !important;
+  box-sizing: border-box !important;
+}
+.dashboard-page .dashboard-frame .map-btn-group > .rect-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: calc(12mm - 1px) !important;   /* 2 botones + 2px de borde = 24mm */
+  min-height: calc(12mm - 1px) !important;
+  max-height: calc(12mm - 1px) !important;
+}

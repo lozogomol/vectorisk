@@ -1,0 +1,1392 @@
+.mapa-interactivo, .leaflet-container {
+  background-color: var(--mapa-agua) !important; /* blanco hueso (colores.js -> GRIS_CENIZA) */
+}
+
+.mapa-tiles-tint {
+  filter: grayscale(100%) brightness(90%) contrast(110%);
+}
+
+.leaflet-control-attribution {
+  display: none !important;
+}
+
+.custom-leaflet-controls {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  pointer-events: auto;
+}
+
+.zoom-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.rect-btn {
+  width: 44px;
+  height: 44px;
+  background: #ffffff;
+  border: 2px solid var(--espacio-oscuro);
+  border-radius: 8px;
+  color: var(--espacio-oscuro);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.border-bottom-0 {
+  border-bottom: 1px solid var(--color-gold);
+}
+
+.rect-btn:hover {
+  color: var(--texto-acento);
+  border-color: var(--texto-acento);
+}
+
+.top-right-stack {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+.radar-marker-wrapper { display: flex; justify-content: center; align-items: center; }
+
+.radar-core {
+  width: 12px; height: 12px;
+  background-color: var(--color-gold);
+  border-radius: 50% !important;
+  box-shadow: 0 0 10px var(--color-gold);
+  z-index: 2;
+}
+
+.radar-pulse {
+  position: absolute; width: 40px; height: 40px;
+  border: 2px solid var(--color-gold);
+  border-radius: 50% !important;
+  animation: radar-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+  z-index: 1;
+}
+
+@keyframes radar-ping {
+  0% { transform: scale(0.1); opacity: 1; }
+  70%, 100% { transform: scale(1.5); opacity: 0; }
+}
+
+.bottom-info-bar-20mm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--mm10) * 2);
+  background-color: var(--color-navy-deep);
+  border-top: 2px solid var(--espacio-oscuro);
+  z-index: 9999;
+  box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.5);
+  transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 0 !important;
+  overflow: hidden;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+.bottom-info-bar-20mm.open { bottom: 12px; transform: none; }
+.bottom-info-bar-20mm.closed { bottom: -100px; transform: none; }
+
+.panel-content-row-20mm {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  justify-content: space-between;
+}
+
+.panel-placeholder-msg {
+  width: 100%;
+  text-align: center;
+  color: var(--color-white);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.info-block-geo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.geo-row {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+.geo-item {
+  display: flex;
+  flex-direction: column;
+}
+.geo-item span,
+.geo-item strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  font-size: 0.9rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.geo-item span {
+  color: var(--color-gold);
+  margin-bottom: 5px;
+}
+.geo-item strong {
+  color: var(--color-white);
+}
+
+.info-block-clima {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.clima-row-20mm {
+  display: flex;
+  gap: 35px;
+}
+.clima-item-h {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.clima-item-h span,
+.clima-item-h strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  font-size: 0.9rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.clima-item-h span {
+  color: var(--color-gold);
+  margin-bottom: 5px;
+}
+.clima-item-h strong {
+  color: var(--color-white);
+}
+
+.right-action-stack {
+  display: flex;
+  flex-direction: column;
+  
+  flex-shrink: 0;
+  border-radius: 0 !important;
+  margin-right: -20px;
+  height: 100%;
+}
+
+.stack-btn {
+  width: var(--mm10);
+  height: var(--mm10);
+  border-radius: 0 !important;
+  border: none;
+  background: var(--color-navy-deep);
+  color: var(--color-white);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.border-bottom-stack {
+  border-bottom: 1px solid var(--color-gold);
+}
+
+.stack-btn:hover {
+  color: var(--color-gold);
+}
+
+.fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.departamentos-dropdown {
+  position: absolute;
+  top: calc(15px + (var(--mm10) * 2) + 2px + 15px);
+  right: 15px;
+  width: 200px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  border-radius: 0 !important;
+  pointer-events: none;
+  opacity: 0;
+  transform: none;
+  transition: opacity 0.2s ease;
+}
+
+.departamentos-dropdown.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.dep-item {
+  height: var(--mm10);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border: none;
+  border-bottom: 1px solid var(--color-gold);
+  background: transparent;
+  color: var(--color-white);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.dep-item:last-child {
+  border-bottom: none;
+}
+
+.dep-item:hover {
+  color: var(--color-gold);
+}
+
+.zoom-group > .rect-btn { border-radius: 0; margin-top: -2px; }
+.zoom-group > .rect-btn:first-child { border-top-left-radius: 8px; border-top-right-radius: 8px; margin-top: 0; }
+.zoom-group > .rect-btn:last-child { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+.zoom-group > .rect-btn:hover { z-index: 1; }
+.rect-btn.border-bottom-0 { border-bottom: none !important; }
+
+
+
+.top-right-stack > .rect-btn { border-radius: 0; margin-top: -2px; }
+.top-right-stack > .rect-btn:first-child { border-top-left-radius: 8px; border-top-right-radius: 8px; margin-top: 0; }
+.top-right-stack > .rect-btn:last-child { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+.top-right-stack > .rect-btn:hover { z-index: 1; }
+
+
+.leaflet-control-zoom {
+  display: none !important;
+}
+.right-action-stack {
+  display: flex;
+  flex-direction: column;
+}
+.right-action-stack > .rect-btn {
+  border-radius: 0;
+  margin-top: -2px;
+}
+.right-action-stack > .rect-btn:first-child {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  margin-top: 0;
+}
+.right-action-stack > .rect-btn:last-child {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+.right-action-stack > .rect-btn:hover {
+  z-index: 1;
+}
+
+
+
+.leaflet-control-container {
+  display: none !important;
+}
+
+
+
+.map-btn-group {
+  display: flex;
+  flex-direction: column;
+}
+.map-btn-group > .rect-btn {
+  border-radius: 0;
+  margin-top: -2px;
+  position: relative;
+}
+.map-btn-group > .rect-btn:first-child {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  margin-top: 0;
+}
+.map-btn-group > .rect-btn:last-child {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+.map-btn-group > .rect-btn:hover {
+  z-index: 1;
+}
+
+
+.rect-btn { background: transparent !important; }
+.rect-btn:hover, .rect-btn:active, .rect-btn:focus { background: transparent !important; }
+
+.bottom-info-bar-20mm {
+  left: 12px !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  height: 68px !important;
+  background-color: #ffffff !important;
+  border: 2px solid var(--espacio-oscuro) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  width: auto !important;
+}
+
+.right-action-stack > .rect-btn {
+  height: 34px !important;
+}
+
+.panel-placeholder-msg {
+  color: var(--espacio-oscuro) !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+.geo-item span, .clima-item-h span {
+  color: var(--espacio-oscuro) !important;
+  opacity: 0.7 !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+.geo-item strong, .clima-item-h strong {
+  color: var(--espacio-oscuro) !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+.stack-btn {
+  background: #ffffff !important;
+  color: var(--espacio-oscuro) !important;
+}
+.stack-btn:hover {
+  color: var(--texto-acento) !important;
+}
+
+
+.bottom-info-bar-20mm {
+  overflow: hidden !important;
+}
+
+
+.departamentos-dropdown {
+  background-color: #ffffff !important;
+  border: 2px solid var(--espacio-oscuro) !important;
+  border-radius: 8px !important;
+  top: 104px !important;
+  right: 12px !important;
+  box-shadow: none !important;
+}
+
+.dep-item {
+  color: var(--texto-claro) !important;
+  border: none !important;
+  border-bottom: none !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 600 !important;
+}
+.dep-item:hover {
+  background-color: transparent !important;
+  color: var(--texto-acento) !important;
+}
+.dep-item:last-child {
+  border-bottom: none !important;
+}
+
+.panel-content-row-20mm {
+  padding: 0 12px !important;
+}
+
+.right-action-stack {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.right-action-stack > .rect-btn {
+  height: 44px !important;
+  width: 44px !important;
+  border-radius: 8px !important;
+  margin-top: 0 !important;
+  border: 2px solid var(--espacio-oscuro) !important;
+}
+
+.right-action-stack > .rect-btn:first-child,
+.right-action-stack > .rect-btn:last-child {
+  border-radius: 8px !important;
+}
+
+.geo-item, .clima-item-h {
+  display: flex;
+  flex-direction: column;
+  gap: 12px !important; 
+}
+
+
+.departamentos-dropdown.open {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  display: flex !important;
+}
+.departamentos-dropdown.closed {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  display: none !important;
+  transform: none !important;
+}
+
+
+.dep-item {
+  background-color: transparent !important;
+}
+.dep-item:hover {
+  background-color: transparent !important;
+}
+.rect-btn {
+  background-color: transparent !important;
+}
+
+
+/* HORIZONTAL BUTTON MERGING (Right Action Stack) */
+.panel-content-row-20mm > div:last-child {
+  gap: 0 !important;
+}
+.right-action-stack {
+  gap: 0 !important;
+  margin-right: -2px !important;
+}
+.right-action-stack:last-child {
+  margin-right: 0 !important;
+}
+.right-action-stack > .rect-btn {
+  margin-left: -2px !important;
+  border-radius: 0 !important;
+  width: 44px !important;
+  height: 44px !important;
+  border: 2px solid var(--espacio-oscuro) !important;
+  position: relative;
+}
+.right-action-stack:first-child > .rect-btn:first-child {
+  border-top-left-radius: 0px !important;
+  border-bottom-left-radius: 0px !important;
+  margin-left: 0 !important;
+}
+.right-action-stack:last-child > .rect-btn:last-child {
+  border-top-right-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
+}
+.right-action-stack > .rect-btn:hover {
+  z-index: 1;
+}
+
+/* VERTICAL BUTTON MERGING (Map Overlay Controls) */
+.map-btn-group {
+  gap: 0 !important;
+}
+.map-btn-group > .rect-btn {
+  margin-top: -2px !important;
+  border-radius: 0 !important;
+  border: 2px solid var(--espacio-oscuro) !important;
+  width: 44px !important;
+  height: 44px !important;
+  position: relative;
+}
+.map-btn-group > .rect-btn:first-child {
+  margin-top: 0 !important;
+  border-top-left-radius: 0px !important;
+  border-top-right-radius: 0px !important;
+}
+.map-btn-group > .rect-btn:last-child {
+  border-bottom-left-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
+}
+.map-btn-group > .rect-btn:hover {
+  z-index: 1;
+}
+
+/* DEPARTMENTS DROPDOWN */
+.departamentos-dropdown {
+  top: 12px !important;
+  right: 68px !important;
+  border-radius: 8px !important;
+}
+.dep-item {
+  height: 40px !important;
+  line-height: 40px !important;
+  padding: 0 16px !important;
+  display: flex;
+  align-items: center;
+}
+
+
+/* CORRECCIONES DE BOTONES: ACERCAR, ALEJAR, PANEL INFO Y DEPARTAMENTOS */
+.map-btn-group > .rect-btn {
+  background-color: transparent !important;
+  color: var(--texto-claro) !important;
+  border: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+}
+
+.map-btn-group > .rect-btn:hover {
+  background-color: transparent !important;
+  color: var(--texto-acento) !important;
+  border: none !important;
+  opacity: 1 !important;
+  z-index: 2 !important;
+}
+
+.map-btn-group {
+  gap: 0 !important;
+}
+
+.map-btn-group > .rect-btn {
+  margin-top: -2px !important;
+  border-radius: 0 !important;
+  position: relative !important;
+}
+
+.map-btn-group > .rect-btn:first-child {
+  margin-top: 0 !important;
+  border-top-left-radius: 0px !important;
+  border-top-right-radius: 0px !important;
+}
+
+.map-btn-group > .rect-btn:last-child {
+  border-bottom-left-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
+}
+
+/* --- SEGUNDA CORRECCI�N: DETALLES DE BARRA Y DEPARTAMENTOS --- */
+
+/* Forzar que TODOS los �conos de los botones sean azules y dorados al pasar encima */
+.rect-btn svg, .stack-btn svg {
+  stroke: var(--texto-claro) !important;
+  color: var(--texto-claro) !important;
+}
+.rect-btn:hover svg, .stack-btn:hover svg {
+  stroke: var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+}
+
+/* Departamento items como tarjetas (44px) */
+.departamentos-dropdown {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  gap: 8px !important;
+}
+.dep-item {
+  height: 44px !important;
+  line-height: 44px !important;
+  background-color: #ffffff !important;
+  border: 2px solid var(--espacio-oscuro) !important;
+  border-radius: 8px !important;
+  margin-bottom: 8px !important; /* Separaci�n entre tarjetas */
+  color: var(--espacio-oscuro) !important;
+  transition: all 0.2s ease !important;
+}
+.dep-item:last-child {
+  margin-bottom: 0 !important;
+  border-bottom: none !important;
+}
+.dep-item:hover {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--texto-acento) !important;
+}
+
+/* Barra Inferior y Botones en L�nea (Right Action Stack) */
+.bottom-info-bar-20mm {
+  left: 12px !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  border-radius: 8px !important;
+  /* El ancho se ajusta a los lados autom�ticamente con left y right a 12px */
+}
+
+/* Deshacer la fusi�n (merge) horizontal dentro de la barra y dar 12px de separaci�n */
+.panel-content-row-20mm > div:last-child {
+  gap: 12px !important;
+}
+.right-action-stack {
+  gap: 12px !important;
+  margin-right: 0 !important;
+}
+.right-action-stack > .rect-btn, .right-action-stack > .stack-btn {
+  margin-left: 0 !important;
+  margin-top: 0 !important;
+  margin-right: 0 !important;
+  margin-bottom: 0 !important;
+  border-radius: 8px !important; /* Todos los botones son redondeados */
+  width: 40px !important;
+  height: 40px !important;
+  border: none !important;
+}
+
+/* Si es un grupo map-btn-group, que S� se unan verticalmente (ya hecho antes, pero por si acaso) */
+.map-btn-group {
+  gap: 0 !important;
+}
+
+/* --- TERCERA CORRECCI�N: OCULTAR BARRA POR COMPLETO Y DEPARTAMENTOS UNIDOS --- */
+
+/* La barra inferior bajar� lo suficiente para ocultar los 12px que quedaban asomando */
+.bottom-info-bar-20mm.closed {
+  bottom: -100px !important;
+  transform: none !important;
+}
+
+/* Unir los departamentos como los botones de zoom (sin espacios y compartiendo bordes) */
+.departamentos-dropdown {
+  gap: 0 !important;
+}
+
+.dep-item {
+  margin-bottom: 0 !important;
+  border-radius: 0px !important;
+  border: none !important;
+  position: relative !important;
+}
+
+/* Solo el primero se redondea arriba */
+.dep-item:first-child {
+  border-top-left-radius: 0px !important;
+  border-top-right-radius: 0px !important;
+}
+
+/* Solo el �ltimo se redondea abajo y no tiene margen negativo */
+.dep-item:last-child {
+  margin-bottom: 0 !important;
+  border-bottom-left-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
+}
+
+/* Elevar el item seleccionado para que el borde dorado se vea completo */
+.dep-item:hover {
+  z-index: 2 !important;
+}
+
+/* --- CUARTA CORRECCI�N: ESTILOS TEXTOS, ICONOS AZULES Y BOTONES MERGEADOS EN BARRA --- */
+
+/* 1. Iconos forzados a azul de forma absoluta (y dorados en hover) */
+button svg, .rect-btn svg, .stack-btn svg, .map-btn-group svg, .right-action-stack svg {
+  stroke: var(--texto-claro) !important;
+  color: var(--texto-claro) !important;
+}
+button:hover svg, .rect-btn:hover svg, .stack-btn:hover svg, .map-btn-group button:hover svg, .right-action-stack button:hover svg {
+  stroke: var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+}
+/* Algunos SVGs usan fill o tienen pol�gonos que heredan el stroke */
+button svg polygon, button svg path, button svg line, button svg polyline, button svg circle {
+  stroke: inherit !important;
+}
+
+/* 2. Textos en la barra: Calibri, 600, 14px, azul oscuro */
+.geo-item span, .geo-item strong, 
+.clima-item-h span, .clima-item-h strong, 
+.panel-placeholder-msg {
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  color: var(--espacio-oscuro) !important;
+  line-height: 1 !important;
+}
+
+/* 3. T�tulos (span) con l�nea inferior pegada */
+.geo-item span, .clima-item-h span {
+  border-bottom: 2px solid var(--espacio-oscuro) !important;
+  padding-bottom: 2px !important; /* s�per pegada */
+  display: inline-block !important;
+  opacity: 1 !important; /* Asegurar que no sean transparentes */
+}
+
+/* 4. Interlineado de 8px entre t�tulo y valor en las 2 filas */
+.geo-item, .clima-item-h {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  align-items: center !important; /* l�nea de t�tulo ajustada a la izquierda */
+}
+
+/* 5. Contenedor de la barra: 12px de separaci�n interna a izquierda y derecha */
+.panel-content-row-20mm {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  height: 100% !important;
+  align-items: center !important;
+}
+
+/* 6. Botones 44x44, unidos si est�n juntos dentro de la barra (derecha) */
+.right-action-stack {
+  display: flex !important;
+  flex-direction: row !important; /* En l�nea horizontal */
+  align-items: center !important;
+  gap: 0 !important; /* Sin espacio entre ellos, unidos */
+  height: 100% !important;
+}
+
+.right-action-stack > button {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 0px !important;
+  margin-left: 0 !important;
+  border: none !important;
+  background: transparent !important; /* Fusi�n de bordes horizontales */
+  border: 2px solid var(--espacio-oscuro) !important;
+  background-color: #ffffff !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  position: relative !important;
+}
+
+.right-action-stack > button:first-child {
+  margin-left: 0 !important;
+  border-top-left-radius: 0px !important;
+  border-bottom-left-radius: 0px !important;
+}
+
+.right-action-stack > button:last-child {
+  border-top-right-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
+}
+
+.right-action-stack > button:hover {
+  z-index: 2 !important;
+  border-color: var(--texto-acento) !important;
+}
+
+/* 7. Si hay varios grupos de botones a la derecha, unirlos entre s� */
+.panel-content-row-20mm > div:last-child {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 0 !important;
+}
+.right-action-stack:not(:last-child) > button:last-child {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+.right-action-stack:not(:first-child) > button:first-child {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  margin-left: -2px !important;
+}
+
+/* --- QUINTA CORRECCI�N: REDISE�O COMPLETO, UNION PERFECTA E ICONOS --- */
+
+/* 1. Iconos y botones del mapa en color AZUL (exceptuando la barra superior que es azul noche con botones blancos) */
+.dashboard-page button:not(.dashboard-bar button):not(.dashboard-bar-btn):not(.dashboard-bar-link):not(.dashboard-bar-logout):not(.dashboard-bar-backups):not(.dashboard-bar-logs):not(.dashboard-menu-toggle) {
+  color: var(--texto-claro) !important;
+}
+.dashboard-page button:not(.dashboard-bar button):not(.dashboard-bar-btn):not(.dashboard-bar-link):not(.dashboard-bar-logout):not(.dashboard-bar-backups):not(.dashboard-bar-logs):not(.dashboard-menu-toggle) svg {
+  stroke: var(--texto-claro) !important;
+  color: var(--texto-claro) !important;
+}
+.dashboard-page button:not(.dashboard-bar button):not(.dashboard-bar-btn):not(.dashboard-bar-link):not(.dashboard-bar-logout):not(.dashboard-bar-backups):not(.dashboard-bar-logs):not(.dashboard-menu-toggle):hover {
+  color: var(--texto-acento) !important;
+}
+.dashboard-page button:not(.dashboard-bar button):not(.dashboard-bar-btn):not(.dashboard-bar-link):not(.dashboard-bar-logout):not(.dashboard-bar-backups):not(.dashboard-bar-logs):not(.dashboard-menu-toggle):hover svg {
+  stroke: var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+}
+/* Evitar pintar el fondo interior de los SVGs, solo el borde/stroke hereda */
+.dashboard-page button svg polygon, 
+.dashboard-page button svg path, 
+.dashboard-page button svg line, 
+.dashboard-page button svg polyline, 
+.dashboard-page button svg circle {
+  stroke: inherit !important;
+}
+
+/* 2. Interlineado a 4px y l�nea s�per pegada para los t�tulos */
+.geo-item, .clima-item-h {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important; /* Interlineado reducido a 4px */
+  justify-content: center !important;
+  align-items: center !important; 
+}
+
+.geo-item span, .clima-item-h span {
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  color: var(--espacio-oscuro) !important;
+  line-height: 1 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 1px !important; /* L�nea inferior pegada al texto */
+  text-decoration-thickness: 1.5px !important; /* Grosor de la l�nea */
+  border-bottom: none !important; /* Desactivar borde inferior antiguo */
+  padding-bottom: 0 !important;
+  opacity: 1 !important;
+}
+
+.geo-item strong, .clima-item-h strong {
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  color: var(--espacio-oscuro) !important;
+  line-height: 1 !important;
+}
+
+/* 3. Asegurar separaciones (12px) de izquierda y derecha de la barra inferior */
+.panel-content-row-20mm {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  height: 100% !important;
+  align-items: center !important; /* Centrado vertical perfecto (12px arriba y abajo) */
+}
+
+/* 4. Uni�n HORIZONTAL PERFECTA de los botones de la derecha (Ver clima, etc) */
+.panel-content-row-20mm > div:last-child {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 0 !important;
+  align-items: center !important;
+  height: 100% !important;
+}
+
+.horiz-action-stack {
+  display: flex !important;
+  flex-direction: row !important; /* Botones de lado a lado */
+  gap: 0 !important;
+  align-items: center !important;
+  height: 40px !important;
+}
+
+.horiz-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 0px !important;
+  margin-left: 0 !important;
+  border: none !important;
+  background: transparent !important; /* Sin esquinas redondas por defecto */
+  margin-left: -2px !important; /* Superposici�n de bordes */
+  border: 2px solid var(--espacio-oscuro) !important;
+  background-color: #ffffff !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  position: relative !important;
+}
+
+.horiz-btn:hover {
+  z-index: 2 !important; /* Al pasar el mouse, el borde resalta */
+  border-color: var(--texto-acento) !important;
+}
+
+/* Bordes redondos solo para el bloque externo completo */
+.horiz-action-stack:first-child > .horiz-btn:first-child {
+  border-top-left-radius: 0px !important;
+  border-bottom-left-radius: 0px !important;
+  margin-left: 0 !important; /* El primer bot�n absoluto no se superpone */
+}
+
+.horiz-action-stack:last-child > .horiz-btn:last-child {
+  border-top-right-radius: 0px !important;
+  border-bottom-right-radius: 0px !important;
+}
+
+/* --- SEXTA CORRECCI�N: SUBRAYADO EN LA BARRA DE NAVEGACI�N SUPERIOR --- */
+.dashboard-bar-link {
+  text-decoration: underline !important;
+  text-underline-offset: 1px !important;
+  text-decoration-thickness: 1.5px !important;
+}
+
+/* --- SEPTIMA CORRECCI�N: SEPARACI�N HORIZONTAL ENTRE COLUMNAS DE TEXTO A 12PX --- */
+.geo-row, .clima-row-20mm {
+  gap: 12px !important;
+}
+
+/* --- OCTAVA CORRECCI�N: QUITAR EFECTO DE APARICI�N (FADE-IN) --- */
+.fade-in {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* --- NOVENA CORRECCI�N: ESTILOS DEL MAPA CLARO Y PUNTERO AZUL FIJO --- */
+
+/* Quitar los filtros oscuros anteriores si aplicaran a la nueva clase */
+.mapa-tiles-light {
+  filter: none !important; 
+}
+
+/* Modificar el marcador para que sea un punto azul FIJO */
+.radar-core {
+  background-color: var(--espacio-oscuro) !important;
+  box-shadow: none !important; /* Sin sombra dorada */
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.radar-pulse {
+  display: none !important; /* Adi�s animaci�n expansiva */
+}
+
+/* --- DECIMA CORRECCI�N: DISE�O MODERNO DEL MARCADOR Y CENTRADO EXACTO --- */
+.radar-marker-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.radar-core {
+  width: 14px !important;
+  height: 14px !important;
+  background-color: var(--espacio-oscuro) !important;
+  border: 2px solid white !important; /* Borde blanco grueso para contraste */
+  border-radius: 50% !important;
+  box-shadow: 0 0 8px rgba(var(--espacio-oscuro-rgb), 0.6) !important;
+  position: absolute !important;
+  z-index: 2 !important;
+}
+
+.radar-pulse {
+  display: block !important; /* Volver a activar la animaci�n pero moderna */
+  position: absolute !important;
+  width: 30px !important;
+  height: 30px !important;
+  background-color: rgba(var(--espacio-oscuro-rgb), 0.2) !important;
+  border: 1px solid rgba(var(--espacio-oscuro-rgb), 0.5) !important;
+  border-radius: 50% !important;
+  animation: react-pulse 2s infinite cubic-bezier(0.4, 0, 0.2, 1) !important;
+  z-index: 1 !important;
+}
+
+@keyframes react-pulse {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* =========================================================================
+   DISEÑO CUADRADO, MARCO AZUL Y ESTILO EXACTO DE BARRA DE DASHBOARD PARA BOLIVIA
+   (Mismo fondo, estilo y tamaño de escamas fijas contain, barra 64px, botones 40px sin líneas divisorias, iconos blancos y dorados en hover)
+   ========================================================================= */
+
+/* 1. Marco azul y puntas cuadradas para el contenedor del mapa */
+.dashboard-page .dashboard-frame {
+  border: 2px solid var(--espacio-oscuro) !important;
+  border-radius: 0px !important;
+  box-shadow: 0 4px 18px rgba(var(--espacio-oscuro-rgb), 0.25) !important;
+}
+
+/* 2. Barra inferior de Bolivia: MISMO TAMAÑO Y ESTILO QUE LA BARRA DE DASHBOARD (64px, padding 16px, azul noche + escamas fijas al viewport) */
+.bottom-info-bar-20mm {
+  position: absolute !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  height: 64px !important;
+  min-height: 64px !important;
+  max-height: 64px !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+  background-color: var(--espacio-oscuro) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000'%3E%3Cg%3E%3Ccircle fill='%23091D40' cx='50' cy='0' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='50' r='50'/%3E%3Ccircle cx='100' cy='50' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='100' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='150' r='50'/%3E%3Ccircle cx='100' cy='150' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='200' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='250' r='50'/%3E%3Ccircle cx='100' cy='250' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='300' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='350' r='50'/%3E%3Ccircle cx='100' cy='350' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='400' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='450' r='50'/%3E%3Ccircle cx='100' cy='450' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='500' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='550' r='50'/%3E%3Ccircle cx='100' cy='550' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='600' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='650' r='50'/%3E%3Ccircle cx='100' cy='650' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='700' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='750' r='50'/%3E%3Ccircle cx='100' cy='750' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='800' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='850' r='50'/%3E%3Ccircle cx='100' cy='850' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='900' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='950' r='50'/%3E%3Ccircle cx='100' cy='950' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='1000' r='50'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-attachment: fixed !important;
+  background-size: contain !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 0px !important;
+  box-shadow: 0 4px 18px rgba(var(--espacio-oscuro-rgb), 0.35) !important;
+  transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.bottom-info-bar-20mm.open {
+  bottom: 12px !important;
+  transform: none !important;
+}
+
+.bottom-info-bar-20mm.closed {
+  bottom: -100px !important;
+  transform: none !important;
+}
+
+.panel-content-row-20mm {
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Letras blancas dentro de la barra inferior de Bolivia */
+.bottom-info-bar-20mm .geo-item span,
+.bottom-info-bar-20mm .geo-item strong,
+.bottom-info-bar-20mm .clima-item-h span,
+.bottom-info-bar-20mm .clima-item-h strong,
+.bottom-info-bar-20mm .panel-placeholder-msg {
+  color: var(--texto-claro) !important;
+}
+
+.bottom-info-bar-20mm .geo-item span,
+.bottom-info-bar-20mm .clima-item-h span {
+  text-decoration: underline !important;
+  text-underline-offset: 1px !important;
+  text-decoration-color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* 3. Botones flotantes del mapa (zoom e info): MISMO ESTILO Y TAMAÑO DE FONDO QUE LA BARRA */
+.map-btn-group,
+.zoom-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  background-color: var(--espacio-oscuro) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000'%3E%3Cg%3E%3Ccircle fill='%23091D40' cx='50' cy='0' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='50' r='50'/%3E%3Ccircle cx='100' cy='50' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='100' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='150' r='50'/%3E%3Ccircle cx='100' cy='150' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='200' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='250' r='50'/%3E%3Ccircle cx='100' cy='250' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='300' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='350' r='50'/%3E%3Ccircle cx='100' cy='350' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='400' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='450' r='50'/%3E%3Ccircle cx='100' cy='450' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='500' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='550' r='50'/%3E%3Ccircle cx='100' cy='550' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='600' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='650' r='50'/%3E%3Ccircle cx='100' cy='650' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='700' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='750' r='50'/%3E%3Ccircle cx='100' cy='750' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='800' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='850' r='50'/%3E%3Ccircle cx='100' cy='850' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='900' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='950' r='50'/%3E%3Ccircle cx='100' cy='950' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='1000' r='50'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-attachment: fixed !important;
+  background-size: contain !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 0px !important;
+  box-shadow: 0 4px 18px rgba(var(--espacio-oscuro-rgb), 0.35) !important;
+  overflow: hidden !important;
+}
+
+/* Botones individuales: 40px x 40px, fondo fijo del mismo tamaño que la barra y SIN LÍNEA QUE LOS SEPARE */
+.map-btn-group .rect-btn,
+.map-btn-group button,
+.rect-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-radius: 0px !important;
+  background-color: var(--espacio-oscuro) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000'%3E%3Cg%3E%3Ccircle fill='%23091D40' cx='50' cy='0' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='50' r='50'/%3E%3Ccircle cx='100' cy='50' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='100' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='150' r='50'/%3E%3Ccircle cx='100' cy='150' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='200' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='250' r='50'/%3E%3Ccircle cx='100' cy='250' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='300' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='350' r='50'/%3E%3Ccircle cx='100' cy='350' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='400' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='450' r='50'/%3E%3Ccircle cx='100' cy='450' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='500' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='550' r='50'/%3E%3Ccircle cx='100' cy='550' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='600' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='650' r='50'/%3E%3Ccircle cx='100' cy='650' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='700' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='750' r='50'/%3E%3Ccircle cx='100' cy='750' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='800' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='850' r='50'/%3E%3Ccircle cx='100' cy='850' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='900' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='950' r='50'/%3E%3Ccircle cx='100' cy='950' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='1000' r='50'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-attachment: fixed !important;
+  background-size: contain !important;
+  box-shadow: none !important;
+  color: var(--texto-claro) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  position: relative !important;
+}
+
+/* 4. Botones internos de la barra inferior: MISMO ESTILO, TAMAÑO Y FONDO FIJO QUE LA BARRA */
+.panel-content-row-20mm > div:last-child {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 100% !important;
+}
+
+.horiz-action-stack {
+  height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.horiz-btn,
+.horiz-action-stack button,
+.right-action-stack > button,
+.bottom-info-bar-20mm button {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-radius: 0px !important;
+  background-color: var(--espacio-oscuro) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000'%3E%3Cg%3E%3Ccircle fill='%23091D40' cx='50' cy='0' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='50' r='50'/%3E%3Ccircle cx='100' cy='50' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='100' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='150' r='50'/%3E%3Ccircle cx='100' cy='150' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='200' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='250' r='50'/%3E%3Ccircle cx='100' cy='250' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='300' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='350' r='50'/%3E%3Ccircle cx='100' cy='350' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='400' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='450' r='50'/%3E%3Ccircle cx='100' cy='450' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='500' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='550' r='50'/%3E%3Ccircle cx='100' cy='550' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='600' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='650' r='50'/%3E%3Ccircle cx='100' cy='650' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='700' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='750' r='50'/%3E%3Ccircle cx='100' cy='750' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='800' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='850' r='50'/%3E%3Ccircle cx='100' cy='850' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='900' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='950' r='50'/%3E%3Ccircle cx='100' cy='950' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='1000' r='50'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-attachment: fixed !important;
+  background-size: contain !important;
+  box-shadow: none !important;
+  color: var(--texto-claro) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  position: relative !important;
+  transition: opacity 0.2s ease, color 0.2s ease !important;
+}
+
+/* 5. Iconos BLANCOS de 20px en todos los botones de Bolivia */
+.dashboard-frame button svg,
+.dashboard-frame .rect-btn svg,
+.dashboard-frame .horiz-btn svg,
+.map-btn-group button svg,
+.map-btn-group .rect-btn svg,
+.rect-btn svg,
+.horiz-btn svg,
+.horiz-action-stack button svg,
+.right-action-stack button svg,
+.bottom-info-bar-20mm button svg {
+  stroke: var(--texto-claro) !important;
+  color: var(--texto-claro) !important;
+  fill: none !important;
+  filter: none !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.dashboard-frame button svg *,
+.dashboard-frame .rect-btn svg *,
+.dashboard-frame .horiz-btn svg *,
+.map-btn-group button svg *,
+.rect-btn svg line,
+.rect-btn svg polyline,
+.rect-btn svg polygon,
+.rect-btn svg path,
+.rect-btn svg circle,
+.rect-btn svg rect,
+.horiz-btn svg line,
+.horiz-btn svg polyline,
+.horiz-btn svg polygon,
+.horiz-btn svg path,
+.horiz-btn svg circle,
+.horiz-btn svg rect,
+.map-btn-group button svg line,
+.map-btn-group button svg polyline,
+.map-btn-group button svg polygon,
+.map-btn-group button svg path,
+.map-btn-group button svg circle,
+.map-btn-group button svg rect,
+.horiz-action-stack button svg line,
+.horiz-action-stack button svg polyline,
+.horiz-action-stack button svg polygon,
+.horiz-action-stack button svg path,
+.horiz-action-stack button svg circle,
+.horiz-action-stack button svg rect,
+.right-action-stack button svg line,
+.right-action-stack button svg polyline,
+.right-action-stack button svg polygon,
+.right-action-stack button svg path,
+.right-action-stack button svg circle,
+.right-action-stack button svg rect {
+  stroke: var(--texto-claro) !important;
+  fill: none !important;
+}
+
+/* 6. Hover dorado (var(--texto-acento)) exacto al de la barra de dashboard - SIN CUADRADO BLANCO */
+.dashboard-frame button:hover,
+.dashboard-frame button:active,
+.dashboard-frame button:focus,
+.dashboard-frame .rect-btn:hover,
+.dashboard-frame .rect-btn:active,
+.dashboard-frame .rect-btn:focus,
+.dashboard-frame .horiz-btn:hover,
+.dashboard-frame .horiz-btn:active,
+.dashboard-frame .horiz-btn:focus,
+.map-btn-group button:hover,
+.map-btn-group button:active,
+.map-btn-group button:focus,
+.map-btn-group .rect-btn:hover,
+.map-btn-group .rect-btn:active,
+.map-btn-group .rect-btn:focus,
+.rect-btn:hover,
+.rect-btn:active,
+.rect-btn:focus,
+.horiz-btn:hover,
+.horiz-btn:active,
+.horiz-btn:focus,
+.horiz-action-stack button:hover,
+.horiz-action-stack button:active,
+.horiz-action-stack button:focus,
+.right-action-stack > button:hover,
+.right-action-stack > button:active,
+.right-action-stack > button:focus,
+.bottom-info-bar-20mm button:hover,
+.bottom-info-bar-20mm button:active,
+.bottom-info-bar-20mm button:focus {
+  border: none !important;
+  color: var(--texto-acento) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.dashboard-frame button:hover svg,
+.dashboard-frame .rect-btn:hover svg,
+.dashboard-frame .horiz-btn:hover svg,
+.map-btn-group button:hover svg,
+.map-btn-group .rect-btn:hover svg,
+.rect-btn:hover svg,
+.horiz-btn:hover svg,
+.horiz-action-stack button:hover svg,
+.right-action-stack button:hover svg,
+.bottom-info-bar-20mm button:hover svg {
+  stroke: var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+  filter: none !important;
+}
+
+.dashboard-frame button:hover svg *,
+.dashboard-frame .rect-btn:hover svg *,
+.dashboard-frame .horiz-btn:hover svg *,
+.map-btn-group button:hover svg *,
+.rect-btn:hover svg line,
+.rect-btn:hover svg polyline,
+.rect-btn:hover svg polygon,
+.rect-btn:hover svg path,
+.rect-btn:hover svg circle,
+.rect-btn:hover svg rect,
+.horiz-btn:hover svg line,
+.horiz-btn:hover svg polyline,
+.horiz-btn:hover svg polygon,
+.horiz-btn:hover svg path,
+.horiz-btn:hover svg circle,
+.horiz-btn:hover svg rect,
+.map-btn-group button:hover svg line,
+.map-btn-group button:hover svg polyline,
+.map-btn-group button:hover svg polygon,
+.map-btn-group button:hover svg path,
+.map-btn-group button:hover svg circle,
+.map-btn-group button:hover svg rect,
+.horiz-action-stack button:hover svg line,
+.horiz-action-stack button:hover svg polyline,
+.horiz-action-stack button:hover svg polygon,
+.horiz-action-stack button:hover svg path,
+.horiz-action-stack button:hover svg circle,
+.horiz-action-stack button:hover svg rect,
+.right-action-stack button:hover svg line,
+.right-action-stack button:hover svg polyline,
+.right-action-stack button:hover svg polygon,
+.right-action-stack button:hover svg path,
+.right-action-stack button:hover svg circle,
+.right-action-stack button:hover svg rect {
+  stroke: var(--texto-acento) !important;
+  fill: none !important;
+}
+
+/* 7. Dropdown de departamentos con el fondo de la barra, 40px y sin líneas divisorias */
+.departamentos-dropdown,
+.departamentos-dropdown.open,
+.departamentos-dropdown.closed {
+  transform: none !important;
+}
+
+.departamentos-dropdown {
+  position: absolute !important;
+  top: 12px !important;
+  right: 60px !important;
+  width: 220px !important;
+  z-index: 9999 !important;
+  background-color: var(--espacio-oscuro) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000'%3E%3Cg%3E%3Ccircle fill='%23091D40' cx='50' cy='0' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='50' r='50'/%3E%3Ccircle cx='100' cy='50' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='100' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='150' r='50'/%3E%3Ccircle cx='100' cy='150' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='200' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='250' r='50'/%3E%3Ccircle cx='100' cy='250' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='300' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='350' r='50'/%3E%3Ccircle cx='100' cy='350' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='400' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='450' r='50'/%3E%3Ccircle cx='100' cy='450' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='500' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='550' r='50'/%3E%3Ccircle cx='100' cy='550' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='600' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='650' r='50'/%3E%3Ccircle cx='100' cy='650' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='700' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='750' r='50'/%3E%3Ccircle cx='100' cy='750' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='800' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='850' r='50'/%3E%3Ccircle cx='100' cy='850' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='900' r='50'/%3E%3Cg fill='%230a2046'%3E%3Ccircle cx='0' cy='950' r='50'/%3E%3Ccircle cx='100' cy='950' r='50'/%3E%3C/g%3E%3Ccircle fill='%23091D40' cx='50' cy='1000' r='50'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-attachment: fixed !important;
+  background-size: contain !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 0px !important;
+  box-shadow: 0 4px 18px rgba(var(--espacio-oscuro-rgb), 0.35) !important;
+  overflow: hidden !important;
+  gap: 0 !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.departamentos-dropdown.open {
+  display: flex !important;
+  flex-direction: column !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+}
+
+.departamentos-dropdown.closed {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: none !important;
+}
+
+.dep-item {
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  color: var(--texto-claro) !important;
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
+}
+
+.dep-item:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--texto-acento) !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* 8. Sin subrayado en la barra superior */
+.dashboard-bar .dashboard-bar-link {
+  text-decoration: none !important;
+}

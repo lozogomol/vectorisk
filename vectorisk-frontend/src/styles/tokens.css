@@ -1,0 +1,37 @@
+﻿* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--color-white);
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+#root { min-height: 100%; margin: 0; }
+/* Lo que se escribe en los campos: negro (colores.js -> textoEscrito) */
+input, textarea, select { color: var(--texto-escrito); }
+:root {
+  /* Separación entre textos centrados de las barras (módulos del dashboard, datos de Bolivia...).
+     Los botones con icono NO usan esto: mantienen su propio tamaño. */
+  --separacion-texto: 8mm;
+
+  /* Azules: solo azul noche y azul eléctrico (definidos en welcome/fondo/colores.js) */
+  --endeavour-50: rgba(var(--azul-electrico-rgb), 0.06);
+  --endeavour-100: rgba(var(--azul-electrico-rgb), 0.12);
+  --endeavour-200: rgba(var(--azul-electrico-rgb), 0.28);
+  --endeavour-300: var(--azul-electrico);
+  --endeavour-400: var(--azul-electrico);
+  --endeavour-500: var(--azul-electrico);
+  --endeavour-600: var(--azul-electrico);
+  --endeavour-700: var(--azul-electrico);
+  --endeavour-800: var(--azul-noche);
+  --endeavour-900: var(--azul-noche);
+  --endeavour-950: var(--azul-noche);
+
+  --color-white: #ffffff;
+  --color-gray-50: var(--gris-ceniza);
+  --color-gray-100: var(--gris-ceniza);
+  --color-gray-200: var(--gris-ceniza);
+  --color-gray-800: var(--azul-noche); /* texto sobre blanco */
+  --color-navy: var(--azul-noche);
+  --color-navy-deep: var(--azul-noche);
+  --color-gold: var(--dorado);
+}

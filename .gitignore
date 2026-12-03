@@ -1,0 +1,30 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+
+# Datos locales del backend
+vectorisk-backend/backups_storage/
+*.log
+
+# Node / build
+node_modules/
+dist/
+
+# Scripts y notas sueltas de la raíz
+/refactor.py
+/updateHeaders.js
+/scratch_*.txt
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

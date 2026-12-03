@@ -1,0 +1,660 @@
+.dashboard-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  font-family: 'Calibri', sans-serif;
+  color: var(--color-gray-800);
+  background-color: var(--color-white);
+  overflow: hidden;
+}
+
+.dashboard-bar-link,
+.dashboard-bar-logout,
+.dashboard-bar-backups,
+.dashboard-bar-logs,
+.dashboard-menu-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  font: inherit;
+  outline: none;
+  box-shadow: none;
+}
+
+.dashboard-bar-link:focus-visible,
+.dashboard-bar-logout:focus-visible,
+.dashboard-bar-backups:focus-visible,
+.dashboard-bar-logs:focus-visible,
+.dashboard-menu-toggle:focus-visible {
+  outline: 1px solid var(--texto-acento) !important;
+  outline-offset: 2px;
+}
+
+/* BARRA CUADRADA CON EL DISEÑO DE ESCAMAS EN AZUL NOCHE (var(--azul-noche)) Y SEGUNDO TONO SUTIL (var(--azul-noche)) - MISMO TAMAÑO Y ESTILO QUE WELCOME */
+.dashboard-bar {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin: 6px 6px 0 6px !important;
+  padding: 0 calc(1mm - 1px) !important;
+  height: 12mm !important;
+  min-height: 12mm !important;
+  max-height: 12mm !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+.dashboard-bar-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--texto-claro);
+  flex-shrink: 0;
+}
+
+.dashboard-bar-logo-text {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--texto-claro);
+}
+
+.dashboard-bar-logo-text .gold {
+  color: var(--texto-acento) !important;
+}
+
+.dashboard-bar-logo:hover .dashboard-bar-logo-text {
+  opacity: 0.85;
+}
+
+.dashboard-bar-nav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+/* ENLACES DE NAVEGACIÓN EN LA BARRA (ESTILO BOTÓN DE WELCOME: CALIBRI, BLANCO, HOVER DORADO var(--texto-acento)) */
+.dashboard-bar .dashboard-bar-link,
+.dashboard-bar-link {
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  font-size: 14px !important;
+  color: var(--texto-claro) !important;
+  text-transform: uppercase !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0px !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  padding: 0 calc(var(--separacion-texto) / 2) !important; /* entre textos: --separacion-texto */
+  margin: 0 !important;
+  height: 10mm !important;
+  min-height: 10mm !important;
+  max-height: 10mm !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+  transition: color 0.2s ease !important;
+}
+
+.dashboard-bar .dashboard-bar-link:hover,
+.dashboard-bar-link:hover {
+  color: var(--texto-acento) !important;
+}
+
+.dashboard-bar .dashboard-bar-link.is-active,
+.dashboard-bar-link.is-active {
+  color: var(--texto-acento) !important;
+}
+
+/* BOTONES DE ACCIONES EN LA BARRA: MISMO ESTILO QUE WELCOME (TRANSPARENTES, 40PX, PUNTAS CUADRADAS, HOVER DORADO var(--texto-acento) SIN EFECTO) */
+.dashboard-bar-btn,
+.dashboard-bar .dashboard-bar-btn,
+.dashboard-bar .dashboard-bar-logout,
+.dashboard-bar .dashboard-bar-backups,
+.dashboard-bar .dashboard-bar-logs,
+.dashboard-bar .dashboard-menu-toggle,
+.dashboard-bar-logout, 
+.dashboard-bar-backups, 
+.dashboard-bar-logs, 
+.dashboard-menu-toggle {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--texto-claro) !important;
+  border: none !important;
+  border-radius: 0px !important; /* Puntas rectas de 90° */
+  min-width: 10mm !important;
+  height: 10mm !important;
+  min-height: 10mm !important;
+  max-height: 10mm !important;
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  padding: 0 2.5mm !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  font-family: 'Calibri', sans-serif !important;
+  transition: opacity 0.2s ease, color 0.2s ease !important;
+}
+
+/* TEXTO DESPLEGABLE EN HOVER A LA DERECHA (PARA ICONOS DEL LADO IZQUIERDO DE LA BARRA) */
+.dashboard-btn-text-right {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase !important;
+  color: var(--texto-claro) !important;
+  margin-left: 0;
+  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+              opacity 0.2s ease, 
+              margin-left 0.3s ease, 
+              color 0.2s ease;
+  line-height: 1;
+}
+
+.dashboard-bar-btn:hover .dashboard-btn-text-right {
+  max-width: 110px !important;
+  opacity: 1 !important;
+  margin-left: 8px !important;
+  color: var(--texto-acento) !important;
+}
+
+/* TEXTO DESPLEGABLE EN HOVER IDÉNTICO AL DE WELCOME/ACCESO (A LA IZQUIERDA DEL ICONO) */
+.dashboard-btn-text {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase !important;
+  color: var(--texto-claro) !important;
+  margin-right: 0;
+  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+              opacity 0.2s ease, 
+              margin-right 0.3s ease, 
+              color 0.2s ease;
+  line-height: 1;
+}
+
+.dashboard-bar-btn:hover .dashboard-btn-text,
+.dashboard-bar-logout:hover .dashboard-btn-text,
+.dashboard-bar-backups:hover .dashboard-btn-text,
+.dashboard-bar-logs:hover .dashboard-btn-text {
+  max-width: 110px !important;
+  opacity: 1 !important;
+  margin-right: 8px !important;
+  color: var(--texto-acento) !important;
+}
+
+.dashboard-bar-btn svg,
+.dashboard-bar-logout svg,
+.dashboard-bar-backups svg,
+.dashboard-bar-logs svg,
+.dashboard-menu-toggle svg {
+  width: 5mm !important;
+  height: 5mm !important;
+  stroke: var(--texto-claro) !important;
+  color: var(--texto-claro) !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.2s ease, stroke 0.2s ease, color 0.2s ease !important;
+  filter: none !important;
+}
+
+.dashboard-bar-btn:hover,
+.dashboard-bar .dashboard-bar-logout:hover,
+.dashboard-bar .dashboard-bar-backups:hover,
+.dashboard-bar .dashboard-bar-logs:hover,
+.dashboard-bar .dashboard-menu-toggle:hover,
+.dashboard-bar-logout:hover, 
+.dashboard-bar-backups:hover, 
+.dashboard-bar-logs:hover, 
+.dashboard-menu-toggle:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--texto-acento) !important;
+  border: none !important;
+}
+
+.dashboard-bar-btn:hover svg,
+.dashboard-bar-logout:hover svg, 
+.dashboard-bar-backups:hover svg, 
+.dashboard-bar-logs:hover svg, 
+.dashboard-menu-toggle:hover svg {
+  stroke: var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+  filter: none !important;
+}
+
+.dashboard-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 10mm !important;
+  height: 10mm !important;
+  flex-shrink: 0;
+  border: none !important;
+  border-radius: 0px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--texto-claro) !important;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  margin: 0;
+}
+
+.dashboard-menu-toggle:hover {
+  color: var(--texto-acento) !important;
+}
+
+.dashboard-overlay {
+  display: none;
+}
+
+.dashboard-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.dashboard-frame {
+  flex: 1;
+  height: 100%;
+  box-sizing: border-box;
+  border: none !important;
+  padding: 0 !important;
+  overflow: hidden;
+  display: flex;
+}
+
+/* TARJETAS DEL DASHBOARD CON FONDO AZUL NOCHE (var(--azul-noche)), ESCAMAS Y PUNTAS CUADRADAS */
+.dashboard-bolivia-card {
+  flex: 1;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.dashboard-bolivia-card:hover h3 {
+  color: var(--texto-acento) !important;
+}
+
+.dashboard-bolivia-card h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  letter-spacing: normal;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--texto-claro) !important;
+  transition: color 0.2s ease;
+}
+
+.dashboard-frame-split {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+}
+
+.dashboard-frame-split .dashboard-bolivia-card {
+  flex: 1;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+@media (max-width: 800px) {
+  .dashboard-menu-toggle {
+    display: flex !important;
+  }
+
+  .dashboard-bar-nav {
+    position: fixed;
+    top: calc(12mm + 12px);
+    left: 6px;
+    right: 6px;
+    z-index: 15;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-height: calc(100vh - 12mm - 24px);
+    overflow-y: auto;
+    background-color: var(--espacio-base) !important;
+    border: 1px solid var(--espacio-borde) !important;
+    border-radius: 0px !important;
+    transform: translateY(-110%);
+    transition: transform 0.3s ease;
+    padding: 8px 0;
+  }
+
+  .dashboard-bar-nav.is-open {
+    transform: translateY(0);
+  }
+
+  .dashboard-bar-nav .dashboard-bar-link {
+    font-family: 'Calibri', sans-serif !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    color: var(--texto-claro) !important;
+    text-transform: uppercase !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0px !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    padding: 10px 16px !important;
+    height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    margin: 0 !important;
+    transition: color 0.2s ease !important;
+  }
+
+  .dashboard-bar-nav .dashboard-bar-link:hover,
+  .dashboard-bar-nav .dashboard-bar-link.is-active {
+    color: var(--texto-acento) !important;
+  }
+
+  .dashboard-bar-nav .dashboard-bar-logout, 
+  .dashboard-bar-nav .dashboard-bar-backups, 
+  .dashboard-bar-nav .dashboard-bar-logs, 
+  .dashboard-bar-nav .dashboard-menu-toggle {
+    background: transparent !important;
+    color: var(--texto-claro) !important;
+    border: none !important;
+    border-radius: 0px !important;
+    width: 40px !important;
+    height: 40px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    cursor: pointer !important;
+    transition: color 0.2s ease !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .dashboard-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    top: calc(12mm + 12px);
+    background: rgba(var(--azul-noche-rgb), 0.6);
+    z-index: 9;
+  }
+
+  .dashboard-frame-split {
+    flex-direction: column;
+  }
+}
+
+
+/* ========================================================= */
+/* STRICT GLOBAL OVERRIDES FOR USER REQUIREMENTS (13px, UPPERCASE, 5mm PADDING, 8px GAPS) */
+/* ========================================================= */
+
+body {
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  color: var(--color-gray-800);
+  background-color: var(--color-white);
+  font-size: 13px !important;
+  text-transform: uppercase !important;
+}
+
+/* FIX LEAFLET MAP SO IT DOES NOT BREAK */
+.leaflet-container * {
+  text-transform: none !important;
+  font-size: inherit !important;
+}
+
+/* 28px EXCEPTIONS */
+.acceso-title,
+.registro-title,
+.welcome-title,
+.site-bar-logo-text,
+.dashboard-bar-logo-text,
+.editorial-common-name,
+.editorial-common-name-input,
+.page-title, /* Assuming page titles have this class */
+h1 {
+  font-size: 28px !important;
+}
+
+/* EXCEPTIONS FOR ICONS */
+.material-icons, .fa, .fas, svg, path {
+  text-transform: none !important;
+}
+
+/* 5MM PADDING ON MAIN CARDS/CONTAINERS */
+.view-metamorfosis-card,
+.form-metamorfosis-card,
+.view-enfermedades-card,
+.form-enfermedades-card,
+.dashboard-bolivia-card,
+.dashboard-content-wrapper,
+.acceso-frame,
+.registro-frame {
+  padding: 5mm !important;
+}
+
+/* 8PX INTERLINEADO (GAPS) GLOBALLY */
+.flex-column, 
+.dashboard-content, 
+.form-group, 
+.acceso-form, 
+ul {
+  gap: 8px !important;
+}
+
+/* FIX ALIGNMENT OF BACKUPS COLUMNS */
+.metamorfosis-clean-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.metamorfosis-clean-item {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr 1fr !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+/* FIX SPHERE ALIGNMENT (METAMORFOSIS / ENFERMEDADES) */
+.etapa-dot, .disease-list-item::before {
+  content: '' !important;
+  display: inline-block !important;
+  width: 8px !important;
+  height: 8px !important;
+  background-color: var(--endeavour-500) !important;
+  border-radius: 50% !important;
+  margin-right: 8px !important;
+  vertical-align: middle !important;
+}
+
+/* PREVENT SCROLLBARS (PAGINATION FIX) */
+.backups-container {
+  overflow: hidden !important;
+}
+
+
+
+
+
+
+.dashboard-btn-group { display: flex; align-items: center; }
+.dashboard-btn-group > button { border-radius: 0 !important; margin-left: -2px !important; }
+.dashboard-btn-group > button:first-child { border-top-left-radius: 8px !important; border-bottom-left-radius: 8px !important; margin-left: 0 !important; }
+.dashboard-btn-group > button:last-child { border-top-right-radius: 8px !important; border-bottom-right-radius: 8px !important; }
+
+
+
+
+
+
+.dashboard-btn-group > button {
+  position: relative;
+}
+.dashboard-btn-group > button:hover {
+  z-index: 1;
+}
+
+
+
+
+.dashboard-bolivia-card h3,
+.dashboard-bolivia-card h2,
+.dashboard-bolivia-card h1,
+.dashboard-bolivia-card p,
+.dashboard-bolivia-card span {
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 28px !important;
+  font-weight: 600 !important;
+  color: var(--texto-claro) !important;
+  transition: color 0.2s ease !important;
+  text-transform: uppercase !important;
+}
+.dashboard-bolivia-card:hover h3,
+.dashboard-bolivia-card:hover h2,
+.dashboard-bolivia-card:hover h1,
+.dashboard-bolivia-card:hover p,
+.dashboard-bolivia-card:hover span {
+  color: var(--texto-acento) !important;
+}
+
+.dashboard-bolivia-card:hover {
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* REGLA DEFINITIVA PARA LA BARRA DEL DASHBOARD: BOTONES Y TEXTOS SIEMPRE BLANCOS Y DORADO EN HOVER */
+.dashboard-bar button,
+.dashboard-bar button svg,
+.dashboard-bar .dashboard-bar-btn,
+.dashboard-bar .dashboard-bar-btn svg,
+.dashboard-bar .dashboard-bar-link,
+.dashboard-bar .dashboard-btn-text,
+.dashboard-bar .dashboard-btn-text-right,
+.dashboard-bar .dashboard-bar-logout,
+.dashboard-bar .dashboard-bar-logout svg,
+.dashboard-bar .dashboard-bar-backups,
+.dashboard-bar .dashboard-bar-backups svg,
+.dashboard-bar .dashboard-bar-logs,
+.dashboard-bar .dashboard-bar-logs svg,
+.dashboard-bar .dashboard-menu-toggle,
+.dashboard-bar .dashboard-menu-toggle svg {
+  color: var(--texto-claro) !important;
+  stroke: var(--texto-claro) !important;
+}
+
+.dashboard-bar button:hover,
+.dashboard-bar button:hover svg,
+.dashboard-bar .dashboard-bar-btn:hover,
+.dashboard-bar .dashboard-bar-btn:hover svg,
+.dashboard-bar .dashboard-bar-btn:hover .dashboard-btn-text,
+.dashboard-bar .dashboard-bar-btn:hover .dashboard-btn-text-right,
+.dashboard-bar .dashboard-bar-link:hover,
+.dashboard-bar .dashboard-bar-link.is-active,
+.dashboard-bar .dashboard-bar-logout:hover,
+.dashboard-bar .dashboard-bar-logout:hover svg,
+.dashboard-bar .dashboard-bar-logout:hover .dashboard-btn-text,
+.dashboard-bar .dashboard-bar-backups:hover,
+.dashboard-bar .dashboard-bar-backups:hover svg,
+.dashboard-bar .dashboard-bar-backups:hover .dashboard-btn-text,
+.dashboard-bar .dashboard-bar-logs:hover,
+.dashboard-bar .dashboard-bar-logs:hover svg,
+.dashboard-bar .dashboard-bar-logs:hover .dashboard-btn-text,
+.dashboard-bar .dashboard-menu-toggle:hover,
+.dashboard-bar .dashboard-menu-toggle:hover svg {
+  color: var(--texto-acento) !important;
+  stroke: var(--texto-acento) !important;
+}
+
+
+
+
+html, body, .dashboard-page, .dashboard-frame {
+  overflow: hidden !important;
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-page::-webkit-scrollbar, .dashboard-frame::-webkit-scrollbar {
+  display: none;
+}
+
+
+/* ESTILO GLOBAL PARA ENLACES DE LA BARRA DEL DASHBOARD */
+
+/* SALIR: solo la letra, siempre visible (sin icono) */
+.dashboard-bar .dashboard-bar-logout .dashboard-btn-text {
+  max-width: none !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+}
+
+/* Fondo blanco del dashboard (marco alrededor de la barra y la tarjeta) */
+html, body, .dashboard-page, .dashboard-content, .dashboard-frame {
+  background-color: #ffffff !important;
+}
+
+/* Sin sombras en la barra, las tarjetas ni sus botones */
+.dashboard-bar,
+.dashboard-bar *,
+.dashboard-bolivia-card,
+.dashboard-bolivia-card *,
+.dashboard-frame-split .dashboard-bolivia-card {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+/* Marco del dashboard sin borde azul ni sombra (pisa la regla de bolivia.css) */
+.dashboard-page .dashboard-content .dashboard-frame {
+  border: none !important;
+  box-shadow: none !important;
+}

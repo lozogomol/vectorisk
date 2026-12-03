@@ -1,0 +1,87 @@
+/* BARRA SUPERIOR y BOTÓN DE TEXTO compartidos por Welcome, Acceso y Registro.
+   Medidas: barra 12mm, botón 10mm, letra 14px en negrita (igual que los botones de enviar). */
+
+.welcome-container .welcome-bar,
+.welcome-bar {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  margin: 6px 6px 0 6px !important;
+  padding: 0 calc(1mm - 1px) !important; /* icono a 3.5mm del borde en los 4 lados */
+  height: 12mm !important;
+  min-height: 12mm !important;
+  max-height: 12mm !important;
+  flex-shrink: 0 !important;
+  border-radius: 0px !important;
+}
+
+/* BOTÓN SIN FONDO CON ICONO BLANCO Y TEXTO BLANCO EN MAYÚSCULAS */
+.welcome-container .welcome-access-btn,
+.welcome-access-btn {
+  background: transparent !important;
+  color: var(--texto-claro) !important;
+  border: none !important;
+  border-radius: 0px !important;
+  height: 10mm !important;
+  min-height: 10mm !important;
+  max-height: 10mm !important;
+  min-width: 10mm !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 2.5mm !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  font-family: 'Calibri', sans-serif !important;
+  transition: opacity 0.2s ease, color 0.2s ease !important;
+}
+
+/* Texto "ACCESO" en mayúsculas, blanco, dorado (var(--texto-acento)) al estar encima sin efecto */
+.welcome-access-text {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  color: var(--texto-claro) !important;
+  text-transform: uppercase !important;
+  transition: color 0.2s ease;
+  line-height: 1;
+}
+
+/* Icono blanco, dorado (var(--texto-acento)) al estar encima sin efecto */
+.welcome-container .welcome-access-btn svg,
+.welcome-access-btn svg {
+  width: 5mm !important;
+  height: 5mm !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  color: var(--texto-claro) !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.2s ease, stroke 0.2s ease !important;
+  filter: none !important;
+}
+
+/* AL ESTAR ENCIMA (HOVER): EXPANSIÓN SUAVE Y COLOR DORADO (var(--texto-acento)) SIN EFECTO */
+.welcome-container .welcome-access-btn:hover,
+.welcome-access-btn:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--texto-acento) !important;
+}
+
+.welcome-container .welcome-access-btn:hover .welcome-access-text,
+.welcome-access-btn:hover .welcome-access-text {
+  color: var(--texto-acento) !important;
+}
+
+.welcome-container .welcome-access-btn:hover svg,
+.welcome-access-btn:hover svg {
+  stroke: var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+  filter: none !important;
+}

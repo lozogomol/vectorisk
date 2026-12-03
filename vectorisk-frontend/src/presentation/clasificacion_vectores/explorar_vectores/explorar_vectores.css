@@ -1,0 +1,1459 @@
+﻿/* ==========================================================================
+   EXPLORAR VECTORES — REDISEÑO MODO CLARO (LIGHT MODE) & PALETA 'ENDEAVOUR'
+   1. Inyección de paleta 'Endeavour' (--endeavour-50 a --endeavour-950)
+   2. Fondos blanco puro (#ffffff) en contenedor, tarjetas y pantalla de carga
+   3. Bordes de 2px solid var(--azul-noche) para máxima presencia y contraste
+   4. Títulos y datos en var(--azul-noche) con font-weight: 700
+   5. Subtítulos y etiquetas en var(--azul-noche) (tamaño menor)
+   6. Botones laterales agrupados: fondo blanco, iconos negros
+      - Hover (+) -> Verde (var(--texto-acento))
+      - Hover (Lápiz) -> Ámbar (var(--texto-acento))
+      - Hover (Basurero / X) -> Rojo (var(--texto-acento))
+      - Hover (Check) -> Verde (var(--texto-acento))
+      - Hover (Nav) -> Azul (var(--azul-noche))
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. INYECCIÓN DE LA PALETA 'ENDEAVOUR'
+   -------------------------------------------------------------------------- */
+:root,
+.explorar-vectores-root,
+.explorar-frame-container {
+  --endeavour-50: rgba(var(--azul-electrico-rgb), 0.06);
+  --endeavour-100: rgba(var(--azul-electrico-rgb), 0.12);
+  --endeavour-200: rgba(var(--azul-electrico-rgb), 0.28);
+  --endeavour-300: var(--azul-electrico);
+  --endeavour-400: var(--azul-electrico);
+  --endeavour-500: var(--azul-electrico);
+  --endeavour-600: var(--azul-electrico);
+  --endeavour-700: var(--azul-electrico);
+  --endeavour-800: var(--azul-noche);
+  --endeavour-900: var(--azul-noche);
+  --endeavour-950: var(--azul-noche);
+}
+
+/* --------------------------------------------------------------------------
+   2. ALCANCE Y ESTRUCTURA DEL CONTENEDOR PRINCIPAL (MODO CLARO)
+   -------------------------------------------------------------------------- */
+
+
+/* Barra superior global adaptada al modo claro exclusivamente en esta vista */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Área de contenido del dashboard */
+
+
+
+
+/* --------------------------------------------------------------------------
+   3. CONTENEDOR PRINCIPAL INTERNO
+   -------------------------------------------------------------------------- */
+.explorar-frame-container {
+  position: relative;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 100%;
+  background-color: #ffffff !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  font-style: normal !important;
+}
+
+.explorar-frame-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. PANTALLA DE CARGA (BLANCO PURO, SPINNER AZUL ENDEAVOUR, SIN TEXTO)
+   -------------------------------------------------------------------------- */
+.explorar-loading-container {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 400px !important;
+  background-color: #ffffff !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+}
+
+.modern-spinner {
+  width: 40px !important;
+  height: 40px !important;
+  border: 3px solid var(--azul-noche) !important;
+  border-top-color: var(--azul-noche) !important;
+  border-radius: 50% !important;
+  animation: modern-spin 0.75s linear infinite !important;
+  box-sizing: border-box !important;
+}
+
+@keyframes modern-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. ÁREA DE CONTENIDO EDITORIAL (ESPACIADO UNIFORME DE 16PX)
+   - Padding uniforme de 16px en bordes superior, izquierdo e inferior.
+   - Padding derecho calculado en 72px (40px ancho botón + 16px margen + 16px gap estricto).
+   -------------------------------------------------------------------------- */
+.editorial-body-content {
+  flex: 1;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box !important;
+  padding: 12px 64px 12px 12px !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  font-style: normal !important;
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.editorial-body-content::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. DISTRIBUCIÓN EDITORIAL (SPREAD CON GAP ESTRICTO DE 16PX)
+   -------------------------------------------------------------------------- */
+.magazine-spread {
+  display: grid;
+  grid-template-columns: minmax(260px, 38%) minmax(0, 1fr) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  align-items: stretch;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+/* 7.1 Marco y Contenedor de la Imagen (16px Padding, Border-Radius: 8px, Borde 2px, Sombra Suave) */
+.specimen-stage-frame {
+  position: relative;
+  border-radius: 8px !important;
+  background-color: var(--azul-noche) !important;
+  padding: 12px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+.specimen-image-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  flex: 1;
+  background-color: #ffffff !important;
+  border-radius: 4px !important;
+  padding: 12px !important;
+  display: flex !important;
+    aspect-ratio: 1 / 1 !important;
+    overflow: hidden !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow: none !important;
+}
+
+.specimen-hero-image {
+  width: 100% !important;
+  height: 100% !important;
+  
+  
+  object-fit: contain !important;
+  display: block;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.specimen-placeholder-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  text-align: center;
+  font-style: normal !important;
+  margin: auto;
+  box-shadow: none !important;
+}
+
+.placeholder-icon-wrap {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--azul-noche) !important;
+  box-shadow: none !important;
+}
+
+.placeholder-icon-wrap svg {
+  stroke: var(--azul-noche) !important;
+}
+
+.placeholder-text {
+  font-family: 'Calibri', sans-serif;
+  font-size: 13px;
+  font-weight: 600 !important;
+  letter-spacing: 1px;
+  color: var(--azul-noche) !important;
+  text-transform: uppercase !important;
+  font-style: normal !important;
+}
+
+/* 7.2 Columna Derecha: Información Principal y Fichas Técnicas */
+.editorial-dossier {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  font-style: normal !important;
+  justify-content: flex-start;
+  height: 100%;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+
+/* 7.3 SECCIÓN SUPERIOR: 3 CAJAS INDEPENDIENTES (ORDEN, FAMILIA, CANTIDAD/MODO)
+   - Altura matemática exacta: 80px (equivalente a 2 botones de 40px = 80px)
+   -------------------------------------------------------------------------- */
+.dashboard-bars-container,
+.dashboard-bars-container.mode-view-bars,
+.dashboard-bars-container.mode-edit-bars,
+#form-vector-abm .dashboard-bars-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 80px !important;
+  min-height: 80px !important;
+  max-height: 80px !important;
+  flex: 0 0 80px !important;
+  flex-shrink: 0 !important;
+  flex-grow: 0 !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+}
+
+.dashboard-tag-bar,
+.form-tag-box,
+.dashboard-bars-container > div,
+.dashboard-bars-container.mode-view-bars .dashboard-tag-bar,
+.dashboard-bars-container.mode-edit-bars .dashboard-tag-bar,
+.dashboard-bars-container.mode-edit-bars .form-tag-box,
+#form-vector-abm .dashboard-tag-bar,
+#form-vector-abm .form-tag-box {
+  height: 80px !important;
+  min-height: 80px !important;
+  max-height: 80px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 1 0 0 !important;
+  flex-shrink: 0 !important;
+  background-color: #ffffff !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 8px !important;
+  padding: 8px 16px !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+overflow: hidden !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.dashboard-tag-bar:focus-within {
+  border-color: var(--azul-noche) !important;
+  box-shadow: none !important;
+}
+
+.tag-box-label,
+.form-tag-label {
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  color: var(--azul-noche) !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  display: block !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
+
+.tag-box-value,
+.form-tag-value {
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  color: var(--texto-escrito) !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  display: block !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-tag-input {
+  background: var(--azul-noche) !important;
+  border: none !important;
+  outline: none !important;
+  color: var(--texto-escrito) !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  line-height: 1.2 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-shadow: none !important;
+text-align: center !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+.text-center {
+  text-align: center !important;
+}
+
+.text-left {
+  text-align: center !important;
+}
+
+/* 7.4 TÍTULO PRINCIPAL Y SUBTÍTULO (ALTO CONTRASTE, PESO BOLD 700) */
+.editorial-header-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  height: auto !important;
+  min-height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-style: normal !important;
+  box-shadow: none !important;
+}
+
+.editorial-common-name {
+  font-family: 'Calibri', sans-serif;
+  font-weight: 700 !important;
+  font-size: 32px;
+  text-transform: uppercase !important;
+  color: var(--texto-escrito) !important;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0;
+  padding: 0;
+  font-style: normal !important;
+}
+
+.editorial-scientific-name {
+  font-family: 'Calibri', sans-serif;
+  font-weight: 600 !important;
+  font-size: 14px;
+  color: var(--azul-noche) !important;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+  text-transform: uppercase !important;
+  margin: 0;
+  padding: 0;
+  font-style: normal !important;
+}
+
+/* 7.5 TARJETA DE ENFERMEDADES (PADDING UNIFORME DE 16PX, BORDER-RADIUS: 8PX, BORDE 2PX, SOMBRA SUAVE) */
+.view-enfermedades-card {
+  width: 100% !important;
+  flex: 1 !important;
+  min-height: 80px !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  padding: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+overflow-y: auto !important;
+  min-width: 0 !important;
+}
+
+.spec-card-label {
+  font-family: 'Calibri', sans-serif;
+  font-size: 12px;
+  font-weight: 700 !important;
+  letter-spacing: 1px;
+  text-transform: uppercase !important;
+  color: var(--azul-noche) !important;
+  font-style: normal !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  margin: 0 0 2px 0 !important;
+  flex-shrink: 0;
+}
+
+.spec-card-value {
+  font-family: 'Calibri', sans-serif;
+  font-size: 16px;
+  font-weight: 700 !important;
+  color: var(--texto-escrito) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px;
+  font-style: normal !important;
+  line-height: 1.2;
+  white-space: nowrap;
+  margin: 0;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* 7.6 VIÑETA DE ENFERMEDADES */
+.diseases-visual-list {
+  list-style-type: disc;
+  margin: 0 !important;
+  padding: 0 !important;
+  padding-left: 20px !important;
+  flex: 1;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  box-sizing: border-box;
+}
+
+.diseases-visual-list::-webkit-scrollbar {
+  display: none !important;
+}
+
+.disease-list-item {
+  display: list-item;
+  margin-bottom: 4px;
+  font-family: 'Calibri', sans-serif;
+  font-size: 15px;
+  font-weight: 700 !important;
+  color: var(--texto-escrito) !important;
+  text-transform: uppercase !important;
+  font-style: normal !important;
+  line-height: 1.3;
+}
+
+.disease-list-item:last-child {
+  margin-bottom: 0;
+}
+
+.disease-list-item::marker {
+  color: var(--azul-noche) !important;
+  font-size: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   8. FORMULARIO ABM (MODO CLARO INTEGRADO, PADDING 12PX, BORDER-RADIUS: 8PX, BORDE 2PX)
+   -------------------------------------------------------------------------- */
+.form-image-stage {
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-image-stage:hover {
+  border-color: var(--azul-noche) !important;
+  box-shadow: none !important;
+}
+
+.form-image-container {
+  cursor: pointer;
+}
+
+.specimen-form-preview-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 4px !important;
+}
+
+.specimen-upload-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--azul-electrico-rgb), 0.08);
+  opacity: 1;
+  transition: background-color 0.2s ease;
+  border-radius: 4px !important;
+}
+
+.form-image-stage:hover .specimen-upload-overlay {
+  background: rgba(var(--azul-electrico-rgb), 0.16);
+}
+
+.specimen-upload-subtle-badge {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  background-color: #ffffff !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 8px !important;
+  color: var(--azul-noche) !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+transform: none !important;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.specimen-upload-subtle-badge svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke: #000000 !important;
+  color: var(--texto-escrito) !important;
+  transition: stroke 0.2s ease, color 0.2s ease;
+}
+
+.form-image-stage:hover .specimen-upload-subtle-badge {
+  border-color: var(--azul-noche) !important;
+  color: var(--texto-acento) !important;
+}
+
+.form-image-stage:hover .specimen-upload-subtle-badge svg {
+  stroke: var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+}
+
+.form-empty-art {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  cursor: pointer;
+  box-shadow: none !important;
+transform: none !important;
+}
+
+.form-upload-icon-wrap {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--azul-noche) !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+transform: none !important;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.form-upload-icon-wrap svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke: #000000 !important;
+  color: var(--texto-escrito) !important;
+  transition: stroke 0.2s ease, color 0.2s ease;
+}
+
+.form-image-stage:hover .form-upload-icon-wrap {
+  transform: none !important;
+  border-color: var(--azul-noche) !important;
+  color: var(--texto-acento) !important;
+}
+
+.form-image-stage:hover .form-upload-icon-wrap svg {
+  stroke: var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+}
+
+.form-tag-box {
+  cursor: text;
+}
+
+/* 8.1 Inputs de Título y Subtítulo en Formulario (Texto Endeavour, Padding Adecuado) */
+.editorial-common-name-input {
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  font-size: 32px !important;
+  text-transform: uppercase !important;
+  color: var(--texto-escrito) !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.01em !important;
+  background: var(--azul-noche) !important;
+  border: 1px solid transparent !important;
+  border-bottom: 2px dashed var(--azul-noche) !important;
+  border-radius: 4px !important;
+  padding: 6px 12px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  outline: none !important;
+  box-shadow: none !important;
+transition: border-color 0.2s ease !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+.editorial-common-name-input:focus {
+  border-bottom: 2px solid var(--azul-noche) !important;
+}
+
+.editorial-common-name-input::placeholder {
+  color: var(--azul-noche) !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  text-transform: uppercase !important;
+}
+
+.editorial-scientific-name-input {
+  font-family: 'Calibri', sans-serif !important;
+  font-weight: 600 !important;
+  font-style: normal !important;
+  font-size: 14px !important;
+  color: var(--texto-escrito) !important;
+  line-height: 1.1 !important;
+  letter-spacing: 0.5px !important;
+  text-transform: uppercase !important;
+  background: var(--azul-noche) !important;
+  border: 1px solid transparent !important;
+  border-bottom: 2px dashed var(--azul-noche) !important;
+  border-radius: 4px !important;
+  padding: 6px 12px !important;
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  outline: none !important;
+  box-shadow: none !important;
+transition: border-color 0.2s ease !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+.editorial-scientific-name-input:focus {
+  border-bottom: 2px solid var(--azul-noche) !important;
+}
+
+.editorial-scientific-name-input::placeholder {
+  color: var(--azul-noche) !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  text-transform: uppercase !important;
+}
+
+/* 8.2 Tarjeta de Enfermedades en Formulario (Padding Uniforme de 16px, Border-Radius: 8px, Borde 2px, Sombra Suave) */
+.form-enfermedades-card {
+  flex: 1 !important;
+  min-height: 80px !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  padding: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.form-enfermedades-card:focus-within {
+  border-color: var(--azul-noche) !important;
+  box-shadow: none !important;
+}
+
+.form-enfermedades-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 80px;
+  background: var(--azul-noche) !important;
+  border: none !important;
+  outline: none !important;
+  color: var(--texto-escrito) !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  line-height: 1.5 !important;
+  resize: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+text-transform: uppercase !important;
+  scrollbar-width: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+.form-enfermedades-textarea::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* 8.3 Reglas de Normalización de Formulario */
+input,
+select,
+textarea {
+  font-weight: 500 !important;
+  font-style: normal !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  box-shadow: none !important;
+}
+
+input::-webkit-calendar-picker-indicator {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+}
+
+input::-webkit-list-button {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. ESTADO VACÍO
+   -------------------------------------------------------------------------- */
+.empty-catalog-state,
+.editorial-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  gap: 12px;
+  text-align: center;
+  padding: 12px;
+  font-style: normal !important;
+  box-shadow: none !important;
+}
+
+.empty-state-title {
+  font-family: 'Calibri', sans-serif;
+  font-size: 24px;
+  font-weight: 700 !important;
+  color: var(--texto-escrito) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1px;
+  font-style: normal !important;
+}
+
+.empty-state-sub {
+  font-family: 'Calibri', sans-serif;
+  font-size: 16px;
+  color: var(--azul-noche) !important;
+  max-width: 480px;
+  font-style: normal !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. ADAPTABILIDAD RESPONSIVA
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .magazine-spread {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    overflow-y: auto;
+  }
+  .editorial-body-content {
+    padding: 12px 64px 12px 12px !important;
+  }
+  .dashboard-bars-container,
+  .dashboard-bars-container.mode-view-bars,
+  .dashboard-bars-container.mode-edit-bars,
+  #form-vector-abm .dashboard-bars-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    height: 80px !important;
+    min-height: 80px !important;
+    max-height: 80px !important;
+    flex: 0 0 80px !important;
+    flex-shrink: 0 !important;
+    flex-grow: 0 !important;
+    gap: 12px !important;
+    box-sizing: border-box !important;
+  }
+  .dashboard-tag-bar,
+  .form-tag-box,
+  .dashboard-bars-container > div,
+  .dashboard-bars-container.mode-view-bars .dashboard-tag-bar,
+  .dashboard-bars-container.mode-edit-bars .dashboard-tag-bar,
+  .dashboard-bars-container.mode-edit-bars .form-tag-box,
+  #form-vector-abm .dashboard-tag-bar,
+  #form-vector-abm .form-tag-box {
+    height: 80px !important;
+    min-height: 80px !important;
+    max-height: 80px !important;
+    flex: 1 0 0 !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding: 8px 16px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 800px) {
+  
+  
+}
+
+@media (max-width: 768px) {
+  .dashboard-bars-container {
+    gap: 12px !important;
+  }
+}
+
+
+
+
+
+
+.explorar-vectores-root .dashboard-bar-link.is-active,
+.explorar-vectores-root,
+.explorar-vectores-root * {
+  font-family: 'Calibri', sans-serif !important;
+}
+
+
+
+
+
+
+.top-right-stack {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 44px !important;
+  height: auto !important;
+  pointer-events: auto;
+}
+
+.top-right-stack .rect-btn {
+  border-radius: 0 !important;
+  margin-top: -2px !important;
+  position: relative !important;
+  background-color: #ffffff !important;
+  color: var(--azul-noche) !important;
+  border: 2px solid var(--azul-noche) !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: border-color 0.15s ease, color 0.15s ease !important;
+}
+
+.top-right-stack .rect-btn:first-child {
+  margin-top: 0 !important;
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+}
+.top-right-stack .rect-btn:last-child {
+  border-bottom-left-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+}
+
+.top-right-stack .rect-btn:focus,
+.top-right-stack .rect-btn:focus-visible,
+.top-right-stack .rect-btn:not(:hover) {
+  border: 2px solid var(--azul-noche) !important;
+  color: var(--azul-noche) !important;
+  background-color: #ffffff !important;
+  outline: none !important;
+}
+
+.top-right-stack .rect-btn:hover {
+  z-index: 9999 !important;
+  border: 2px solid var(--texto-acento) !important;
+  color: var(--texto-acento) !important;
+}
+
+/* NUEVO DISEÑO CENTRADO */
+.vector-centered-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  overflow-y: auto;
+  gap: 24px;
+}
+
+.vector-top-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.vector-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 250px;
+}
+
+.vector-image-column {
+  width: 320px;
+  height: 320px;
+  flex-shrink: 0;
+}
+
+/* Modificar el spec-editorial-card para que encaje bien */
+.vector-side-column .spec-editorial-card {
+  height: auto;
+  padding: 12px;
+  text-align: center;
+}
+
+.vector-names-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.vector-bottom-cards {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  width: 100%;
+}
+
+.vector-bottom-cards .spec-editorial-card {
+  flex: 1;
+  max-width: 400px;
+  min-height: 120px;
+}
+
+@media (max-width: 900px) {
+  .vector-top-row {
+    flex-direction: column;
+  }
+}
+
+/* ESTILOS DE TARJETAS RESTAURADOS */
+.spec-editorial-card {
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 8px !important;
+  padding: 12px !important;
+  background-color: #ffffff !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+}
+
+.dossier-top-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.dossier-bottom-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px !important;
+  width: 100%;
+  margin-top: 0 !important;
+}
+
+.dossier-top-cards .spec-editorial-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px !important;
+}
+
+.spec-card-title-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px; /* Interlineado 8px debajo del título */
+  width: 100%;
+}
+
+.spec-card-title-bar::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 2px;
+  background-color: var(--azul-noche);
+  margin-top: 4px; /* Separación de la línea */
+}
+
+/* Modificando los nombres */
+.editorial-common-name.centered-large {
+  text-align: center;
+  font-size: 28px !important;
+  margin: 0 !important;
+  font-weight: 400 !important;
+  text-transform: uppercase;
+}
+
+.editorial-scientific-name.centered {
+  text-align: center;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Arreglando lista de enfermedades */
+ul.diseases-visual-list {
+  list-style: none; /* Quitamos los puntos por defecto si los había */
+  padding-left: 0;
+  margin: 0;
+}
+
+ul.diseases-visual-list li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 4px;
+}
+
+ul.diseases-visual-list li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--azul-noche); /* El punto oscuro nomás */
+}
+
+.editorial-body-content {
+    padding: 12px 68px 12px 12px !important;
+}
+
+/* Y ocultar esa línea doble bugueada de spec-card-title-bar */
+.spec-card-title-bar::after {
+    display: none !important;
+}
+
+/* Nombres en dossier */
+.editorial-common-name.centered-large {
+    font-size: 28px !important; /* Tamaño Bolivia */
+}
+
+.editorial-body-content {
+    padding: 12px 68px 12px 12px !important;
+}
+
+.spec-card-title-bar::after {
+    display: none !important;
+}
+
+.editorial-common-name {
+    font-size: 28px !important;
+    text-align: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-weight: 400 !important;
+    color: var(--azul-noche) !important;
+    text-transform: uppercase !important;
+}
+
+.editorial-scientific-name {
+    font-size: 16px !important;
+    text-align: center !important;
+    margin: 0 !important;
+    margin-top: 4px !important;
+    margin-bottom: 0 !important;
+    padding: 0 !important;
+    font-style: italic !important;
+    font-weight: 400 !important;
+    color: var(--azul-noche) !important;
+    text-transform: none !important; 
+}
+
+/* Forzar centrado en los valores de las tarjetas superiores */
+.dossier-stat-card .spec-card-value {
+    text-align: center !important;
+    width: 100% !important;
+    display: block !important;
+}
+
+ul.diseases-visual-list {
+    list-style-type: none !important;
+    padding-left: 0 !important;
+}
+ul.diseases-visual-list li {
+    position: relative !important;
+    padding-left: 16px !important;
+}
+ul.diseases-visual-list li::before {
+    content: '•' !important;
+    position: absolute !important;
+    left: 0 !important;
+    color: var(--azul-noche) !important;
+    font-weight: bold !important;
+}
+
+.spec-card-label {
+    text-align: center !important;
+}
+
+.spec-card-title-bar span {
+    text-align: center !important;
+}
+
+ul.diseases-visual-list {
+    list-style-type: none !important;
+    padding-left: 0 !important;
+}
+ul.diseases-visual-list li {
+    position: relative !important;
+    padding-left: 16px !important;
+}
+ul.diseases-visual-list li::before {
+    content: '•' !important;
+    position: absolute !important;
+    left: 0 !important;
+    color: var(--azul-noche) !important;
+    font-weight: bold !important;
+}
+
+/* --------------------------------------------------------------------------
+   MODAL OVERLAY Y FORMULARIO ABM DE EXPLORAR VECTORES
+   -------------------------------------------------------------------------- */
+.editorial-form-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background-color: rgba(var(--azul-noche-rgb), 0.65) !important;
+  backdrop-filter: blur(4px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 99999 !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+}
+
+.abm-form-container {
+  background: #ffffff !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 8px !important;
+  width: 100% !important;
+  max-width: 650px !important;
+  max-height: 90vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3) !important;
+  overflow: hidden !important;
+}
+
+.abm-form-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 14px 20px !important;
+  border-bottom: 2px solid var(--azul-noche) !important;
+  background-color: var(--gris-ceniza) !important;
+}
+
+.abm-form-title {
+  margin: 0 !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--azul-noche) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+.abm-form-close {
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  color: var(--azul-noche) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px !important;
+  border-radius: 4px !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.abm-form-close:hover {
+  opacity: 0.7 !important;
+}
+
+.abm-form {
+  padding: 20px !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  max-height: calc(90vh - 65px) !important;
+  box-sizing: border-box !important;
+}
+
+.form-row-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 16px !important;
+}
+
+.form-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1 !important;
+}
+
+.form-group label {
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--azul-noche) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group select {
+  height: 40px !important;
+  padding: 0 12px !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 6px !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  color: var(--texto-escrito) !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  background-color: #ffffff !important;
+  transition: border-color 0.2s ease !important;
+}
+
+.form-group input[type="text"]:focus,
+.form-group select:focus {
+  border-color: var(--texto-acento) !important;
+}
+
+.file-upload-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.file-custom-btn {
+  height: 38px !important;
+  padding: 0 16px !important;
+  background-color: var(--azul-noche) !important;
+  color: var(--texto-claro) !important;
+  border: none !important;
+  border-radius: 6px !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  letter-spacing: 0.5px !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.file-custom-btn:hover {
+  background-color: var(--azul-electrico) !important;
+}
+
+.file-selected-name {
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 13px !important;
+  color: var(--azul-noche) !important;
+  font-style: italic !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.form-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  margin-top: 10px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--gris-ceniza) !important;
+}
+
+.form-actions .submit-btn {
+  background-color: var(--azul-noche) !important;
+  color: var(--texto-claro) !important;
+  height: 40px !important;
+  padding: 0 20px !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 6px !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  letter-spacing: 0.5px !important;
+}
+
+.form-actions .submit-btn:hover {
+  background-color: var(--azul-electrico) !important;
+}
+
+.form-actions .cancel-btn {
+  background-color: transparent !important;
+  color: var(--azul-noche) !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  border: 2px solid var(--azul-noche) !important;
+  border-radius: 6px !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  cursor: pointer !important;
+  letter-spacing: 0.5px !important;
+}
+
+.form-actions .cancel-btn:hover {
+  background-color: var(--gris-ceniza) !important;
+}
+
+/* Estilos de inputs inline con línea punteada ..... y texto de ayuda */
+.magazine-spread input::placeholder,
+.magazine-spread textarea::placeholder {
+  color: rgba(var(--azul-noche-rgb), 0.42) !important;
+  font-weight: 500 !important;
+  font-style: italic !important;
+  text-transform: none !important;
+}
+
+.magazine-spread input:focus,
+.magazine-spread textarea:focus {
+  border-bottom-color: var(--texto-acento) !important;
+}

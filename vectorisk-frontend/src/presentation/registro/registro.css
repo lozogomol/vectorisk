@@ -1,0 +1,226 @@
+.registro-page {
+  height: 100vh;
+  overflow: hidden; 
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff; 
+  font-family: 'Calibri', sans-serif;
+  box-sizing: border-box;
+}
+
+/* ÁREA DE CONTENIDO */
+.registro-main-content {
+  flex: 1;
+  display: flex;
+  gap: 6px; 
+  padding: 6px !important; 
+  min-height: 0; 
+  box-sizing: border-box;
+}
+
+/* TARJETA 1 (IZQUIERDA) - fondo de espacio (ver welcome/fondo/fondo.css) */
+.registro-card-image-wrapper {
+  width: calc(50% - 3px);
+  display: flex;
+}
+
+/* TARJETA 2 (DERECHA) - FORMULARIO DE REGISTRO */
+.registro-card-form {
+  width: calc(50% - 3px); 
+  background-color: #ffffff !important; 
+  border-radius: 0px !important; 
+  border: 2px solid var(--espacio-oscuro) !important; 
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; 
+  padding: 10px !important; 
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow: none !important;
+}
+
+/* TÍTULO EN LA PARTE SUPERIOR */
+.registro-title {
+  text-align: center;
+  font-size: 24px; 
+  font-weight: 600;
+  color: var(--titulo-sobre-blanco);
+  margin: 0; 
+  text-transform: uppercase;
+}
+
+.registro-error {
+  background-color: #fef2f2;
+  color: #ef4444;
+  padding: 10px 12px; 
+  border-radius: 0px !important;
+  border-left: 4px solid #ef4444;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* FORMULARIO EN EL CENTRO EXACTO, CON 12PX INTERNOS */
+.registro-form {
+  flex: 1; 
+  display: flex;
+  flex-direction: column;
+  justify-content: center; 
+  gap: 12px; 
+}
+
+.registro-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* 12px exactos entre la letra y la caja (input) */
+}
+
+.registro-form-group label {
+  font-size: 14px; 
+  font-weight: 600;
+  color: var(--titulo-sobre-blanco); 
+  margin: 0;
+}
+
+.registro-form-group input {
+  height: 12mm;
+  padding: 0 12px; 
+  border: 2px solid var(--espacio-oscuro); 
+  border-radius: 0px !important;
+  font-size: 14px; 
+  font-weight: 600;
+  color: var(--texto-escrito) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+  background-color: #ffffff;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.registro-form-group input:focus {
+  border-color: var(--espacio-oscuro);
+}
+
+.registro-form-group input:-webkit-autofill,
+.registro-form-group input:-webkit-autofill:hover, 
+.registro-form-group input:-webkit-autofill:focus, 
+.registro-form-group input:-webkit-autofill:active{
+  -webkit-box-shadow: 0 0 0 30px white inset !important;
+  -webkit-text-fill-color: var(--texto-escrito) !important;
+  background-color: #ffffff !important;
+}
+
+/* BOTÓN DE REGISTRO CON EL FONDO DE LA BARRA, LETRA BLANCA Y AL ESTAR ENCIMA DORADO OSCURO (SIN REMARCO DORADO) */
+.registro-btn {
+  background-color: var(--espacio-oscuro) !important;
+  color: var(--texto-claro) !important; 
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  height: 12mm;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px; 
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.registro-btn:hover:not(:disabled) {
+  color: var(--texto-acento) !important; 
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: none !important;
+}
+
+.registro-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ENLACE EN LA PARTE INFERIOR: ACCEDE AQUÍ EN AZUL NOCHE, DORADO AL ESTAR ENCIMA */
+.registro-links {
+  margin: 0; 
+  text-align: center;
+  font-size: 14px; 
+  color: var(--espacio-oscuro); 
+}
+
+.registro-gold-link,
+.registro-links a {
+  color: var(--espacio-oscuro) !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.registro-gold-link:hover,
+.registro-links a:hover {
+  color: var(--texto-acento) !important;
+  text-decoration: underline;
+}
+
+/* ESTILOS PARA EL OJITO DE CONTRASEÑA: AZUL OSCURO DE LA BARRA Y DORADO (var(--texto-acento)) AL ESTAR ENCIMA SIN EFECTO */
+.password-wrapper {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  padding-right: 44px; 
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--espacio-oscuro);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px;
+  transition: color 0.2s ease;
+}
+
+.password-toggle-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke: var(--espacio-oscuro) !important;
+  stroke-width: 2 !important;
+  transition: stroke 0.2s ease;
+}
+
+.password-toggle-btn:hover,
+.password-toggle-btn:hover svg {
+  color: var(--texto-acento) !important;
+  stroke: var(--texto-acento) !important;
+}
+
+@media (max-width: 768px) {
+  .registro-main-content {
+    flex-direction: column;
+  }
+  .registro-card-image-wrapper {
+    display: none; 
+  }
+  .registro-card-form {
+    width: 100%;
+  }
+}
+
+
+/* Todo en Calibri, también campos y botones */
+.registro-page input,
+.registro-page button {
+  font-family: 'Calibri', sans-serif;
+}

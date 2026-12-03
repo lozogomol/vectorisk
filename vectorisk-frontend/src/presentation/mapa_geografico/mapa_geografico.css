@@ -1,0 +1,74 @@
+.mapa-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  color: var(--color-white);
+  background-color: var(--color-navy-deep);
+  overflow: hidden;
+}
+
+.mapa-bar {
+  flex-shrink: 0;
+  height: var(--mm10);
+  display: flex;
+  align-items: center;
+  gap: var(--mm5);
+  background-color: var(--color-navy-deep);
+  border-top: 1px solid var(--color-gold);
+  border-bottom: 1px solid var(--color-gold);
+  border-left: 1px solid var(--color-gold);
+  border-right: 1px solid var(--color-gold);
+  padding: 0 var(--mm5);
+  box-sizing: border-box;
+}
+
+.mapa-back-btn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  background: transparent;
+  border: none;
+  color: var(--color-white);
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.mapa-back-btn:hover {
+  color: var(--color-gold);
+}
+
+.mapa-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  color: var(--color-gold);
+}
+
+.mapa-content {
+  flex: 1;
+  min-height: 0;
+  padding: var(--mm5);
+  box-sizing: border-box;
+}
+
+.mapa-frame {
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-gold);
+  padding: var(--mm5);
+  overflow: hidden;
+}

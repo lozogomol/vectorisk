@@ -1,0 +1,36 @@
+/* DISEÑO DE FONDO de la barra y la tarjeta de Welcome (espacio azul).
+   Los COLORES se cambian solo en colores.js (variables --espacio-*).
+   Lo dibujan SpaceGL.jsx (WebGL) y NebulaCanvas.jsx (respaldo 2D) en esta carpeta. */
+
+/* Superficie de la barra y de la tarjeta */
+.welcome-container .welcome-bar,
+.welcome-bar,
+.welcome-large-card,
+.acceso-card-image-wrapper,
+.registro-card-image-wrapper,
+.acceso-btn,
+.registro-btn,
+.dashboard-bar,
+.dashboard-bolivia-card {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background-color: var(--espacio-base) !important;
+  background-image: var(--espacio-degradado) !important;
+  background-attachment: fixed !important; /* un solo degradado para toda la pantalla */
+  border: 1px solid var(--espacio-borde) !important;
+  border-radius: 0px !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+/* Canvas del espacio, ocupa todo el elemento */
+.welcome-lake {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: -1 !important; /* dentro del contexto aislado: sobre el fondo, bajo el contenido */
+  display: block;
+  pointer-events: none;
+}
