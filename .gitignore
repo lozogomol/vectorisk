@@ -17,7 +17,7 @@ vectorisk-backend/staticfiles/
 
 # Node / build
 node_modules/
-dist/
+vectorisk-frontend/dist/
 
 # Scripts y notas sueltas de la raíz
 /refactor.py
