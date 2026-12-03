@@ -1,0 +1,59 @@
+databases:
+  - name: vectorisk-postgres
+    plan: free
+    databaseName: vectorisk
+    user: vectorisk
+
+services:
+  # Backend Django
+  - type: web
+    name: vectorisk-bd
+    runtime: python
+    plan: free
+    rootDir: vectorisk-backend
+    buildCommand: pip install -r requirements.txt && python manage.py migrate --no-input
+    startCommand: gunicorn config.wsgi:application --workers 1 --threads 2 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: vectorisk-bd.onrender.com
+      - key: DB_NAME
+        fromDatabase:
+          name: vectorisk-postgres
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: vectorisk-postgres
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: vectorisk-postgres
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: vectorisk-postgres
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: vectorisk-postgres
+          property: port
+
+  # Frontend React (Vite)
+  - type: web
+    name: vectorisk
+    runtime: static
+    rootDir: vectorisk-frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://vectorisk-bd.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
