@@ -45,6 +45,11 @@ export const MAPA = {
   // Mapa base: OpenFreeMap (gratis, sin clave) pintado con colores tipo Google Maps (ver estiloGoogle.js)
   estiloBase: 'https://tiles.openfreemap.org/styles/liberty',
   frontera: AZUL_NOCHE,       // línea de la frontera de Bolivia
+  departamentos: AZUL_NOCHE,  // límites entre departamentos (finos y con transparencia)
+  resaltado: AZUL_ELECTRICO,  // departamento bajo el mouse
+  fuera: BLANCO,              // máscara: todo lo que está fuera de Bolivia
+  // Mapa de calor, de riesgo bajo a alto: verde suave, amarillo, naranja, rojo y rojo intenso
+  calor: ['#9BE3A0', '#FFE066', '#FFA94D', '#F0553C', '#B3001E'],
 };
 
 
@@ -83,5 +88,6 @@ if (typeof document !== 'undefined') {
   raiz.setProperty('--titulo-sobre-blanco', ESPACIO.tituloSobreBlanco);
   raiz.setProperty('--texto-escrito', ESPACIO.textoEscrito);
   raiz.setProperty('--mapa-agua', GRIS_CENIZA);
+  raiz.setProperty('--mapa-calor-degradado', `linear-gradient(90deg, ${MAPA.calor.join(', ')})`);
   raiz.setProperty('--gris-ceniza', GRIS_CENIZA);
 }

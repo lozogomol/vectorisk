@@ -1,10 +1,12 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
-import { MapContainer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import { MapContainer, Marker, GeoJSON, useMapEvents, useMap } from 'react-leaflet';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import MapaBase from './MapaBase';
 import L from 'leaflet';
+import { MAPA } from '../../welcome/fondo/colores';
 import '../../dashboard/Dashboard.css';
 import './bolivia.css';
 import './bolivia-diseno.css';
@@ -52,36 +54,62 @@ const stopPropagation = (e) => {
   e.stopPropagation();
 };
 
-const isPointInPolygon = (point, polygon) => {
-  const [x, y] = point;
-  let inside = false;
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i];
-    const [xj, yj] = polygon[j];
-    const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
-    if (intersect) inside = !inside;
-  }
-  return inside;
+// ---- Encuadre: el mapa queda limitado a Bolivia ----
+// Rectángulo que contiene a Bolivia (sur-oeste, nor-este)
+const LIMITES_BOLIVIA = L.latLngBounds([-22.92, -69.65], [-9.66, -57.45]);
+// Hasta dónde se puede arrastrar: un margen alrededor de Bolivia (afuera todo es blanco)
+const LIMITES_ARRASTRE = LIMITES_BOLIVIA.pad(0.25);
+// Margen al encuadrar: abajo se deja sitio para la barra de información (2 x 12mm + márgenes)
+const MARGEN_ARRIBA_IZQ = L.point(16, 16);
+const MARGEN_ABAJO_DER = L.point(16, 110);
+const ZOOM_MAXIMO = 14;
+
+/** ¿El punto está dentro del contorno de Bolivia? */
+const dentroDeBolivia = (lat, lng, contorno) =>
+  !!contorno && contorno.features.some((f) => booleanPointInPolygon([lng, lat], f));
+
+// ---- Peso de cada zona en el mapa de calor (0 a 1) ----
+// El backend marca ALTO si encontró algún vector y BAJO si no; el número de vectores
+// encontrados (de los 19 que evalúa el modelo) gradúa la intensidad.
+const TOTAL_VECTORES = 19;
+const PESO_BASE = { BAJO: 0.08, MEDIO: 0.3, ALTO: 0.3, CRITICO: 0.6 };
+const pesoRiesgo = (zona) => {
+  const vectores = !zona.vector || zona.vector === 'Ninguno' ? 0 : zona.vector.split(', ').length;
+  const base = PESO_BASE[(zona.nivel_riesgo_reproduccion || 'BAJO').toUpperCase()] ?? PESO_BASE.BAJO;
+  if (vectores === 0) return base;
+  return Math.min(1, base + (1 - base) * (vectores / TOTAL_VECTORES));
 };
 
-const checkIfInBolivia = (lat, lng, geoJsonData) => {
-  const point = [lng, lat];
-  let dentro = false;
+/** Al cargar (y al cambiar el tamaño de la pantalla) encuadra Bolivia y no deja alejarse más */
+const AjusteBolivia = () => {
+  const map = useMap();
+  useEffect(() => {
+    const zoomBolivia = () =>
+      map.getBoundsZoom(LIMITES_BOLIVIA, false, MARGEN_ARRIBA_IZQ.add(MARGEN_ABAJO_DER));
+    map.setMinZoom(zoomBolivia());
+    map.fitBounds(LIMITES_BOLIVIA, { paddingTopLeft: MARGEN_ARRIBA_IZQ, paddingBottomRight: MARGEN_ABAJO_DER, animate: false });
+    const alCambiarTamano = () => map.setMinZoom(zoomBolivia());
+    map.on('resize', alCambiarTamano);
+    return () => map.off('resize', alCambiarTamano);
+  }, [map]);
+  return null;
+};
 
-  geoJsonData.features.forEach(feature => {
-    const coords = feature.geometry.coordinates;
-    const type = feature.geometry.type;
+// ---- Departamentos: capa invisible que se resalta al pasar el mouse y muestra el nombre ----
+const ESTILO_DEP = { stroke: false, fill: true, fillColor: MAPA.resaltado, fillOpacity: 0 };
+const ESTILO_DEP_RESALTADO = { stroke: true, color: MAPA.resaltado, weight: 1.5, opacity: 0.9, fillOpacity: 0.08 };
 
-    if (type === 'Polygon') {
-      if (isPointInPolygon(point, coords[0])) dentro = true;
-    } else if (type === 'MultiPolygon') {
-      coords.forEach(polygon => {
-        if (isPointInPolygon(point, polygon[0])) dentro = true;
-      });
-    }
+const alCrearDepartamento = (feature, capa) => {
+  capa.bindTooltip(String(feature.properties?.nombre || '').toUpperCase(), {
+    sticky: true,
+    direction: 'top',
+    offset: [0, -10],
+    className: 'tooltip-departamento',
   });
-
-  return dentro;
+  capa.on({
+    mouseover: () => capa.setStyle(ESTILO_DEP_RESALTADO),
+    mouseout: () => capa.setStyle({ ...ESTILO_DEP, stroke: false }),
+  });
 };
 
 const MapRecenter = ({ center, zoom }) => {
@@ -130,19 +158,39 @@ const [vistaActual, setVistaActual] = useState('geografia');
   const [indiceVector, setIndiceVector] = useState(0);
   const [mapInstance, setMapInstance] = useState(null);
 
-  const boliviaCenter = [-16.5, -64.5];
-  // Se puede recorrer Sudamérica, pero el mapa abre con Bolivia al centro
-  const limitesMapa = [[-58, -100], [16, -25]];
+  const [departamentosGeo, setDepartamentosGeo] = useState(null);
+  const [zonasAnalizadas, setZonasAnalizadas] = useState([]);
+  const [modoRiesgo, setModoRiesgo] = useState('calor'); // 'calor' | 'puntos'
 
   useEffect(() => {
-    // Contorno oficial de Bolivia (OpenStreetMap): se dibuja como frontera y sirve para saber si el clic cayó dentro
+    // Contorno oficial de Bolivia (OpenStreetMap): frontera, máscara y prueba de si el clic cayó dentro.
+    // Los archivos están en public/data, así funcionan en Render sin servicios externos.
     const cargar = (archivo, guardar) => fetch(`/data/${archivo}`)
       .then(res => res.json())
       .then(guardar)
       .catch(err => console.error(`No se pudo cargar ${archivo}:`, err));
     cargar('bolivia-pais.json', (geo) => setBoliviaGeoJSON(soloContorno(geo)));
+    cargar('bolivia-departamentos.json', setDepartamentosGeo);
 
+    // Zonas ya analizadas (GET del backend): alimentan el mapa de calor
+    fetch(`${API_URL}/bolivia/bolivia/`)
+      .then(res => (res.ok ? res.json() : []))
+      .then(datos => setZonasAnalizadas(Array.isArray(datos) ? datos : []))
+      .catch(err => console.error('No se pudieron cargar las zonas analizadas:', err));
   }, []);
+
+  // Puntos del mapa de calor: solo los que caen dentro de Bolivia, con su peso de riesgo
+  const puntosRiesgo = useMemo(() => ({
+    type: 'FeatureCollection',
+    features: !boliviaGeoJSON ? [] : zonasAnalizadas
+      .filter(z => Number.isFinite(Number(z.latitud)) && Number.isFinite(Number(z.longitud)))
+      .filter(z => dentroDeBolivia(Number(z.latitud), Number(z.longitud), boliviaGeoJSON))
+      .map(z => ({
+        type: 'Feature',
+        properties: { peso: pesoRiesgo(z) },
+        geometry: { type: 'Point', coordinates: [Number(z.longitud), Number(z.latitud)] },
+      })),
+  }), [zonasAnalizadas, boliviaGeoJSON]);
 
   const toggleInfoPanel = () => {
     setPanelAbierto((prev) => {
@@ -171,7 +219,8 @@ const [vistaActual, setVistaActual] = useState('geografia');
       click: async (e) => {
         const { lat, lng } = e.latlng;
 
-        if (boliviaGeoJSON && !checkIfInBolivia(lat, lng, boliviaGeoJSON)) {
+        // Fuera de Bolivia (o si el contorno aún no cargó) el clic no hace nada
+        if (!dentroDeBolivia(lat, lng, boliviaGeoJSON)) {
           return;
         }
 
@@ -198,6 +247,7 @@ const [vistaActual, setVistaActual] = useState('geografia');
           if (response.ok) {
             const nuevaZona = await response.json();
             setZonaSeleccionada(nuevaZona);
+            setZonasAnalizadas(prev => [...prev, nuevaZona]); // el calor se actualiza al instante
           }
         } catch (error) {
           console.error("Error al registrar la zona:", error);
@@ -278,21 +328,33 @@ const [vistaActual, setVistaActual] = useState('geografia');
         <div className="dashboard-frame" style={{ padding: 0, position: 'relative', overflow: 'hidden' }}>
 
           <MapContainer
-            center={boliviaCenter}
-            zoom={5}
-            maxBounds={limitesMapa}
+            bounds={LIMITES_BOLIVIA}
+            boundsOptions={{ paddingTopLeft: MARGEN_ARRIBA_IZQ, paddingBottomRight: MARGEN_ABAJO_DER }}
+            maxBounds={LIMITES_ARRASTRE}
             maxBoundsViscosity={1.0}
             minZoom={4}
-            maxZoom={18}
+            maxZoom={ZOOM_MAXIMO}
+            zoomSnap={0.25}
             zoomControl={false}
             className="mapa-interactivo"
             style={{ width: '100%', height: '100%' }}
             attributionControl={false}
           >
-            {/* Mapa base blanco tipo Google Maps. La frontera de Bolivia la dibuja el
-                propio mapa (datos de OpenStreetMap), así coincide exacta con el terreno */}
-            <MapaBase bolivia={boliviaGeoJSON} />
+            {/* Mapa base blanco tipo Google Maps, solo Bolivia: afuera una máscara blanca.
+                Encima: calor o puntos de riesgo, límites de departamentos y frontera */}
+            <MapaBase
+              contorno={boliviaGeoJSON}
+              departamentos={departamentosGeo}
+              puntos={puntosRiesgo}
+              modo={modoRiesgo}
+            />
 
+            {/* Resalta el departamento bajo el mouse y muestra su nombre */}
+            {departamentosGeo && (
+              <GeoJSON data={departamentosGeo} style={() => ESTILO_DEP} onEachFeature={alCrearDepartamento} />
+            )}
+
+            <AjusteBolivia />
             <MapGrabber setMapInstance={setMapInstance} />
             <ClickHandler />
             <MapRecenter center={targetCenter} zoom={targetZoom} />
@@ -324,6 +386,41 @@ const [vistaActual, setVistaActual] = useState('geografia');
                 <button className="rect-btn" onClick={(e) => { stopPropagation(e); toggleDeptPanel(); }}>
                   <MapIcon strokeWidth={ICONO.strokeWidth} size={ICONO.size} />
                 </button>
+              </div>
+
+              {/* Leyenda del riesgo + interruptor Mapa de calor / Puntos (debajo del zoom) */}
+              <div
+                className="mapa-leyenda"
+                onPointerDown={stopPropagation}
+                onClick={stopPropagation}
+                onDoubleClick={stopPropagation}
+              >
+                <SpaceGL seed={0.44} />
+                <div className="leyenda-modos" role="radiogroup" aria-label="Cómo mostrar el riesgo">
+                  {[['calor', 'MAPA DE CALOR'], ['puntos', 'PUNTOS']].map(([valor, texto]) => (
+                    <button
+                      key={valor}
+                      type="button"
+                      role="radio"
+                      aria-checked={modoRiesgo === valor}
+                      className={`leyenda-modo ${modoRiesgo === valor ? 'activo' : ''}`}
+                      onClick={() => setModoRiesgo(valor)}
+                    >
+                      {texto}
+                    </button>
+                  ))}
+                </div>
+                <div className="leyenda-escala">
+                  {puntosRiesgo.features.length === 0 ? (
+                    <span className="leyenda-vacia">SIN ZONAS ANALIZADAS</span>
+                  ) : (
+                    <>
+                      <span>BAJO</span>
+                      <i className="leyenda-degradado" aria-hidden="true" />
+                      <span>ALTO</span>
+                    </>
+                  )}
+                </div>
               </div>
             </>
           )}

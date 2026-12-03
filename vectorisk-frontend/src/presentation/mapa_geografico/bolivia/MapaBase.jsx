@@ -7,16 +7,21 @@ import { setWorkerUrl } from 'maplibre-gl';
 import urlWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import { MAPA } from '../../welcome/fondo/colores';
-import { aplicarEstiloGoogle, ponerFronteraBolivia } from './estiloGoogle';
+import { aplicarEstiloGoogle } from './estiloGoogle';
+import { ponerCapasBolivia, ponerCalor, mostrarModo } from './capasBolivia';
 
 setWorkerUrl(urlWorker);
 
+const SIN_PUNTOS = { type: 'FeatureCollection', features: [] };
+
 /**
  * MAPA BASE vectorial (OpenFreeMap, datos de OpenStreetMap) con estilo blanco tipo Google Maps.
- * Gratis y sin clave de API. Muestra países, ciudades, ríos y, al acercarse,
- * calles, casas y edificios. Encima dibuja la frontera de Bolivia (prop `bolivia`).
+ * Gratis y sin clave de API. Encima dibuja (ver capasBolivia.js):
+ *  - el mapa de calor o los puntos de riesgo (`puntos`, `modo`),
+ *  - una máscara blanca que oculta todo lo que está fuera de Bolivia (`contorno`),
+ *  - los límites de los departamentos (`departamentos`) y la frontera.
  */
-export default function MapaBase({ bolivia }) {
+export default function MapaBase({ contorno, departamentos, puntos, modo }) {
   const map = useMap();
   const [mapa, setMapa] = useState(null);
 
@@ -30,8 +35,14 @@ export default function MapaBase({ bolivia }) {
   }, [map]);
 
   useEffect(() => {
-    if (mapa) ponerFronteraBolivia(mapa, MAPA.frontera, bolivia);
-  }, [mapa, bolivia]);
+    if (mapa && contorno && departamentos) ponerCapasBolivia(mapa, contorno, departamentos);
+  }, [mapa, contorno, departamentos]);
+
+  useEffect(() => {
+    if (!mapa) return;
+    ponerCalor(mapa, puntos || SIN_PUNTOS);
+    mostrarModo(mapa, modo);
+  }, [mapa, puntos, modo]);
 
   return null;
 }

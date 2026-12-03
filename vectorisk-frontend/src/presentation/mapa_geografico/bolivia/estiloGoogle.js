@@ -68,24 +68,6 @@ const REGLAS = [
 const NOMBRE_ES = ['coalesce', ['get', 'name:es'], ['get', 'name:latin'], ['get', 'name']];
 const CAPAS_CON_NOMBRE = /^(label_|water_name_|waterway_line_label)/;
 
-/** Frontera de Bolivia (contorno oficial de OpenStreetMap, la misma fuente del mapa: coincide exacta) */
-export function ponerFronteraBolivia(mapa, color, bolivia) {
-  if (!bolivia) return; // se llama después de 'style.load', así que ya se pueden agregar capas
-  const fuente = mapa.getSource('bolivia');
-  if (fuente) { fuente.setData(bolivia); return; }
-  mapa.addSource('bolivia', { type: 'geojson', data: bolivia });
-  mapa.addLayer({
-    id: 'frontera_bolivia',
-    type: 'line',
-    source: 'bolivia',
-    layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: {
-      'line-color': color,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 3, 1.5, 6, 2.2, 10, 3],
-    },
-  }, mapa.getLayer('waterway_line_label') ? 'waterway_line_label' : undefined); // debajo de los nombres
-}
-
 /** Aplica el estilo tipo Google a un mapa de MapLibre ya cargado */
 export function aplicarEstiloGoogle(mapa) {
   const capas = mapa.getStyle()?.layers || [];

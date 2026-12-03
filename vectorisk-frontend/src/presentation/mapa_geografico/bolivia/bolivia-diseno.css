@@ -13,7 +13,8 @@
 /* ---- Superficies con fondo de espacio ---- */
 .dashboard-page .dashboard-frame .map-btn-group,
 .dashboard-page .dashboard-frame .bottom-info-bar-20mm,
-.dashboard-page .dashboard-frame .departamentos-dropdown {
+.dashboard-page .dashboard-frame .departamentos-dropdown,
+.dashboard-page .dashboard-frame .mapa-leyenda {
   isolation: isolate !important;
   overflow: hidden !important;
   background-color: var(--espacio-base) !important;
@@ -337,4 +338,79 @@
   height: calc(12mm - 1px) !important;   /* 2 botones + 2px de borde = 24mm */
   min-height: calc(12mm - 1px) !important;
   max-height: calc(12mm - 1px) !important;
+}
+
+
+/* ---- Leyenda del riesgo (debajo del zoom, a 6px): 2 filas de 12mm ----
+   Fila 1: interruptor MAPA DE CALOR / PUNTOS. Fila 2: BAJO [degradado] ALTO. */
+.dashboard-page .dashboard-frame .mapa-leyenda {
+  position: absolute !important;
+  top: calc(6px + 24mm + 6px) !important;
+  left: 6px !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  color: var(--texto-claro) !important;
+}
+.dashboard-page .dashboard-frame .mapa-leyenda .leyenda-modos,
+.dashboard-page .dashboard-frame .mapa-leyenda .leyenda-escala {
+  position: relative !important;
+  height: calc(12mm - 1px) !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0 12px !important;
+  gap: 12px !important;
+  white-space: nowrap !important;
+}
+.dashboard-page .dashboard-frame .mapa-leyenda .leyenda-escala {
+  border-top: 1px solid var(--espacio-borde) !important;
+}
+.dashboard-page .dashboard-frame .mapa-leyenda .leyenda-modo {
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+  color: var(--texto-claro) !important;
+  cursor: pointer !important;
+  transition: color 0.2s ease !important;
+}
+.dashboard-page .dashboard-frame .mapa-leyenda .leyenda-modo:hover,
+.dashboard-page .dashboard-frame .mapa-leyenda .leyenda-modo.activo {
+  color: var(--texto-acento) !important;
+}
+.dashboard-page .dashboard-frame .mapa-leyenda .leyenda-degradado {
+  flex: 1 1 auto !important;
+  min-width: 90px !important;
+  height: 8px !important;
+  background: var(--mapa-calor-degradado) !important;
+  border: 1px solid var(--espacio-borde) !important;
+}
+.dashboard-page .dashboard-frame .mapa-leyenda .leyenda-vacia {
+  color: var(--texto-suave) !important;
+}
+
+/* ---- Tooltip con el nombre del departamento (mismo espacio azul que las barras) ---- */
+.dashboard-page .dashboard-frame .leaflet-tooltip.tooltip-departamento {
+  background-color: var(--espacio-base) !important;
+  background-image: var(--espacio-degradado) !important;
+  border: 1px solid var(--espacio-borde) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 12px !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  color: var(--texto-claro) !important;
+}
+.dashboard-page .dashboard-frame .leaflet-tooltip.tooltip-departamento::before {
+  display: none !important; /* sin flechita */
 }
