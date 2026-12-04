@@ -1570,6 +1570,16 @@ ul.diseases-visual-list li::before {
 }
 .explorar-vectores-root .dashboard-frame .specimen-image-container {
   border: none !important;
+  /* Sin espacio blanco: la foto va pegada al marco azul por los 4 lados */
+  padding: 0 !important;
+  aspect-ratio: auto !important;
+}
+/* La foto llena el marco sin deformarse: recorta lo que sobra de los bordes */
+.explorar-vectores-root .dashboard-frame .specimen-hero-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
 }
 
 /* ---- Tarjetas: borde fino azul noche, contenido blanco con texto oscuro ---- */
