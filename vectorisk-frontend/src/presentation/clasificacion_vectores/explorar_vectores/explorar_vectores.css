@@ -1460,10 +1460,20 @@ ul.diseases-visual-list li::before {
 
 
 /* =====================================================================================
-   ESTILO DEL MAPA (/bolivia) — mismas variables que el mapa (colores.js) y mismas medidas
-   que sus barras y botones (bolivia-diseno.css). Solo estilo: la estructura no cambia.
-   Va al final y con más especificidad para ganar a las reglas anteriores.
+   ESTILO DEL MAPA (/bolivia) — mismas variables que el mapa y la barra de navegación
+   (colores.js) y las mismas medidas. Solo estilo; el fondo de estrellas lo dibuja el mismo
+   componente SpaceGL de la barra de navegación. Va al final y con más especificidad.
    ===================================================================================== */
+
+.explorar-vectores-root {
+  /* Separación única entre tarjetas, filas, imagen y botones: la distancia medida entre la
+     columna de botones y las tarjetas (68px de margen derecho - 6px - 12mm de botones = 16,65px) */
+  --gap-tarjetas: 16.65px;
+  /* Alto de la barra de navegación: encabezados de tarjeta y botones miden lo mismo */
+  --alto-barra: 12mm;
+  /* Columna de botones: 6px de la pared, como en el mapa */
+  --margen-botones: 6px;
+}
 
 /* ---- Esquinas rectas en toda la página (menos el spinner de carga, que es un círculo) ---- */
 .explorar-vectores-root .dashboard-frame,
@@ -1471,23 +1481,41 @@ ul.diseases-visual-list li::before {
   border-radius: 0 !important;
 }
 
-/* ---- Marco de la página: borde fino azul noche, como el del mapa ---- */
+/* ---- Marco de la página: borde fino azul noche ---- */
 .explorar-vectores-root .dashboard-content > .dashboard-frame {
   border: 1px solid var(--azul-noche) !important;
 }
 
-/* ---- Botones de la derecha: iguales a los + / − del mapa ----
-   Grupo con fondo de espacio y borde fino; cada botón es un cuadrado de 12mm,
-   transparente, con el ícono blanco centrado (dorado al pasar el mouse) y una línea fina entre botones. */
-.explorar-vectores-root .dashboard-frame .top-right-stack {
-  top: 6px !important;
-  right: 6px !important;
-  width: 12mm !important;
-  box-sizing: border-box !important;
+/* ---- Espaciado uniforme: todo usa --gap-tarjetas ---- */
+.explorar-vectores-root .dashboard-frame .editorial-body-content {
+  padding-right: calc(var(--margen-botones) + var(--alto-barra) + 2px + var(--gap-tarjetas)) !important;
+}
+.explorar-vectores-root .dashboard-frame .magazine-spread,
+.explorar-vectores-root .dashboard-frame .editorial-dossier,
+.explorar-vectores-root .dashboard-frame .dossier-top-cards,
+.explorar-vectores-root .dashboard-frame .dossier-bottom-cards {
+  gap: var(--gap-tarjetas) !important;
+}
+
+/* ---- Superficie de espacio (igual que la barra de navegación, ver fondo.css): el canvas de
+   SpaceGL va dentro, aislado, sobre el degradado de respaldo y bajo el contenido ---- */
+.explorar-vectores-root .dashboard-frame .top-right-stack,
+.explorar-vectores-root .dashboard-frame .spec-editorial-card > span:first-child,
+.explorar-vectores-root .dashboard-frame .specimen-stage-frame {
+  isolation: isolate !important;
   overflow: hidden !important;
   background-color: var(--espacio-base) !important;
   background-image: var(--espacio-degradado) !important;
   background-attachment: fixed !important;
+}
+
+/* ---- Botones de la derecha: cuadrados del alto de la barra de navegación, fondo de estrellas,
+   ícono blanco centrado (dorado al pasar el mouse) y una línea fina entre botones ---- */
+.explorar-vectores-root .dashboard-frame .top-right-stack {
+  top: var(--margen-botones) !important;
+  right: var(--margen-botones) !important;
+  width: calc(var(--alto-barra) + 2px) !important;
+  box-sizing: border-box !important;
   border: 1px solid var(--espacio-borde) !important;
 }
 .explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn,
@@ -1497,10 +1525,11 @@ ul.diseases-visual-list li::before {
   width: 100% !important;
   min-width: 0 !important;
   max-width: none !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
+  height: var(--alto-barra) !important;
+  min-height: var(--alto-barra) !important;
+  max-height: var(--alto-barra) !important;
   aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
@@ -1537,11 +1566,8 @@ ul.diseases-visual-list li::before {
   cursor: default !important;
 }
 
-/* ---- Marco de la imagen: fondo de espacio con 6px de margen (como el mapa) y borde fino ---- */
+/* ---- Marco de la imagen: fondo de estrellas, 6px de margen y borde fino ---- */
 .explorar-vectores-root .dashboard-frame .specimen-stage-frame {
-  background-color: var(--espacio-base) !important;
-  background-image: var(--espacio-degradado) !important;
-  background-attachment: fixed !important;
   border: 1px solid var(--espacio-borde) !important;
   padding: 6px !important;
 }
@@ -1549,30 +1575,32 @@ ul.diseases-visual-list li::before {
   border: none !important;
 }
 
-/* ---- Tarjetas: borde fino azul noche; el título va en una franja de espacio con letras
-   doradas (como la barra de títulos del mapa) y el contenido queda en blanco, legible ---- */
+/* ---- Tarjetas: borde fino azul noche, contenido blanco con texto oscuro ---- */
 .explorar-vectores-root .dashboard-frame .spec-editorial-card {
   border: 1px solid var(--azul-noche) !important;
+  background-color: #ffffff !important;
   padding: 0 !important;
   gap: 0 !important;
   justify-content: flex-start !important;
   overflow: hidden !important;
 }
+/* Encabezado: alto, fondo y letra de la barra de navegación, en dorado y centrado */
 .explorar-vectores-root .dashboard-frame .spec-editorial-card > span:first-child {
+  position: relative !important;
   align-self: stretch !important;
   width: auto !important;
-  flex: 0 0 auto !important;
+  flex: 0 0 var(--alto-barra) !important;
+  height: var(--alto-barra) !important;
+  min-height: var(--alto-barra) !important;
+  max-height: var(--alto-barra) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-height: 24px !important;
   margin: 0 !important;
   padding: 0 8px !important;
   box-sizing: border-box !important;
-  background-color: var(--espacio-base) !important;
-  background-image: var(--espacio-degradado) !important;
-  background-attachment: fixed !important;
-  border-bottom: 1px solid var(--espacio-borde) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--azul-noche) !important;
   font-family: 'Calibri', sans-serif !important;
   font-size: 14px !important;
   font-weight: 700 !important;
@@ -1583,31 +1611,41 @@ ul.diseases-visual-list li::before {
   color: var(--texto-acento) !important;
   white-space: nowrap !important;
 }
-/* Tarjetas de arriba (ORDEN, FAMILIA, CANTIDAD): el valor centrado en el espacio que queda */
+/* Tarjetas de arriba (ORDEN, FAMILIA, CANTIDAD): encabezado + una fila del mismo alto para el valor */
+.explorar-vectores-root .dashboard-frame .dossier-stat-card {
+  height: calc(2 * var(--alto-barra) + 2px) !important;
+  min-height: calc(2 * var(--alto-barra) + 2px) !important;
+  max-height: calc(2 * var(--alto-barra) + 2px) !important;
+}
 .explorar-vectores-root .dashboard-frame .dossier-stat-card > :not(:first-child) {
   margin: auto 12px !important;
   width: calc(100% - 24px) !important;
   box-sizing: border-box !important;
+  color: var(--azul-noche) !important;
   letter-spacing: 1px !important;
 }
-/* Tarjetas de abajo (ENFERMEDADES, METAMORFOSIS): contenido con el mismo margen de 12px de antes */
+/* Tarjetas de abajo (ENFERMEDADES, METAMORFOSIS): contenido con 12px de margen */
 .explorar-vectores-root .dashboard-frame .enfermedades-card > :not(:first-child),
 .explorar-vectores-root .dashboard-frame .metamorfosis-card > :not(:first-child) {
   box-sizing: border-box !important;
-  padding: 8px 12px 12px !important;
+  padding: 12px !important;
   letter-spacing: 1px !important;
 }
 
-/* ---- Pantallas más pequeñas: los títulos se achican un poco para no cortarse ---- */
-@media (max-width: 1100px) {
+/* ---- Celulares: mismo tamaño de letra, pero menos espaciado entre letras y márgenes internos
+   más chicos para que ORDEN, FAMILIA y CANTIDAD no se corten en 3 columnas angostas ---- */
+@media (max-width: 480px) {
   .explorar-vectores-root .dashboard-frame .spec-editorial-card > span:first-child {
-    font-size: 12px !important;
-    letter-spacing: 1px !important;
-  }
-}
-@media (max-width: 700px) {
-  .explorar-vectores-root .dashboard-frame .spec-editorial-card > span:first-child {
-    font-size: 11px !important;
+    padding: 0 4px !important;
     letter-spacing: 0.5px !important;
+  }
+  .explorar-vectores-root .dashboard-frame .dossier-stat-card > :not(:first-child) {
+    margin: auto 4px !important;
+    width: calc(100% - 8px) !important;
+    letter-spacing: 0 !important;
+  }
+  /* ENFERMEDADES y METAMORFOSIS una debajo de la otra (separadas igual: --gap-tarjetas) */
+  .explorar-vectores-root .dashboard-frame .dossier-bottom-cards {
+    grid-template-columns: 1fr !important;
   }
 }

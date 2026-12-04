@@ -2,6 +2,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useState, useRef } from 'react';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
+import SpaceGL from '../../welcome/fondo/SpaceGL';
 import { useAuth } from '../../../contexts/AuthContext';
 import { obtenerVectores, crearVector, actualizarVector, eliminarVector } from './explorarVectoresService';
 import { API_URL } from '../../../shared/config';
@@ -351,6 +352,7 @@ export default function ExplorarVectores() {
             
             {/* BOTONES INDEPENDIENTES VERTICALES A LA DERECHA */}
             <div ref={stackRef} className="top-right-stack" onPointerDown={stopPropagation} onClick={stopPropagation}>
+              <SpaceGL seed={0.67} />
               
               {/* EN MODO VISUALIZACIÓN */}
               {modoABM === 'ver' && (
@@ -603,6 +605,7 @@ export default function ExplorarVectores() {
                       {/* CARD 1: ORDEN */}
                       <div className="spec-editorial-card dossier-stat-card" style={{ padding: '12px', height: '56px', minHeight: '56px', maxHeight: '56px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '4px' }}>
                         <span style={{ fontFamily: 'Calibri, sans-serif', fontSize: '14px', fontWeight: 600, color: 'var(--titulo-sobre-blanco)', textDecoration: 'underline', textUnderlineOffset: '1px', textDecorationThickness: '1.5px', borderBottom: 'none', paddingBottom: 0, display: 'inline-block', lineHeight: 1, margin: '0 auto', textAlign: 'center', alignSelf: 'center', textTransform: 'uppercase' }}>
+                          <SpaceGL seed={0.52} />
                           ORDEN
                         </span>
                         {modoABM === 'ver' ? (
@@ -642,6 +645,7 @@ export default function ExplorarVectores() {
                       {/* CARD 2: FAMILIA */}
                       <div className="spec-editorial-card dossier-stat-card" style={{ padding: '12px', height: '56px', minHeight: '56px', maxHeight: '56px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '4px' }}>
                         <span style={{ fontFamily: 'Calibri, sans-serif', fontSize: '14px', fontWeight: 600, color: 'var(--titulo-sobre-blanco)', textDecoration: 'underline', textUnderlineOffset: '1px', textDecorationThickness: '1.5px', borderBottom: 'none', paddingBottom: 0, display: 'inline-block', lineHeight: 1, margin: '0 auto', textAlign: 'center', alignSelf: 'center', textTransform: 'uppercase' }}>
+                          <SpaceGL seed={0.67} />
                           FAMILIA
                         </span>
                         {modoABM === 'ver' ? (
@@ -681,6 +685,7 @@ export default function ExplorarVectores() {
                       {/* CARD 3: CANTIDAD (EN VER) / MODO (EN CREAR / EDITAR) */}
                       <div className="spec-editorial-card dossier-stat-card" style={{ padding: '12px', height: '56px', minHeight: '56px', maxHeight: '56px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: '4px' }}>
                         <span style={{ fontFamily: 'Calibri, sans-serif', fontSize: '14px', fontWeight: 600, color: 'var(--titulo-sobre-blanco)', textDecoration: 'underline', textUnderlineOffset: '1px', textDecorationThickness: '1.5px', borderBottom: 'none', paddingBottom: 0, display: 'inline-block', lineHeight: 1, margin: '0 auto', textAlign: 'center', alignSelf: 'center', textTransform: 'uppercase' }}>
+                          <SpaceGL seed={0.82} />
                           {modoABM === 'ver' ? 'CANTIDAD' : 'MODO'}
                         </span>
                         <strong style={{ fontSize: '14px', height: '14px', lineHeight: '14px', color: 'var(--azul-noche)', width: '100%', textAlign: 'center', fontWeight: 400, display: 'block', textTransform: 'uppercase', fontFamily: 'Calibri, sans-serif' }}>
@@ -780,6 +785,7 @@ export default function ExplorarVectores() {
                       {/* TARJETA 1: ENFERMEDADES */}
                       <div className="spec-editorial-card enfermedades-card" style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center', textAlign: 'center', padding: '12px' }}>
                         <span style={{ fontFamily: 'Calibri, sans-serif', fontSize: '14px', fontWeight: 600, color: 'var(--titulo-sobre-blanco)', textDecoration: 'underline', textUnderlineOffset: '1px', textDecorationThickness: '1.5px', borderBottom: 'none', paddingBottom: 0, display: 'inline-block', lineHeight: 1, margin: '0 auto', textAlign: 'center', alignSelf: 'center', textTransform: 'uppercase' }}>
+                          <SpaceGL seed={0.41} />
                           ENFERMEDADES
                         </span>
 
@@ -860,6 +866,7 @@ export default function ExplorarVectores() {
                       {/* TARJETA 2: METAMORFOSIS (TIPO HEMIMETÁBOLA ABAJO DE TODO) */}
                       <div className="spec-editorial-card metamorfosis-card" style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center', textAlign: 'center', padding: '12px' }}>
                         <span style={{ fontFamily: 'Calibri, sans-serif', fontSize: '14px', fontWeight: 600, color: 'var(--titulo-sobre-blanco)', textDecoration: 'underline', textUnderlineOffset: '1px', textDecorationThickness: '1.5px', borderBottom: 'none', paddingBottom: 0, display: 'inline-block', lineHeight: 1, margin: '0 auto', textAlign: 'center', alignSelf: 'center', textTransform: 'uppercase' }}>
+                          <SpaceGL seed={0.37} />
                           METAMORFOSIS
                         </span>
 
