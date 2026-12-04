@@ -1574,12 +1574,41 @@ ul.diseases-visual-list li::before {
   padding: 0 !important;
   aspect-ratio: auto !important;
 }
-/* La foto llena el marco sin deformarse: recorta lo que sobra de los bordes */
+/* La foto llena el marco sin deformarse: recorta lo que sobra de los bordes.
+   Invisible hasta que termina de cargar; entonces aparece con un fundido suave */
 .explorar-vectores-root .dashboard-frame .specimen-hero-image {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
   object-position: center !important;
+  opacity: 0 !important;
+  transition: opacity 0.4s ease !important;
+}
+.explorar-vectores-root .dashboard-frame .specimen-hero-image.is-cargada {
+  opacity: 1 !important;
+}
+/* Detrás de la foto se ve la galaxia del marco (SpaceGL, el mismo de la barra de navegación) */
+.explorar-vectores-root .dashboard-frame .specimen-image-container {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+/* Spinner de carga: círculo fino con un segmento dorado, justo en el centro del marco */
+.explorar-vectores-root .dashboard-frame .specimen-image-container .specimen-spinner {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 40px !important;
+  height: 40px !important;
+  margin: -20px 0 0 -20px !important;
+  box-sizing: border-box !important;
+  border: 2px solid rgba(255, 255, 255, 0.15) !important;
+  border-top-color: var(--texto-acento) !important;
+  border-radius: 50% !important;
+  animation: explorar-girar 0.9s linear infinite !important;
+  pointer-events: none !important;
+}
+@keyframes explorar-girar {
+  to { transform: rotate(360deg); }
 }
 
 /* ---- Tarjetas: borde fino azul noche, contenido blanco con texto oscuro ---- */

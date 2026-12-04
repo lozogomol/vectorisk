@@ -74,6 +74,10 @@ export default function ExplorarVectores() {
 
   const vectorActual = vectores.length > 0 ? vectores[indiceActual] : null;
 
+  // Carga de la foto del marco: mientras carga se ve el spinner sobre la galaxia; si falla, solo la galaxia
+  const [imagenCargada, setImagenCargada] = useState(null);
+  const [imagenFallida, setImagenFallida] = useState(null);
+
   // Navegación: Botón Arriba (anterior) y Botón Abajo (siguiente)
   const handleAnterior = () => {
     if (vectores.length <= 1) return;
@@ -536,21 +540,33 @@ export default function ExplorarVectores() {
 
                   {/* COLUMNA IZQUIERDA: MARCO DE IMAGEN */}
                   <div className="specimen-stage-frame">
+                    <SpaceGL seed={0.82} />
                     <div className="specimen-image-container">
                       {/* Imagen activa o previsualización */}
-                      {(previewUrl || (modoABM === 'ver' && vectorActual?.imagen)) ? (
+                      {(previewUrl || (modoABM === 'ver' && vectorActual?.imagen)) ? (() => {
+                        const srcImagen = previewUrl || obtenerUrlImagen(vectorActual.imagen);
+                        return (
+                        <>
+                        {imagenCargada !== srcImagen && imagenFallida !== srcImagen && (
+                          <div className="specimen-spinner" aria-hidden="true" />
+                        )}
                         <img
-                          src={previewUrl || obtenerUrlImagen(vectorActual.imagen)}
+                          key={srcImagen}
+                          src={srcImagen}
                           alt={formData.nombre_comun || formData.nombre_cientifico || 'Vector'}
-                          className="specimen-hero-image"
+                          className={`specimen-hero-image${imagenCargada === srcImagen ? ' is-cargada' : ''}`}
+                          onLoad={() => setImagenCargada(srcImagen)}
                           onError={(e) => {
+                            setImagenFallida(srcImagen);
                             e.currentTarget.style.display = 'none';
                             if (e.currentTarget.nextElementSibling) {
                               e.currentTarget.nextElementSibling.style.display = 'flex';
                             }
                           }}
                         />
-                      ) : null}
+                        </>
+                        );
+                      })() : null}
 
                       {/* En modo creación o edición: solo un botón con icono de imagen del tamaño del botón crear */}
                       {modoABM !== 'ver' && (
