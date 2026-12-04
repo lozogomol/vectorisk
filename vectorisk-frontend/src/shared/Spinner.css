@@ -1,0 +1,29 @@
+/* Spinner de carga (shared/Spinner.jsx). Colores de la paleta: dorado = --texto-acento. */
+.vk-spinner-capa {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+}
+.vk-spinner-solo {
+  display: inline-flex !important;
+}
+.vk-spinner {
+  width: 40px !important;
+  height: 40px !important;
+  box-sizing: border-box !important;
+  border: 2px solid rgba(255, 255, 255, 0.15) !important;
+  border-top-color: var(--texto-acento) !important;
+  border-radius: 50% !important;
+  animation: vk-girar 0.9s linear infinite !important;
+}
+/* Sobre fondo claro el aro de fondo se ve con el azul noche suave */
+.vk-spinner-claro .vk-spinner {
+  border-color: rgba(10, 18, 50, 0.12) !important;
+  border-top-color: var(--texto-acento) !important;
+}
+@keyframes vk-girar {
+  to { transform: rotate(360deg); }
+}

@@ -1,10 +1,11 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { Database, FileText } from 'lucide-react';
+import { DatabaseBackup, ScrollText } from 'lucide-react';
 import { ICONO } from '../presentation/shared/iconos';
 
 export default function TopBarActions() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { canViewLogsAndBackups } = useAuth();
 
   const handleLogout = () => {
@@ -24,25 +25,23 @@ export default function TopBarActions() {
       {canViewLogsAndBackups && (
         <>
           <button
-            className="dashboard-bar-btn dashboard-bar-backups"
+            className={`dashboard-bar-btn dashboard-bar-backups${pathname.startsWith('/backups') ? ' is-active' : ''}`}
             aria-label="Backups"
-            title="Copias de Seguridad (Backups)"
+            title="Backups"
             type="button"
             onClick={() => navigate('/backups')}
           >
-            <span className="dashboard-btn-text">BACKUPS</span>
-            <Database strokeWidth={ICONO.strokeWidth} size={ICONO.size} />
+            <DatabaseBackup strokeWidth={ICONO.strokeWidth} size={ICONO.size} aria-hidden="true" />
           </button>
 
           <button
-            className="dashboard-bar-btn dashboard-bar-logs"
+            className={`dashboard-bar-btn dashboard-bar-logs${pathname.startsWith('/logs') ? ' is-active' : ''}`}
             aria-label="Logs"
-            title="Bitácora / Logs del Sistema"
+            title="Logs"
             type="button"
             onClick={() => navigate('/logs')}
           >
-            <span className="dashboard-btn-text">LOGS</span>
-            <FileText strokeWidth={ICONO.strokeWidth} size={ICONO.size} />
+            <ScrollText strokeWidth={ICONO.strokeWidth} size={ICONO.size} aria-hidden="true" />
           </button>
         </>
       )}

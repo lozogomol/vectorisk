@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
+import Spinner from '../../../shared/Spinner';
 import { useAuth } from '../../../contexts/AuthContext';
 import { obtenerVectores, crearVector, actualizarVector, eliminarVector } from './explorarVectoresService';
 import { API_URL } from '../../../shared/config';
@@ -497,9 +498,7 @@ export default function ExplorarVectores() {
             {/* CONTENIDO PRINCIPAL: FOTOGRAFÍA A LA IZQUIERDA Y FICHAS A LA DERECHA */}
             <div className="editorial-body-content">
               {cargando ? (
-                <div className="editorial-empty-state">
-                  <span className="empty-state-sub">CARGANDO INFORMACIÓN DE VECTORES...</span>
-                </div>
+                <Spinner capa claro />
               ) : (vectores.length === 0 && modoABM === 'ver') ? (
                 <div className="editorial-empty-state fade-in">
                   <div className="placeholder-icon-wrap" style={{ width: 56, height: 56 }}>
@@ -548,7 +547,7 @@ export default function ExplorarVectores() {
                         return (
                         <>
                         {imagenCargada !== srcImagen && imagenFallida !== srcImagen && (
-                          <div className="specimen-spinner" aria-hidden="true" />
+                          <Spinner capa />
                         )}
                         <img
                           key={srcImagen}

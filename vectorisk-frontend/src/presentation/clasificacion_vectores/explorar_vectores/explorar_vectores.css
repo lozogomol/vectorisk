@@ -1475,9 +1475,9 @@ ul.diseases-visual-list li::before {
   --margen-botones: var(--gap-tarjetas);
 }
 
-/* ---- Esquinas rectas en toda la página (menos el spinner de carga, que es un círculo) ---- */
+/* ---- Esquinas rectas en toda la página (menos los spinners de carga, que son círculos) ---- */
 .explorar-vectores-root .dashboard-frame,
-.explorar-vectores-root .dashboard-frame *:not(.modern-spinner) {
+.explorar-vectores-root .dashboard-frame *:not(.modern-spinner):not(.vk-spinner) {
   border-radius: 0 !important;
 }
 
@@ -1592,24 +1592,7 @@ ul.diseases-visual-list li::before {
   background: transparent !important;
   background-color: transparent !important;
 }
-/* Spinner de carga: círculo fino con un segmento dorado, justo en el centro del marco */
-.explorar-vectores-root .dashboard-frame .specimen-image-container .specimen-spinner {
-  position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  width: 40px !important;
-  height: 40px !important;
-  margin: -20px 0 0 -20px !important;
-  box-sizing: border-box !important;
-  border: 2px solid rgba(255, 255, 255, 0.15) !important;
-  border-top-color: var(--texto-acento) !important;
-  border-radius: 50% !important;
-  animation: explorar-girar 0.9s linear infinite !important;
-  pointer-events: none !important;
-}
-@keyframes explorar-girar {
-  to { transform: rotate(360deg); }
-}
+/* Spinner de carga: componente compartido shared/Spinner.jsx (centrado en el marco) */
 
 /* ---- Tarjetas: borde fino azul noche, contenido blanco con texto oscuro ---- */
 .explorar-vectores-root .dashboard-frame .spec-editorial-card {

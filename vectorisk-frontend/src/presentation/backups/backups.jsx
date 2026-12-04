@@ -2,6 +2,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useMemo } from 'react';
 
 import SharedDashboardBar from '../../shared/SharedDashboardBar';
+import TopBarLeft from '../../shared/TopBarLeft';
+import TopBarActions from '../../shared/TopBarActions';
+import Spinner from '../../shared/Spinner';
 import '../dashboard/Dashboard.css';
 import './backups.css';
 
@@ -291,9 +294,9 @@ export default function Backups() {
                   )}
                 </div>
 
-                <div className="metamorfosis-clean-list" style={{ flex: 1, overflowY: 'auto' }}>
+                <div className="metamorfosis-clean-list" style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
                   {cargando && backups.length === 0 ? (
-                    <div className="metamorfosis-empty-msg">CARGANDO INFORMACIÓN...</div>
+                    <Spinner capa claro />
                   ) : backups.length === 0 ? (
                     <div className="metamorfosis-empty-msg">NO HAY DATOS DE RESPALDO REGISTRADOS</div>
                   ) : (
