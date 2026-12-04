@@ -1466,13 +1466,13 @@ ul.diseases-visual-list li::before {
    ===================================================================================== */
 
 .explorar-vectores-root {
-  /* Separación única entre tarjetas, filas, imagen y botones: la distancia medida entre la
-     columna de botones y las tarjetas (68px de margen derecho - 6px - 12mm de botones = 16,65px) */
-  --gap-tarjetas: 16.65px;
+  /* Separación única y fina: la que hay entre la columna de botones y la pared del contenedor
+     (6px, como en el mapa). Se usa entre la pared y el contenido, entre tarjetas, filas, imagen y botones */
+  --gap-tarjetas: 6px;
   /* Alto de la barra de navegación: encabezados de tarjeta y botones miden lo mismo */
   --alto-barra: 12mm;
-  /* Columna de botones: 6px de la pared, como en el mapa */
-  --margen-botones: 6px;
+  /* Columna de botones: a --gap-tarjetas de la pared */
+  --margen-botones: var(--gap-tarjetas);
 }
 
 /* ---- Esquinas rectas en toda la página (menos el spinner de carga, que es un círculo) ---- */
@@ -1488,6 +1488,7 @@ ul.diseases-visual-list li::before {
 
 /* ---- Espaciado uniforme: todo usa --gap-tarjetas ---- */
 .explorar-vectores-root .dashboard-frame .editorial-body-content {
+  padding: var(--gap-tarjetas) !important;
   padding-right: calc(var(--margen-botones) + var(--alto-barra) + 2px + var(--gap-tarjetas)) !important;
 }
 .explorar-vectores-root .dashboard-frame .magazine-spread,
@@ -1509,8 +1510,8 @@ ul.diseases-visual-list li::before {
   background-attachment: fixed !important;
 }
 
-/* ---- Botones de la derecha: cuadrados del alto de la barra de navegación, fondo de estrellas,
-   ícono blanco centrado (dorado al pasar el mouse) y una línea fina entre botones ---- */
+/* ---- Botones de la derecha: cuadrados del alto de la barra de navegación, un solo bloque
+   continuo con fondo de estrellas (sin líneas entre botones), ícono blanco (dorado al pasar el mouse) ---- */
 .explorar-vectores-root .dashboard-frame .top-right-stack {
   top: var(--margen-botones) !important;
   right: var(--margen-botones) !important;
@@ -1535,7 +1536,6 @@ ul.diseases-visual-list li::before {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
-  border-bottom: 1px solid var(--espacio-borde) !important;
   color: var(--texto-claro) !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1543,9 +1543,6 @@ ul.diseases-visual-list li::before {
   align-items: center !important;
   justify-content: center !important;
   transition: color 0.2s ease !important;
-}
-.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn:last-child {
-  border-bottom: none !important;
 }
 .explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn svg {
   width: 5mm !important;
