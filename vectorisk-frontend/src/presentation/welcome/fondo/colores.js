@@ -44,7 +44,6 @@ export const ESPACIO = {
 export const MAPA = {
   // Mapa base claro en grises: OpenFreeMap "Positron" (gratis, sin clave, con los países vecinos)
   estiloBase: 'https://tiles.openfreemap.org/styles/positron',
-  resaltado: AZUL_ELECTRICO,   // borde del departamento bajo el mouse
   etiqueta: AZUL_NOCHE,        // nombres de países, departamentos y ciudades
   haloEtiqueta: BLANCO,        // contorno de esos nombres, para leerlos sobre el color
   // Superficie de riesgo, de frío (bajo) a caliente (alto): azul, celeste, amarillo claro, naranja, rojo

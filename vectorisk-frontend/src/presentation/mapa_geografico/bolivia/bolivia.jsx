@@ -6,7 +6,6 @@ import { MapContainer, Marker, GeoJSON, useMapEvents, useMap } from 'react-leafl
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import MapaBase from './MapaBase';
 import L from 'leaflet';
-import { MAPA } from '../../welcome/fondo/colores';
 import { crearGrilla, calcularSuperficie, idw, nivelDe, formatoValor } from './superficieRiesgo';
 import '../../dashboard/Dashboard.css';
 import './bolivia.css';
@@ -102,16 +101,8 @@ const AjusteBolivia = () => {
   return null;
 };
 
-// ---- Departamentos: capa invisible; al pasar el mouse solo ese departamento muestra su borde azul ----
-const ESTILO_DEP = { stroke: false, fill: true, fillColor: MAPA.resaltado, fillOpacity: 0 };
-const ESTILO_DEP_RESALTADO = { stroke: true, color: MAPA.resaltado, weight: 2.5, opacity: 1, fillOpacity: 0.08 };
-
-const alCrearDepartamento = (_feature, capa) => {
-  capa.on({
-    mouseover: () => capa.setStyle(ESTILO_DEP_RESALTADO),
-    mouseout: () => capa.setStyle(ESTILO_DEP),
-  });
-};
+// ---- Departamentos: capa invisible que solo pone el cursor de manita dentro de Bolivia ----
+const ESTILO_DEP = { stroke: false, fill: true, fillOpacity: 0 };
 
 const MapRecenter = ({ center, zoom }) => {
   const map = useMap();
@@ -359,9 +350,9 @@ const [vistaActual, setVistaActual] = useState('geografia');
                 (calor/frío) recortada a Bolivia; los nombres importantes quedan arriba */}
             <MapaBase superficie={superficie} />
 
-            {/* Borde azul del departamento bajo el mouse (sin texto) */}
+            {/* Invisible: cursor de manita dentro de Bolivia (sin líneas, resaltado ni texto) */}
             {departamentosGeo && (
-              <GeoJSON data={departamentosGeo} style={() => ESTILO_DEP} onEachFeature={alCrearDepartamento} />
+              <GeoJSON data={departamentosGeo} style={() => ESTILO_DEP} />
             )}
 
             <AjusteBolivia />
