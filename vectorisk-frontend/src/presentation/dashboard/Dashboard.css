@@ -630,20 +630,18 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-page::-webkit-scrol
 
 /* ESTILO GLOBAL PARA ENLACES DE LA BARRA DEL DASHBOARD */
 
-/* LOGS y BACKUPS: solo el icono (sin texto), dorado en su página; el cambio de color es suave (0.2s) */
-.dashboard-bar .dashboard-bar-logs.is-active,
-.dashboard-bar .dashboard-bar-logs.is-active svg,
-.dashboard-bar .dashboard-bar-backups.is-active,
-.dashboard-bar .dashboard-bar-backups.is-active svg {
-  color: var(--texto-acento) !important;
-  stroke: var(--texto-acento) !important;
-}
-
-/* SALIR: solo la letra, siempre visible (sin icono) */
+/* SALIR, LOGS y BACKUPS: solo la letra, siempre visible (sin icono) */
+.dashboard-bar .dashboard-bar-logs .dashboard-btn-text,
+.dashboard-bar .dashboard-bar-backups .dashboard-btn-text,
 .dashboard-bar .dashboard-bar-logout .dashboard-btn-text {
   max-width: none !important;
   opacity: 1 !important;
   margin: 0 !important;
+}
+/* LOGS y BACKUPS en dorado mientras se está en su página (como los links activos) */
+.dashboard-bar .dashboard-bar-logs.is-active .dashboard-btn-text,
+.dashboard-bar .dashboard-bar-backups.is-active .dashboard-btn-text {
+  color: var(--texto-acento) !important;
 }
 
 /* Fondo blanco del dashboard (marco alrededor de la barra y la tarjeta) */
