@@ -2,8 +2,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useMemo } from 'react';
 
 import SharedDashboardBar from '../../shared/SharedDashboardBar';
-import TopBarLeft from '../../shared/TopBarLeft';
-import TopBarActions from '../../shared/TopBarActions';
 import Spinner from '../../shared/Spinner';
 import '../dashboard/Dashboard.css';
 import './backups.css';
@@ -148,17 +146,7 @@ export default function Backups() {
 
   return (
     <div className="dashboard-page explorar-vectores-root" style={{ backgroundColor: 'var(--endeavour-50)' }}>
-      <header className="dashboard-bar">
-        <TopBarLeft />
-        <nav className="dashboard-bar-nav">
-          <button type="button" className="dashboard-bar-link is-active" style={{ cursor: "default" }}>
-            Backups
-          </button>
-        </nav>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <TopBarActions />
-        </div>
-      </header>
+      <SharedDashboardBar />
 
       <main className="dashboard-content explorar-vectores-view" style={{ padding: '0', overflow: 'hidden' }}>
         <div className="dashboard-frame" style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', padding: '16px 76px 16px 16px' }}>

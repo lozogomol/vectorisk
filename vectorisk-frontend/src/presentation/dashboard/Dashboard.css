@@ -12,8 +12,6 @@
 
 .dashboard-bar-link,
 .dashboard-bar-logout,
-.dashboard-bar-backups,
-.dashboard-bar-logs,
 .dashboard-menu-toggle {
   appearance: none;
   -webkit-appearance: none;
@@ -25,8 +23,6 @@
 
 .dashboard-bar-link:focus-visible,
 .dashboard-bar-logout:focus-visible,
-.dashboard-bar-backups:focus-visible,
-.dashboard-bar-logs:focus-visible,
 .dashboard-menu-toggle:focus-visible {
   outline: 1px solid var(--texto-acento) !important;
   outline-offset: 2px;
@@ -121,12 +117,8 @@
 .dashboard-bar-btn,
 .dashboard-bar .dashboard-bar-btn,
 .dashboard-bar .dashboard-bar-logout,
-.dashboard-bar .dashboard-bar-backups,
-.dashboard-bar .dashboard-bar-logs,
 .dashboard-bar .dashboard-menu-toggle,
 .dashboard-bar-logout, 
-.dashboard-bar-backups, 
-.dashboard-bar-logs, 
 .dashboard-menu-toggle {
   background: transparent !important;
   background-color: transparent !important;
@@ -200,9 +192,7 @@
 }
 
 .dashboard-bar-btn:hover .dashboard-btn-text,
-.dashboard-bar-logout:hover .dashboard-btn-text,
-.dashboard-bar-backups:hover .dashboard-btn-text,
-.dashboard-bar-logs:hover .dashboard-btn-text {
+.dashboard-bar-logout:hover .dashboard-btn-text {
   max-width: 110px !important;
   opacity: 1 !important;
   margin-right: 8px !important;
@@ -211,8 +201,6 @@
 
 .dashboard-bar-btn svg,
 .dashboard-bar-logout svg,
-.dashboard-bar-backups svg,
-.dashboard-bar-logs svg,
 .dashboard-menu-toggle svg {
   width: 5mm !important;
   height: 5mm !important;
@@ -225,12 +213,8 @@
 
 .dashboard-bar-btn:hover,
 .dashboard-bar .dashboard-bar-logout:hover,
-.dashboard-bar .dashboard-bar-backups:hover,
-.dashboard-bar .dashboard-bar-logs:hover,
 .dashboard-bar .dashboard-menu-toggle:hover,
 .dashboard-bar-logout:hover, 
-.dashboard-bar-backups:hover, 
-.dashboard-bar-logs:hover, 
 .dashboard-menu-toggle:hover {
   background: transparent !important;
   background-color: transparent !important;
@@ -241,8 +225,6 @@
 
 .dashboard-bar-btn:hover svg,
 .dashboard-bar-logout:hover svg, 
-.dashboard-bar-backups:hover svg, 
-.dashboard-bar-logs:hover svg, 
 .dashboard-menu-toggle:hover svg {
   stroke: var(--texto-acento) !important;
   color: var(--texto-acento) !important;
@@ -401,8 +383,6 @@
   }
 
   .dashboard-bar-nav .dashboard-bar-logout, 
-  .dashboard-bar-nav .dashboard-bar-backups, 
-  .dashboard-bar-nav .dashboard-bar-logs, 
   .dashboard-bar-nav .dashboard-menu-toggle {
     background: transparent !important;
     color: var(--texto-claro) !important;
@@ -582,10 +562,6 @@ ul {
 .dashboard-bar .dashboard-btn-text-right,
 .dashboard-bar .dashboard-bar-logout,
 .dashboard-bar .dashboard-bar-logout svg,
-.dashboard-bar .dashboard-bar-backups,
-.dashboard-bar .dashboard-bar-backups svg,
-.dashboard-bar .dashboard-bar-logs,
-.dashboard-bar .dashboard-bar-logs svg,
 .dashboard-bar .dashboard-menu-toggle,
 .dashboard-bar .dashboard-menu-toggle svg {
   color: var(--texto-claro) !important;
@@ -603,12 +579,6 @@ ul {
 .dashboard-bar .dashboard-bar-logout:hover,
 .dashboard-bar .dashboard-bar-logout:hover svg,
 .dashboard-bar .dashboard-bar-logout:hover .dashboard-btn-text,
-.dashboard-bar .dashboard-bar-backups:hover,
-.dashboard-bar .dashboard-bar-backups:hover svg,
-.dashboard-bar .dashboard-bar-backups:hover .dashboard-btn-text,
-.dashboard-bar .dashboard-bar-logs:hover,
-.dashboard-bar .dashboard-bar-logs:hover svg,
-.dashboard-bar .dashboard-bar-logs:hover .dashboard-btn-text,
 .dashboard-bar .dashboard-menu-toggle:hover,
 .dashboard-bar .dashboard-menu-toggle:hover svg {
   color: var(--texto-acento) !important;
@@ -630,18 +600,11 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .dashboard-page::-webkit-scrol
 
 /* ESTILO GLOBAL PARA ENLACES DE LA BARRA DEL DASHBOARD */
 
-/* SALIR, LOGS y BACKUPS: solo la letra, siempre visible (sin icono) */
-.dashboard-bar .dashboard-bar-logs .dashboard-btn-text,
-.dashboard-bar .dashboard-bar-backups .dashboard-btn-text,
+/* SALIR: solo la letra, siempre visible (sin icono) */
 .dashboard-bar .dashboard-bar-logout .dashboard-btn-text {
   max-width: none !important;
   opacity: 1 !important;
   margin: 0 !important;
-}
-/* LOGS y BACKUPS en dorado mientras se está en su página (como los links activos) */
-.dashboard-bar .dashboard-bar-logs.is-active .dashboard-btn-text,
-.dashboard-bar .dashboard-bar-backups.is-active .dashboard-btn-text {
-  color: var(--texto-acento) !important;
 }
 
 /* Fondo blanco del dashboard (marco alrededor de la barra y la tarjeta) */
