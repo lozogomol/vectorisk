@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import { MapContainer, Marker, GeoJSON, useMapEvents, useMap } from 'react-leaflet';
@@ -38,6 +38,9 @@ const DEPARTAMENTOS = [
 ];
 
 const ZOOM_FOCUS = 9;
+// El backend gratis de Render puede tardar en "despertar": se espera hasta 60 s
+const TIEMPO_MAXIMO_MS = 60000;
+const SIN_DATOS = "SIN DATOS";
 
 // Solo el contorno exterior del país: sin los huecos (lago Poopó, salar de Coipasa)
 // ni las islitas sueltas; se queda con la forma principal (la de más puntos)
@@ -153,6 +156,8 @@ const [vistaActual, setVistaActual] = useState('geografia');
   const [departamentosGeo, setDepartamentosGeo] = useState(null);
   const [zonasAnalizadas, setZonasAnalizadas] = useState([]);
   const [errorClic, setErrorClic] = useState(null);   // mensaje si el análisis del clic falló
+  const [puntoClic, setPuntoClic] = useState(null);   // [lat, lng] del último clic: el marcador sale al instante
+  const ultimaPeticion = useRef(0);                   // solo cuenta la respuesta del último clic
 
   useEffect(() => {
     // Contorno oficial de Bolivia (OpenStreetMap): frontera, recorte de la superficie y prueba de si el clic cayó dentro.
@@ -217,6 +222,7 @@ const [vistaActual, setVistaActual] = useState('geografia');
 
         setZonaSeleccionada(null);
         setErrorClic(null);
+        setPuntoClic([lat, lng]);
         setVistaActual('geografia');
         setPanelDeptAbierto(false);
         setPanelAbierto(true);
@@ -225,6 +231,9 @@ const [vistaActual, setVistaActual] = useState('geografia');
         setTargetZoom(ZOOM_FOCUS);
         setIndiceVector(0); 
 
+        const peticion = ++ultimaPeticion.current;
+        const cancelar = new AbortController();
+        const temporizador = setTimeout(() => cancelar.abort(), TIEMPO_MAXIMO_MS);
         try {
           const response = await fetch(`${API_URL}/bolivia/bolivia/`, {
             method: 'POST',
@@ -232,10 +241,13 @@ const [vistaActual, setVistaActual] = useState('geografia');
             body: JSON.stringify({
               latitud: lat,
               longitud: lng
-            })
+            }),
+            signal: cancelar.signal,
           });
 
           const datos = await response.json().catch(() => ({}));
+          if (peticion !== ultimaPeticion.current) return; // ya hubo otro clic
+          if (datos.servicios) console.info('Servicios externos:', datos.servicios);
           if (!response.ok) {
             console.error(`Análisis de la zona: HTTP ${response.status}`, datos);
             setErrorClic(datos.error || 'NO SE PUDO OBTENER LA INFORMACIÓN DE ESTE PUNTO');
@@ -245,10 +257,14 @@ const [vistaActual, setVistaActual] = useState('geografia');
           // Solo los análisis completos (con clima) entran al mapa de calor
           if (datos.nivel_riesgo_reproduccion) setZonasAnalizadas(prev => [...prev, datos]);
         } catch (error) {
+          if (peticion !== ultimaPeticion.current) return;
           console.error("Error al analizar la zona:", error);
-          setErrorClic('NO SE PUDO CONECTAR CON EL SERVIDOR');
+          setErrorClic(error.name === 'AbortError'
+            ? 'EL SERVIDOR TARDÓ DEMASIADO EN RESPONDER. INTENTA DE NUEVO'
+            : 'NO SE PUDO CONECTAR CON EL SERVIDOR');
         } finally {
-          setCargando(false);
+          clearTimeout(temporizador);
+          if (peticion === ultimaPeticion.current) setCargando(false);
         }
       }
     });
@@ -265,16 +281,15 @@ const [vistaActual, setVistaActual] = useState('geografia');
 
   // Datos de la barra de información (título, valor) según la vista
   // Un dato que no llegó se muestra como "SIN DATOS" (nunca como 0)
-  const SIN_DATOS = "SIN DATOS";
   const conUnidad = (v, unidad, decimales) => (v === null || v === undefined || v === ''
     ? SIN_DATOS
     : `${decimales === undefined ? v : Number(v).toFixed(decimales)}${unidad}`);
   const datosInfo = !zonaSeleccionada ? [] : vistaActual === 'geografia' ? [
-    ['PAÍS', zonaSeleccionada.pais || "N/D"],
-    ['DEPARTAMENTO', zonaSeleccionada.departamento || "N/D"],
-    ['PROVINCIA', zonaSeleccionada.provincia || "N/D"],
-    ['MUNICIPIO', zonaSeleccionada.municipio || "N/D"],
-    ['ZONA', zonaSeleccionada.zona || "N/D"],
+    ['PAÍS', zonaSeleccionada.pais || SIN_DATOS],
+    ['DEPARTAMENTO', zonaSeleccionada.departamento || SIN_DATOS],
+    ['PROVINCIA', zonaSeleccionada.provincia || SIN_DATOS],
+    ['MUNICIPIO', zonaSeleccionada.municipio || SIN_DATOS],
+    ['ZONA', zonaSeleccionada.zona || SIN_DATOS],
     ['LATITUD', Number(zonaSeleccionada.latitud).toFixed(4)],
     ['LONGITUD', Number(zonaSeleccionada.longitud).toFixed(4)],
   ] : vistaActual === 'clima' ? [
@@ -359,8 +374,8 @@ const [vistaActual, setVistaActual] = useState('geografia');
             <ClickHandler />
             <MapRecenter center={targetCenter} zoom={targetZoom} />
 
-            {zonaSeleccionada && (
-              <Marker position={[zonaSeleccionada.latitud, zonaSeleccionada.longitud]} icon={radarMarker} />
+            {puntoClic && (
+              <Marker position={puntoClic} icon={radarMarker} />
             )}
           </MapContainer>
 
@@ -402,7 +417,7 @@ const [vistaActual, setVistaActual] = useState('geografia');
                 <SpaceGL seed={0.37} />
                 <span className="panel-placeholder-msg">
                   {cargando
-                    ? "ESCANEANDO ZONA Y EVALUANDO RIESGO..."
+                    ? "CARGANDO..."
                     : errorClic
                       ? String(errorClic).toUpperCase()
                       : "HAZ CLIC EN UN PUNTO DEL MAPA PARA VER LA INFORMACIÓN"}

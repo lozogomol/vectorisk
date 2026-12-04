@@ -30,6 +30,10 @@ services:
         value: https://vectorisk.onrender.com
       - key: CSRF_TRUSTED_ORIGINS
         value: https://vectorisk.onrender.com
+      # Correo de contacto para Nominatim (OpenStreetMap): va en el User-Agent y en el
+      # parámetro email. Se pone a mano en el panel de Render (Environment), no aquí.
+      - key: NOMINATIM_EMAIL
+        sync: false
       # ENABLE_BACKUP_SCHEDULER no se define: el hilo de backups queda apagado en Render
 
   # Frontend React (Vite)

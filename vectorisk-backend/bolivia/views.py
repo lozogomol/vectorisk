@@ -7,10 +7,11 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import Bolivia
 from .serializers import BoliviaSerializer
-from .servicios import obtener_ubicacion, obtener_clima, ServicioNoDisponible
+from .servicios import obtener_ubicacion, obtener_clima
 
 logger = logging.getLogger(__name__)
 
+CAMPOS_UBICACION = ('pais', 'departamento', 'provincia', 'municipio', 'zona')
 CAMPOS_CLIMA = (
     'temperatura_actual', 'temperatura_max', 'temperatura_min', 'humedad_relativa',
     'precipitacion_acumulada', 'velocidad_viento', 'altitud',
@@ -79,15 +80,10 @@ class BoliviaView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # 1) Ubicación (Nominatim, con respaldo en Photon)
-        try:
-            ubicacion = obtener_ubicacion(lat, lon)
-        except ServicioNoDisponible as e:
-            logger.error('Sin ubicación para (%s, %s): %s', lat, lon, e)
-            return Response(
-                {"error": "No se pudo obtener la ubicación en este momento. Intenta de nuevo."},
-                status=status.HTTP_503_SERVICE_UNAVAILABLE
-            )
+        # 1) Ubicación y 2) clima, independientes: si uno falla el otro sigue.
+        #    Lo que falte va en None (el frontend lo muestra como "SIN DATOS"), nunca 0.
+        servicios = {}
+        ubicacion = obtener_ubicacion(lat, lon, servicios) or dict.fromkeys(CAMPOS_UBICACION)
 
         if ubicacion['pais'] and ubicacion['pais'] != 'Bolivia':
             return Response(
@@ -95,23 +91,28 @@ class BoliviaView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # 2) Clima (Open-Meteo, con respaldo en MET Norway). Sin clima no se inventan ceros:
-        #    se devuelve la ubicación con el clima vacío (el frontend muestra "SIN DATOS")
-        #    y no se guarda nada ni se evalúa el modelo.
-        try:
-            clima = obtener_clima(lat, lon)
-        except ServicioNoDisponible as e:
-            logger.error('Sin clima para (%s, %s): %s', lat, lon, e)
+        clima = obtener_clima(lat, lon, servicios) or {}
+        clima = {campo: clima.get(campo) for campo in CAMPOS_CLIMA}
+        clima_completo = all(v is not None for v in clima.values())
+
+        respuesta_base = {
+            **ubicacion,
+            'pais': ubicacion['pais'] or 'Bolivia',
+            'latitud': lat,
+            'longitud': lon,
+            **clima,
+            'clima_disponible': clima_completo,
+            'servicios': servicios,  # estado de cada API externa (diagnóstico)
+        }
+
+        if not clima_completo:
+            # Sin clima completo no se puede evaluar el modelo ni guardar el análisis
+            logger.error('Análisis sin clima completo para (%s, %s). Servicios: %s', lat, lon, servicios)
             return Response({
-                **ubicacion,
-                'pais': ubicacion['pais'] or 'Bolivia',
-                'latitud': lat,
-                'longitud': lon,
-                **{campo: None for campo in CAMPOS_CLIMA},
+                **respuesta_base,
                 'vector': None,
                 'enfermedad': None,
                 'nivel_riesgo_reproduccion': None,
-                'clima_disponible': False,
             }, status=status.HTTP_200_OK)
 
         logger.info('Análisis Bolivia (%s, %s): %s', lat, lon, clima)
@@ -141,7 +142,7 @@ class BoliviaView(APIView):
 
         try:
             nuevo_registro = Bolivia.objects.create(
-                departamento=ubicacion['departamento'],
+                departamento=ubicacion['departamento'] or '',
                 provincia=ubicacion['provincia'],
                 municipio=ubicacion['municipio'],
                 zona=ubicacion['zona'],
@@ -160,6 +161,6 @@ class BoliviaView(APIView):
             )
 
         return Response(
-            {**BoliviaSerializer(nuevo_registro).data, 'clima_disponible': True},
+            {**BoliviaSerializer(nuevo_registro).data, 'clima_disponible': True, 'servicios': servicios},
             status=status.HTTP_201_CREATED
         )
