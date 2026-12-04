@@ -87,11 +87,11 @@ const crearCanvas = (w, h) => {
 };
 
 /**
- * Grilla de Bolivia: geometría de las celdas y a qué departamento pertenece cada una.
- * Solo depende de los contornos, así que se calcula una vez.
+ * Grilla sobre Bolivia: posición de las celdas, alineada con la proyección del mapa.
+ * Solo depende de los límites, así que se calcula una vez.
  * `limites`: [oeste, sur, este, norte] en grados.
  */
-export function crearGrilla(limites, departamentos, celdaKm = CELDA_KM) {
+export function crearGrilla(limites, celdaKm = CELDA_KM) {
   const [oeste, sur, este, norte] = limites;
   const paso = celdaKm / KM_POR_GRADO;                 // grados de longitud por celda
   const yArriba = mercY(norte);
@@ -102,28 +102,11 @@ export function crearGrilla(limites, departamentos, celdaKm = CELDA_KM) {
   const esteReal = oeste + ancho * paso;
   const yAbajoReal = yArriba - alto * pasoY;
 
-  // posición de cada celda (lng y lat de su centro)
-  const lngs = Float64Array.from({ length: ancho }, (_, c) => oeste + (c + 0.5) * paso);
-  const lats = Float64Array.from({ length: alto }, (_, r) => latDeMercY(yArriba - (r + 0.5) * pasoY));
-
-  // Departamento de cada celda: se pinta cada uno con un color (rojo = índice + 1) y se lee
-  const canvas = crearCanvas(ancho, alto);
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const aCelda = (lng, lat) => [(lng - oeste) / paso, (yArriba - mercY(lat)) / pasoY];
-  departamentos.features.forEach((f, i) => {
-    ctx.fillStyle = `rgb(${i + 1}, 0, 0)`;
-    ctx.beginPath();
-    trazar(ctx, f.geometry, aCelda);
-    ctx.fill('evenodd');
-  });
-  const px = ctx.getImageData(0, 0, ancho, alto).data;
-  const depto = new Int8Array(ancho * alto).fill(-1);
-  for (let i = 0; i < depto.length; i++) {
-    if (px[i * 4 + 3] >= 128) depto[i] = Math.min(departamentos.features.length, Math.max(1, Math.round(px[i * 4]))) - 1;
-  }
-
   return {
-    ancho, alto, lngs, lats, depto,
+    ancho, alto,
+    // lng y lat del centro de cada columna y fila
+    lngs: Float64Array.from({ length: ancho }, (_, c) => oeste + (c + 0.5) * paso),
+    lats: Float64Array.from({ length: alto }, (_, r) => latDeMercY(yArriba - (r + 0.5) * pasoY)),
     // esquinas de la imagen para MapLibre: arriba-izq, arriba-der, abajo-der, abajo-izq
     esquinas: [[oeste, norte], [esteReal, norte], [esteReal, latDeMercY(yAbajoReal)], [oeste, latDeMercY(yAbajoReal)]],
     aFraccion: (lng, lat) => [(lng - oeste) / (esteReal - oeste), (yArriba - mercY(lat)) / (yArriba - yAbajoReal)],
@@ -132,19 +115,16 @@ export function crearGrilla(limites, departamentos, celdaKm = CELDA_KM) {
 
 /**
  * Calcula la superficie y la pinta.
- * Devuelve { url, esquinas, promedios } o null si no hay datos.
- * `promedios[i]` = valor medio del departamento i (orden de `departamentos.features`).
+ * Devuelve { url, esquinas } o null si no hay datos.
  */
-export function calcularSuperficie(grilla, puntos, contorno, numDepartamentos) {
+export function calcularSuperficie(grilla, puntos, contorno) {
   if (!grilla || !puntos.length) return null;
-  const { ancho, alto, lngs, lats, depto } = grilla;
+  const { ancho, alto, lngs, lats } = grilla;
 
   // 1) valor de cada celda (IDW) y su color
   const chico = crearCanvas(ancho, alto);
   const cctx = chico.getContext('2d');
   const img = cctx.createImageData(ancho, alto);
-  const sumas = new Float64Array(numDepartamentos);
-  const cuentas = new Uint32Array(numDepartamentos);
   for (let r = 0; r < alto; r++) {
     for (let c = 0; c < ancho; c++) {
       const i = r * ancho + c;
@@ -154,7 +134,6 @@ export function calcularSuperficie(grilla, puntos, contorno, numDepartamentos) {
       img.data[i * 4 + 1] = TABLA[k + 1];
       img.data[i * 4 + 2] = TABLA[k + 2];
       img.data[i * 4 + 3] = 255;
-      if (depto[i] >= 0) { sumas[depto[i]] += v; cuentas[depto[i]]++; }
     }
   }
   cctx.putImageData(img, 0, 0);
@@ -175,6 +154,5 @@ export function calcularSuperficie(grilla, puntos, contorno, numDepartamentos) {
   gctx.imageSmoothingQuality = 'high';
   gctx.drawImage(chico, 0, 0, W, H);
 
-  const promedios = Array.from(sumas, (s, i) => (cuentas[i] ? s / cuentas[i] : null));
-  return { url: grande.toDataURL('image/png'), esquinas: grilla.esquinas, promedios };
+  return { url: grande.toDataURL('image/png'), esquinas: grilla.esquinas };
 }

@@ -9,7 +9,7 @@
  * Sobre fondo blanco: todas las letras y títulos en azul noche.
  * Donde se escribe información (campos): negro.
  * Gris: uno solo, blanco hueso super clarito (fondos suaves, líneas, fondo del mapa).
- * Mapa: base gris clara (Positron), Bolivia como superficie de calor/frío y frontera en azul noche.
+ * Mapa: base gris clara (Positron) y Bolivia como superficie de calor/frío.
  */
 const AZUL_NOCHE = '#060B26';
 const AZUL_ELECTRICO = '#1440B8';
@@ -44,10 +44,9 @@ export const ESPACIO = {
 export const MAPA = {
   // Mapa base claro en grises: OpenFreeMap "Positron" (gratis, sin clave, con los países vecinos)
   estiloBase: 'https://tiles.openfreemap.org/styles/positron',
-  frontera: AZUL_NOCHE,        // línea de la frontera de Bolivia (oscura, gruesa)
-  departamentos: BLANCO,       // límites entre departamentos (finos, blancos)
-  opacidadDepartamentos: 0.75, // transparencia de esos límites
-  resaltado: BLANCO,           // departamento bajo el mouse
+  resaltado: AZUL_ELECTRICO,   // borde del departamento bajo el mouse
+  etiqueta: AZUL_NOCHE,        // nombres de países, departamentos y ciudades
+  haloEtiqueta: BLANCO,        // contorno de esos nombres, para leerlos sobre el color
   // Superficie de riesgo, de frío (bajo) a caliente (alto): azul, celeste, amarillo claro, naranja, rojo
   calor: ['#2C7BB6', '#ABD9E9', '#FFFFBF', '#FDAE61', '#D7191C'],
   opacidadCalor: 0.75,         // 0 = invisible, 1 = tapa por completo el mapa base
@@ -89,6 +88,5 @@ if (typeof document !== 'undefined') {
   raiz.setProperty('--titulo-sobre-blanco', ESPACIO.tituloSobreBlanco);
   raiz.setProperty('--texto-escrito', ESPACIO.textoEscrito);
   raiz.setProperty('--mapa-agua', GRIS_CENIZA);
-  raiz.setProperty('--mapa-calor-degradado', `linear-gradient(90deg, ${MAPA.calor.join(', ')})`);
   raiz.setProperty('--gris-ceniza', GRIS_CENIZA);
 }

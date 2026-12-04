@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import { MapContainer, Marker, GeoJSON, useMapEvents, useMap } from 'react-leaflet';
@@ -102,26 +102,14 @@ const AjusteBolivia = () => {
   return null;
 };
 
-// ---- Departamentos: capa invisible que se resalta al pasar el mouse y muestra nombre + valor promedio ----
+// ---- Departamentos: capa invisible; al pasar el mouse solo ese departamento muestra su borde azul ----
 const ESTILO_DEP = { stroke: false, fill: true, fillColor: MAPA.resaltado, fillOpacity: 0 };
-const ESTILO_DEP_RESALTADO = { stroke: true, color: MAPA.resaltado, weight: 2.5, opacity: 0.95, fillOpacity: 0.16 };
+const ESTILO_DEP_RESALTADO = { stroke: true, color: MAPA.resaltado, weight: 2.5, opacity: 1, fillOpacity: 0.08 };
 
-/** `promediosRef.current`: { nombre: valor promedio } (se lee al abrir el tooltip) */
-const crearAlCrearDepartamento = (promediosRef) => (feature, capa) => {
-  const nombre = String(feature.properties?.nombre || '');
-  capa.bindTooltip(() => {
-    const v = promediosRef.current?.[nombre];
-    const texto = v === null || v === undefined ? 'SIN DATOS' : `${formatoValor(v)} · ${nivelDe(v)}`;
-    return `${nombre.toUpperCase()}<br><span class="tooltip-dep-valor">PROMEDIO ${texto}</span>`;
-  }, {
-    sticky: true,
-    direction: 'top',
-    offset: [0, -10],
-    className: 'tooltip-departamento',
-  });
+const alCrearDepartamento = (_feature, capa) => {
   capa.on({
     mouseover: () => capa.setStyle(ESTILO_DEP_RESALTADO),
-    mouseout: () => capa.setStyle({ ...ESTILO_DEP, stroke: false }),
+    mouseout: () => capa.setStyle(ESTILO_DEP),
   });
 };
 
@@ -173,7 +161,6 @@ const [vistaActual, setVistaActual] = useState('geografia');
 
   const [departamentosGeo, setDepartamentosGeo] = useState(null);
   const [zonasAnalizadas, setZonasAnalizadas] = useState([]);
-  const [verPuntos, setVerPuntos] = useState(false); // puntos originales de los datos
   const [puntoClic, setPuntoClic] = useState(null);   // { lat, lng } del último clic
 
   useEffect(() => {
@@ -193,36 +180,17 @@ const [vistaActual, setVistaActual] = useState('geografia');
       .catch(err => console.error('No se pudieron cargar las zonas analizadas:', err));
   }, []);
 
-  // Datos de riesgo: solo las zonas que caen dentro de Bolivia, con su valor (0 a 1)
-  const puntosRiesgo = useMemo(() => ({
-    type: 'FeatureCollection',
-    features: !boliviaGeoJSON ? [] : zonasAnalizadas
-      .filter(z => Number.isFinite(Number(z.latitud)) && Number.isFinite(Number(z.longitud)))
-      .filter(z => dentroDeBolivia(Number(z.latitud), Number(z.longitud), boliviaGeoJSON))
-      .map(z => ({
-        type: 'Feature',
-        properties: { peso: pesoRiesgo(z) },
-        geometry: { type: 'Point', coordinates: [Number(z.longitud), Number(z.latitud)] },
-      })),
-  }), [zonasAnalizadas, boliviaGeoJSON]);
-
   // ---- Superficie continua de riesgo (IDW sobre una grilla, ver superficieRiesgo.js) ----
-  const datosIdw = useMemo(() => puntosRiesgo.features.map((f) => ({
-    lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], valor: f.properties.peso,
-  })), [puntosRiesgo]);
-  const grilla = useMemo(
-    () => (departamentosGeo ? crearGrilla(LIMITES_GRILLA, departamentosGeo) : null),
-    [departamentosGeo],
-  );
+  // Datos: solo las zonas que caen dentro de Bolivia, con su valor de riesgo (0 a 1)
+  const datosIdw = useMemo(() => (!boliviaGeoJSON ? [] : zonasAnalizadas
+    .map(z => ({ lat: Number(z.latitud), lng: Number(z.longitud), valor: pesoRiesgo(z) }))
+    .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && dentroDeBolivia(p.lat, p.lng, boliviaGeoJSON))
+  ), [zonasAnalizadas, boliviaGeoJSON]);
+  const grilla = useMemo(() => crearGrilla(LIMITES_GRILLA), []);
   const superficie = useMemo(
-    () => (grilla && boliviaGeoJSON ? calcularSuperficie(grilla, datosIdw, boliviaGeoJSON, departamentosGeo.features.length) : null),
-    [grilla, datosIdw, boliviaGeoJSON, departamentosGeo],
+    () => (boliviaGeoJSON ? calcularSuperficie(grilla, datosIdw, boliviaGeoJSON) : null),
+    [grilla, datosIdw, boliviaGeoJSON],
   );
-  // Promedio por departamento (para el tooltip)
-  const promediosRef = useRef({});
-  promediosRef.current = Object.fromEntries((departamentosGeo?.features || []).map((f, i) =>
-    [String(f.properties?.nombre || ''), superficie?.promedios[i] ?? null]));
-  const alCrearDepartamento = useMemo(() => crearAlCrearDepartamento(promediosRef), []);
 
   // Lo que se muestra del punto clicado: departamento, valor interpolado y nivel
   const infoClic = useMemo(() => {
@@ -387,17 +355,11 @@ const [vistaActual, setVistaActual] = useState('geografia');
             style={{ width: '100%', height: '100%' }}
             attributionControl={false}
           >
-            {/* Mapa base gris claro con los países vecinos. Encima: superficie de riesgo
-                (calor/frío) recortada a Bolivia, puntos de datos, departamentos y frontera */}
-            <MapaBase
-              contorno={boliviaGeoJSON}
-              departamentos={departamentosGeo}
-              superficie={superficie}
-              puntos={puntosRiesgo}
-              verPuntos={verPuntos}
-            />
+            {/* Mapa base gris claro con los países vecinos y, encima, la superficie de riesgo
+                (calor/frío) recortada a Bolivia; los nombres importantes quedan arriba */}
+            <MapaBase superficie={superficie} />
 
-            {/* Resalta el departamento bajo el mouse y muestra su nombre */}
+            {/* Borde azul del departamento bajo el mouse (sin texto) */}
             {departamentosGeo && (
               <GeoJSON data={departamentosGeo} style={() => ESTILO_DEP} onEachFeature={alCrearDepartamento} />
             )}
@@ -434,38 +396,6 @@ const [vistaActual, setVistaActual] = useState('geografia');
                 <button className="rect-btn" onClick={(e) => { stopPropagation(e); toggleDeptPanel(); }}>
                   <MapIcon strokeWidth={ICONO.strokeWidth} size={ICONO.size} />
                 </button>
-              </div>
-
-              {/* Leyenda del riesgo + interruptor de los puntos de datos (debajo del zoom) */}
-              <div
-                className="mapa-leyenda"
-                onPointerDown={stopPropagation}
-                onClick={stopPropagation}
-                onDoubleClick={stopPropagation}
-              >
-                <SpaceGL seed={0.44} />
-                <div className="leyenda-modos">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={verPuntos}
-                    className={`leyenda-modo ${verPuntos ? 'activo' : ''}`}
-                    onClick={() => setVerPuntos((v) => !v)}
-                  >
-                    {verPuntos ? 'OCULTAR PUNTOS DE DATOS' : 'MOSTRAR PUNTOS DE DATOS'}
-                  </button>
-                </div>
-                <div className="leyenda-escala">
-                  {puntosRiesgo.features.length === 0 ? (
-                    <span className="leyenda-vacia">SIN ZONAS ANALIZADAS</span>
-                  ) : (
-                    <>
-                      <span>BAJO</span>
-                      <i className="leyenda-degradado" aria-hidden="true" />
-                      <span>ALTO</span>
-                    </>
-                  )}
-                </div>
               </div>
             </>
           )}
