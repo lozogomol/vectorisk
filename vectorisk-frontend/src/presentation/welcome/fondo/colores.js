@@ -9,7 +9,7 @@
  * Sobre fondo blanco: todas las letras y títulos en azul noche.
  * Donde se escribe información (campos): negro.
  * Gris: uno solo, blanco hueso super clarito (fondos suaves, líneas, fondo del mapa).
- * Mapa: estilo tipo Google Maps con la frontera de Bolivia en azul noche.
+ * Mapa: base gris clara (Positron), Bolivia como superficie de calor/frío y frontera en azul noche.
  */
 const AZUL_NOCHE = '#060B26';
 const AZUL_ELECTRICO = '#1440B8';
@@ -40,16 +40,17 @@ export const ESPACIO = {
   textoEscrito: NEGRO,           // lo que se escribe en campos (inputs, textos, selects)
 };
 
-/** Colores del MAPA de Bolivia (Leaflet necesita colores directos, no variables CSS) */
+/** Colores del MAPA de Bolivia (Leaflet/MapLibre necesitan colores directos, no variables CSS) */
 export const MAPA = {
-  // Mapa base: OpenFreeMap (gratis, sin clave) pintado con colores tipo Google Maps (ver estiloGoogle.js)
-  estiloBase: 'https://tiles.openfreemap.org/styles/liberty',
-  frontera: AZUL_NOCHE,       // línea de la frontera de Bolivia
-  departamentos: AZUL_NOCHE,  // límites entre departamentos (finos y con transparencia)
-  resaltado: AZUL_ELECTRICO,  // departamento bajo el mouse
-  fuera: BLANCO,              // máscara: todo lo que está fuera de Bolivia
-  // Mapa de calor, de riesgo bajo a alto: verde suave, amarillo, naranja, rojo y rojo intenso
-  calor: ['#9BE3A0', '#FFE066', '#FFA94D', '#F0553C', '#B3001E'],
+  // Mapa base claro en grises: OpenFreeMap "Positron" (gratis, sin clave, con los países vecinos)
+  estiloBase: 'https://tiles.openfreemap.org/styles/positron',
+  frontera: AZUL_NOCHE,        // línea de la frontera de Bolivia (oscura, gruesa)
+  departamentos: BLANCO,       // límites entre departamentos (finos, blancos)
+  opacidadDepartamentos: 0.75, // transparencia de esos límites
+  resaltado: BLANCO,           // departamento bajo el mouse
+  // Superficie de riesgo, de frío (bajo) a caliente (alto): azul, celeste, amarillo claro, naranja, rojo
+  calor: ['#2C7BB6', '#ABD9E9', '#FFFFBF', '#FDAE61', '#D7191C'],
+  opacidadCalor: 0.75,         // 0 = invisible, 1 = tapa por completo el mapa base
 };
 
 

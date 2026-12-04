@@ -1,39 +1,17 @@
 /**
- * CAPAS PROPIAS DE BOLIVIA sobre el mapa base de MapLibre.
+ * CAPAS PROPIAS DE BOLIVIA sobre el mapa base gris (OpenFreeMap "Positron").
  *
  * Orden de abajo hacia arriba:
- *   mapa base → calor / puntos → nombres del mapa → MÁSCARA BLANCA → límites de departamentos → frontera
- * La máscara es un rectángulo del mundo con un hueco con la forma de Bolivia: tapa los
- * países vecinos, sus nombres, el océano y también el calor que se saldría del país.
+ *   mapa base (países vecinos en gris) → SUPERFICIE DE RIESGO (imagen) → puntos de datos
+ *   → límites de departamentos (blancos) → frontera de Bolivia (oscura) → nombres del mapa
+ * Los nombres quedan encima del color para que se lean.
  */
-import { MAPA, hexARgb } from '../../welcome/fondo/colores';
+import { MAPA } from '../../welcome/fondo/colores';
 
-const rgba = (hex, a) => `rgba(${hexARgb(hex).join(', ')}, ${a})`;
-const [VERDE, AMARILLO, NARANJA, ROJO, ROJO_INTENSO] = MAPA.calor;
-
-const CAPA_CALOR = 'riesgo_calor';
+const CAPA_SUPERFICIE = 'riesgo_superficie';
 const CAPA_PUNTOS = 'riesgo_puntos';
 
-/** Área con signo de un anillo [lng, lat] (positiva = antihorario) */
-const areaConSigno = (anillo) => {
-  let s = 0;
-  for (let i = 0, j = anillo.length - 1; i < anillo.length; j = i++) {
-    s += (anillo[j][0] - anillo[i][0]) * (anillo[j][1] + anillo[i][1]);
-  }
-  return s / 2;
-};
-
-/** Polígono del mundo con el hueco de Bolivia (los anillos deben girar en sentidos opuestos) */
-const mascaraMundo = (contorno) => {
-  const mundo = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
-  const huecos = contorno.features.map((f) => {
-    const anillo = f.geometry.coordinates[0];
-    return Math.sign(areaConSigno(anillo)) === Math.sign(areaConSigno(mundo)) ? [...anillo].reverse() : anillo;
-  });
-  return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [mundo, ...huecos] } };
-};
-
-/** Primera capa de nombres del mapa base: el calor va debajo, para que los nombres se lean */
+/** Primera capa de nombres del mapa base: todo lo nuestro va debajo */
 const primeraCapaDeTexto = (mapa) => (mapa.getStyle()?.layers || []).find((c) => c.type === 'symbol')?.id;
 
 const fuente = (mapa, id, data) => {
@@ -42,37 +20,12 @@ const fuente = (mapa, id, data) => {
   else mapa.addSource(id, { type: 'geojson', data });
 };
 
-/** Máscara blanca, límites de departamentos y frontera (siempre encima de todo) */
+/** Límites de departamentos y frontera */
 export function ponerCapasBolivia(mapa, contorno, departamentos) {
-  fuente(mapa, 'bolivia_mascara', mascaraMundo(contorno));
   fuente(mapa, 'bolivia_departamentos', departamentos);
   fuente(mapa, 'bolivia', contorno);
+  const debajoDe = primeraCapaDeTexto(mapa);
 
-  const capasBase = (mapa.getStyle()?.layers || []).filter((c) => !c.id.startsWith('riesgo_'));
-
-  // Los límites de países y regiones del mapa base sobran: dibujamos los nuestros
-  capasBase
-    .filter((c) => /^boundary_/.test(c.id))
-    .forEach((c) => mapa.setLayoutProperty(c.id, 'visibility', 'none'));
-
-  // Solo nombres de lugares que están dentro de Bolivia: si el texto de un país vecino
-  // (p. ej. Corumbá) entra en Bolivia, la máscara no alcanza a taparlo
-  const dentro = ['within', contorno.features[0].geometry];
-  capasBase
-    .filter((c) => c.type === 'symbol')
-    .forEach((c) => {
-      const filtro = mapa.getFilter(c.id);
-      mapa.setFilter(c.id, filtro ? ['all', filtro, dentro] : dentro);
-    });
-
-  if (!mapa.getLayer('fuera_de_bolivia')) {
-    mapa.addLayer({
-      id: 'fuera_de_bolivia',
-      type: 'fill',
-      source: 'bolivia_mascara',
-      paint: { 'fill-color': MAPA.fuera, 'fill-opacity': 1, 'fill-antialias': false },
-    });
-  }
   if (!mapa.getLayer('limites_departamentos')) {
     mapa.addLayer({
       id: 'limites_departamentos',
@@ -81,10 +34,10 @@ export function ponerCapasBolivia(mapa, contorno, departamentos) {
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: {
         'line-color': MAPA.departamentos,
-        'line-opacity': 0.35,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.6, 7, 1, 11, 1.6],
+        'line-opacity': MAPA.opacidadDepartamentos,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.8, 7, 1.2, 11, 1.8],
       },
-    });
+    }, debajoDe);
   }
   if (!mapa.getLayer('frontera_bolivia')) {
     mapa.addLayer({
@@ -94,63 +47,57 @@ export function ponerCapasBolivia(mapa, contorno, departamentos) {
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: {
         'line-color': MAPA.frontera,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 3, 1.4, 7, 2, 11, 2.8],
-      },
-    });
-  }
-}
-
-/** Mapa de calor y puntos de riesgo. `puntos`: FeatureCollection de Point con la propiedad `peso` (0 a 1) */
-export function ponerCalor(mapa, puntos) {
-  fuente(mapa, 'riesgo', puntos);
-  const debajoDe = primeraCapaDeTexto(mapa);
-
-  if (!mapa.getLayer(CAPA_CALOR)) {
-    mapa.addLayer({
-      id: CAPA_CALOR,
-      type: 'heatmap',
-      source: 'riesgo',
-      paint: {
-        'heatmap-weight': ['coalesce', ['get', 'peso'], 0],
-        // al acercarse cada punto pesa más, para que el calor no se diluya
-        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 3, 0.9, 7, 1.6, 11, 2.6],
-        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 3, 16, 6, 30, 9, 48, 12, 70],
-        'heatmap-opacity': 0.85,
-        'heatmap-color': [
-          'interpolate', ['linear'], ['heatmap-density'],
-          0, rgba(VERDE, 0),
-          0.1, rgba(VERDE, 0.45),
-          0.3, rgba(AMARILLO, 0.75),
-          0.55, rgba(NARANJA, 0.85),
-          0.8, rgba(ROJO, 0.9),
-          1, rgba(ROJO_INTENSO, 0.95),
-        ],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.8, 7, 2.6, 11, 3.4],
       },
     }, debajoDe);
   }
+}
 
+/** Superficie de riesgo: imagen ya recortada a Bolivia (ver superficieRiesgo.js). null = quitarla */
+export function ponerSuperficie(mapa, superficie) {
+  const f = mapa.getSource(CAPA_SUPERFICIE);
+  if (!superficie) {
+    if (mapa.getLayer(CAPA_SUPERFICIE)) mapa.setLayoutProperty(CAPA_SUPERFICIE, 'visibility', 'none');
+    return;
+  }
+  if (f) {
+    f.updateImage({ url: superficie.url, coordinates: superficie.esquinas });
+  } else {
+    mapa.addSource(CAPA_SUPERFICIE, { type: 'image', url: superficie.url, coordinates: superficie.esquinas });
+  }
+  if (!mapa.getLayer(CAPA_SUPERFICIE)) {
+    // debajo de los límites (si ya existen) o de los nombres
+    const debajoDe = mapa.getLayer('limites_departamentos') ? 'limites_departamentos' : primeraCapaDeTexto(mapa);
+    mapa.addLayer({
+      id: CAPA_SUPERFICIE,
+      type: 'raster',
+      source: CAPA_SUPERFICIE,
+      paint: { 'raster-opacity': MAPA.opacidadCalor, 'raster-resampling': 'linear', 'raster-fade-duration': 0 },
+    }, debajoDe);
+  }
+  mapa.setLayoutProperty(CAPA_SUPERFICIE, 'visibility', 'visible');
+}
+
+/** Puntos originales de los datos. `puntos`: FeatureCollection de Point con la propiedad `peso` (0 a 1) */
+export function ponerPuntos(mapa, puntos, visibles) {
+  fuente(mapa, 'riesgo', puntos);
   if (!mapa.getLayer(CAPA_PUNTOS)) {
+    const debajoDe = mapa.getLayer('limites_departamentos') ? 'limites_departamentos' : primeraCapaDeTexto(mapa);
+    const [c0, c1, c2, c3, c4] = MAPA.calor;
     mapa.addLayer({
       id: CAPA_PUNTOS,
       type: 'circle',
       source: 'riesgo',
-      layout: { visibility: 'none' },
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 7, 6, 11, 9],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 3.5, 7, 5.5, 11, 8],
         'circle-color': [
           'interpolate', ['linear'], ['coalesce', ['get', 'peso'], 0],
-          0, VERDE, 0.3, AMARILLO, 0.55, NARANJA, 0.8, ROJO, 1, ROJO_INTENSO,
+          0, c0, 0.25, c1, 0.5, c2, 0.75, c3, 1, c4,
         ],
-        'circle-opacity': 0.9,
-        'circle-stroke-color': MAPA.fuera,
+        'circle-stroke-color': MAPA.frontera,
         'circle-stroke-width': 1.2,
       },
     }, debajoDe);
   }
-}
-
-/** 'calor' o 'puntos' */
-export function mostrarModo(mapa, modo) {
-  if (mapa.getLayer(CAPA_CALOR)) mapa.setLayoutProperty(CAPA_CALOR, 'visibility', modo === 'calor' ? 'visible' : 'none');
-  if (mapa.getLayer(CAPA_PUNTOS)) mapa.setLayoutProperty(CAPA_PUNTOS, 'visibility', modo === 'puntos' ? 'visible' : 'none');
+  mapa.setLayoutProperty(CAPA_PUNTOS, 'visibility', visibles ? 'visible' : 'none');
 }

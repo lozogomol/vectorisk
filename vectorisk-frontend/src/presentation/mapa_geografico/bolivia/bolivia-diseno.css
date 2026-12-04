@@ -414,3 +414,7 @@
 .dashboard-page .dashboard-frame .leaflet-tooltip.tooltip-departamento::before {
   display: none !important; /* sin flechita */
 }
+.dashboard-page .dashboard-frame .leaflet-tooltip.tooltip-departamento .tooltip-dep-valor {
+  color: var(--texto-acento) !important;
+  font-size: 12px !important;
+}
