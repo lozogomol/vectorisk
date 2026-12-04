@@ -1457,3 +1457,157 @@ ul.diseases-visual-list li::before {
 .magazine-spread textarea:focus {
   border-bottom-color: var(--texto-acento) !important;
 }
+
+
+/* =====================================================================================
+   ESTILO DEL MAPA (/bolivia) — mismas variables que el mapa (colores.js) y mismas medidas
+   que sus barras y botones (bolivia-diseno.css). Solo estilo: la estructura no cambia.
+   Va al final y con más especificidad para ganar a las reglas anteriores.
+   ===================================================================================== */
+
+/* ---- Esquinas rectas en toda la página (menos el spinner de carga, que es un círculo) ---- */
+.explorar-vectores-root .dashboard-frame,
+.explorar-vectores-root .dashboard-frame *:not(.modern-spinner) {
+  border-radius: 0 !important;
+}
+
+/* ---- Marco de la página: borde fino azul noche, como el del mapa ---- */
+.explorar-vectores-root .dashboard-content > .dashboard-frame {
+  border: 1px solid var(--azul-noche) !important;
+}
+
+/* ---- Botones de la derecha: iguales a los + / − del mapa ----
+   Grupo con fondo de espacio y borde fino; cada botón es un cuadrado de 12mm,
+   transparente, con el ícono blanco centrado (dorado al pasar el mouse) y una línea fina entre botones. */
+.explorar-vectores-root .dashboard-frame .top-right-stack {
+  top: 6px !important;
+  right: 6px !important;
+  width: 12mm !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  background-color: var(--espacio-base) !important;
+  background-image: var(--espacio-degradado) !important;
+  background-attachment: fixed !important;
+  border: 1px solid var(--espacio-borde) !important;
+}
+.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn,
+.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn:not(:hover),
+.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn:focus,
+.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn:focus-visible {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--espacio-borde) !important;
+  color: var(--texto-claro) !important;
+  outline: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: color 0.2s ease !important;
+}
+.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn:last-child {
+  border-bottom: none !important;
+}
+.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn svg {
+  width: 5mm !important;
+  height: 5mm !important;
+  stroke: currentColor !important;
+  color: inherit !important;
+  fill: none !important;
+}
+.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn:hover:not(:disabled) {
+  color: var(--texto-acento) !important;
+  background: transparent !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+.explorar-vectores-root .dashboard-frame .top-right-stack .rect-btn:disabled {
+  opacity: 0.4 !important;
+  cursor: default !important;
+}
+
+/* ---- Marco de la imagen: fondo de espacio con 6px de margen (como el mapa) y borde fino ---- */
+.explorar-vectores-root .dashboard-frame .specimen-stage-frame {
+  background-color: var(--espacio-base) !important;
+  background-image: var(--espacio-degradado) !important;
+  background-attachment: fixed !important;
+  border: 1px solid var(--espacio-borde) !important;
+  padding: 6px !important;
+}
+.explorar-vectores-root .dashboard-frame .specimen-image-container {
+  border: none !important;
+}
+
+/* ---- Tarjetas: borde fino azul noche; el título va en una franja de espacio con letras
+   doradas (como la barra de títulos del mapa) y el contenido queda en blanco, legible ---- */
+.explorar-vectores-root .dashboard-frame .spec-editorial-card {
+  border: 1px solid var(--azul-noche) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  justify-content: flex-start !important;
+  overflow: hidden !important;
+}
+.explorar-vectores-root .dashboard-frame .spec-editorial-card > span:first-child {
+  align-self: stretch !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 24px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  box-sizing: border-box !important;
+  background-color: var(--espacio-base) !important;
+  background-image: var(--espacio-degradado) !important;
+  background-attachment: fixed !important;
+  border-bottom: 1px solid var(--espacio-borde) !important;
+  font-family: 'Calibri', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 1.5px !important;
+  line-height: 1 !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  color: var(--texto-acento) !important;
+  white-space: nowrap !important;
+}
+/* Tarjetas de arriba (ORDEN, FAMILIA, CANTIDAD): el valor centrado en el espacio que queda */
+.explorar-vectores-root .dashboard-frame .dossier-stat-card > :not(:first-child) {
+  margin: auto 12px !important;
+  width: calc(100% - 24px) !important;
+  box-sizing: border-box !important;
+  letter-spacing: 1px !important;
+}
+/* Tarjetas de abajo (ENFERMEDADES, METAMORFOSIS): contenido con el mismo margen de 12px de antes */
+.explorar-vectores-root .dashboard-frame .enfermedades-card > :not(:first-child),
+.explorar-vectores-root .dashboard-frame .metamorfosis-card > :not(:first-child) {
+  box-sizing: border-box !important;
+  padding: 8px 12px 12px !important;
+  letter-spacing: 1px !important;
+}
+
+/* ---- Pantallas más pequeñas: los títulos se achican un poco para no cortarse ---- */
+@media (max-width: 1100px) {
+  .explorar-vectores-root .dashboard-frame .spec-editorial-card > span:first-child {
+    font-size: 12px !important;
+    letter-spacing: 1px !important;
+  }
+}
+@media (max-width: 700px) {
+  .explorar-vectores-root .dashboard-frame .spec-editorial-card > span:first-child {
+    font-size: 11px !important;
+    letter-spacing: 0.5px !important;
+  }
+}
