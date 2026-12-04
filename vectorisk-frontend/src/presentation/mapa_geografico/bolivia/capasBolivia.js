@@ -53,6 +53,29 @@ export function ajustarEtiquetas(mapa) {
   }
 }
 
+// Si llega una imagen nueva mientras la anterior aún se carga, MapLibre cancela la anterior
+// a medio decodificar ("The source image could not be decoded"). Por eso la nueva espera
+// a que termine la que está en curso; si llegan varias, solo se usa la última.
+const pendientes = new WeakMap();
+function actualizarImagen(mapa, fuente, superficie) {
+  const aplicar = (s) => fuente.updateImage({ url: s.url, coordinates: s.esquinas });
+  if (fuente.loaded()) {
+    aplicar(superficie);
+    return;
+  }
+  const yaEsperando = pendientes.has(mapa);
+  pendientes.set(mapa, superficie);
+  if (yaEsperando) return;
+  const alCargar = (e) => {
+    if (e.sourceId !== CAPA_SUPERFICIE || !fuente.loaded()) return;
+    mapa.off('sourcedata', alCargar);
+    const ultima = pendientes.get(mapa);
+    pendientes.delete(mapa);
+    aplicar(ultima);
+  };
+  mapa.on('sourcedata', alCargar);
+}
+
 /** Superficie de riesgo: imagen ya recortada a Bolivia (ver superficieRiesgo.js). null = quitarla */
 export function ponerSuperficie(mapa, superficie) {
   if (!superficie) {
@@ -60,7 +83,7 @@ export function ponerSuperficie(mapa, superficie) {
     return;
   }
   const fuente = mapa.getSource(CAPA_SUPERFICIE);
-  if (fuente) fuente.updateImage({ url: superficie.url, coordinates: superficie.esquinas });
+  if (fuente) actualizarImagen(mapa, fuente, superficie);
   else mapa.addSource(CAPA_SUPERFICIE, { type: 'image', url: superficie.url, coordinates: superficie.esquinas });
 
   if (!mapa.getLayer(CAPA_SUPERFICIE)) {

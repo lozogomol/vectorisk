@@ -1,12 +1,20 @@
 import os
+import logging
 import joblib
-import requests
 import pandas as pd
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from .models import Bolivia
 from .serializers import BoliviaSerializer
+from .servicios import obtener_ubicacion, obtener_clima, ServicioNoDisponible
+
+logger = logging.getLogger(__name__)
+
+CAMPOS_CLIMA = (
+    'temperatura_actual', 'temperatura_max', 'temperatura_min', 'humedad_relativa',
+    'precipitacion_acumulada', 'velocidad_viento', 'altitud',
+)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODELO_PATH = os.path.join(BASE_DIR, 'machine_learning', 'bolivia.pkl')
@@ -47,18 +55,18 @@ class BoliviaView(APIView):
         lat = request.data.get('latitud')
         lon = request.data.get('longitud')
 
-        if not lat or not lon:
+        if lat is None or lon is None:
             return Response(
-                {"error": "Se requieren 'latitud' y 'longitud'"}, 
+                {"error": "Se requieren 'latitud' y 'longitud'"},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
         try:
             lat = float(lat)
             lon = float(lon)
-        except ValueError:
+        except (TypeError, ValueError):
             return Response(
-                {"error": "Las coordenadas deben ser valores numéricos."}, 
+                {"error": "Las coordenadas deben ser valores numéricos."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -67,121 +75,91 @@ class BoliviaView(APIView):
 
         if not (LAT_MIN <= lat <= LAT_MAX and LON_MIN <= lon <= LON_MAX):
             return Response(
-                {"error": "Las coordenadas seleccionadas están fuera del territorio de Bolivia."}, 
+                {"error": "Las coordenadas seleccionadas están fuera del territorio de Bolivia."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        # 1) Ubicación (Nominatim, con respaldo en Photon)
         try:
-            headers = {'User-Agent': 'VectoriskApp/1.0'}
-            nom_url = f"https://nominatim.openstreetmap.org/reverse?format=json&lat={lat}&lon={lon}"
-            nom_response = requests.get(nom_url, headers=headers).json()
-            
-            address = nom_response.get('address', {})
-            pais = address.get('country', 'Bolivia')
-            
-            if pais != 'Bolivia':
-                return Response(
-                    {"error": "El punto analizado no corresponde a Bolivia."}, 
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            departamento = address.get('state', '')
-            provincia = address.get('county', '')
-            municipio = address.get('city', address.get('town', address.get('village', '')))
-            zona = address.get('suburb', address.get('neighbourhood', ''))
-
-            meteo_url = (
-                f"https://api.open-meteo.com/v1/forecast?"
-                f"latitude={lat}&longitude={lon}&"
-                f"current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&"
-                f"daily=temperature_2m_max,temperature_2m_min&timezone=auto"
+            ubicacion = obtener_ubicacion(lat, lon)
+        except ServicioNoDisponible as e:
+            logger.error('Sin ubicación para (%s, %s): %s', lat, lon, e)
+            return Response(
+                {"error": "No se pudo obtener la ubicación en este momento. Intenta de nuevo."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE
             )
-            meteo_response = requests.get(meteo_url).json()
 
-            current = meteo_response.get('current', {})
-            daily = meteo_response.get('daily', {})
+        if ubicacion['pais'] and ubicacion['pais'] != 'Bolivia':
+            return Response(
+                {"error": "El punto analizado no corresponde a Bolivia."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
-            temperatura_actual = current.get('temperature_2m', 0.0)
-            humedad_relativa = current.get('relative_humidity_2m', 0.0)
-            precipitacion = current.get('precipitation', 0.0)
-            viento = current.get('wind_speed_10m', 0.0)
-            
-            temp_max = daily.get('temperature_2m_max', [temperatura_actual])[0]
-            temp_min = daily.get('temperature_2m_min', [temperatura_actual])[0]
-            altitud = meteo_response.get('elevation', 0.0)
+        # 2) Clima (Open-Meteo, con respaldo en MET Norway). Sin clima no se inventan ceros:
+        #    se devuelve la ubicación con el clima vacío (el frontend muestra "SIN DATOS")
+        #    y no se guarda nada ni se evalúa el modelo.
+        try:
+            clima = obtener_clima(lat, lon)
+        except ServicioNoDisponible as e:
+            logger.error('Sin clima para (%s, %s): %s', lat, lon, e)
+            return Response({
+                **ubicacion,
+                'pais': ubicacion['pais'] or 'Bolivia',
+                'latitud': lat,
+                'longitud': lon,
+                **{campo: None for campo in CAMPOS_CLIMA},
+                'vector': None,
+                'enfermedad': None,
+                'nivel_riesgo_reproduccion': None,
+                'clima_disponible': False,
+            }, status=status.HTTP_200_OK)
 
-            print("\n" + "="*40)
-            print("NUEVO ANÁLISIS DE RIESGO BOLIVIA:")
-            print(f"Lat/Lon: {lat}, {lon}")
-            print(f"Altitud: {altitud} m")
-            print(f"Temp Actual: {temperatura_actual} °C | Max: {temp_max} | Min: {temp_min}")
-            print(f"Humedad: {humedad_relativa} % | Lluvia: {precipitacion} mm | Viento: {viento} km/h")
-            print("-" * 40)
+        logger.info('Análisis Bolivia (%s, %s): %s', lat, lon, clima)
 
-            vectores_detectados = []
-            enfermedades_detectadas = set()
+        # 3) Modelo: qué vectores podrían vivir con este clima
+        vectores_detectados = []
+        enfermedades_detectadas = set()
+        for item in VECTORES_SOPORTADOS:
+            try:
+                datos_entrada = pd.DataFrame([{
+                    'vector_codificado': encoder.transform([item["vector"]])[0],
+                    'altitud': clima['altitud'],
+                    'temperatura_actual': clima['temperatura_actual'],
+                    'temperatura_max': clima['temperatura_max'],
+                    'temperatura_min': clima['temperatura_min'],
+                    'humedad_relativa': clima['humedad_relativa'],
+                    'precipitacion_acumulada': clima['precipitacion_acumulada'],
+                    'velocidad_viento': clima['velocidad_viento'],
+                }])
+                if modelo.predict(datos_entrada)[0] == 1:
+                    vectores_detectados.append(item["vector"])
+                    enfermedades_detectadas.add(item["enfermedad"])
+            except Exception:
+                logger.exception('Error evaluando el vector %s', item["vector"])
 
-            for item in VECTORES_SOPORTADOS:
-                try:
-                    vector_codificado = encoder.transform([item["vector"]])[0]
-                    
-                    datos_entrada = pd.DataFrame([{
-                        'vector_codificado': vector_codificado,
-                        'altitud': altitud,
-                        'temperatura_actual': temperatura_actual,
-                        'temperatura_max': temp_max,
-                        'temperatura_min': temp_min,
-                        'humedad_relativa': humedad_relativa,
-                        'precipitacion_acumulada': precipitacion,
-                        'velocidad_viento': viento
-                    }])
+        logger.info('Resultado (%s, %s): %d vectores encontrados', lat, lon, len(vectores_detectados))
 
-                    prediccion = modelo.predict(datos_entrada)[0]
-                    
-                    estado = "HABITABLE (1)" if prediccion == 1 else "No habitable (0)"
-                    print(f"Evaluando {item['vector']:<28} -> {estado}")
-                    
-                    if prediccion == 1:
-                        vectores_detectados.append(item["vector"])
-                        enfermedades_detectadas.add(item["enfermedad"])
-                        
-                except Exception as e:
-                    print(f"ERROR evaluando {item['vector']}: {e}")
-                    continue
-            
-            print("-" * 40)
-            print(f"RESULTADO FINAL: {len(vectores_detectados)} vectores encontrados.")
-            print("="*40 + "\n")
-            
-
-            str_vectores = ", ".join(vectores_detectados) if vectores_detectados else "Ninguno"
-            str_enfermedades = ", ".join(list(enfermedades_detectadas)) if enfermedades_detectadas else "Ninguna"
-            nivel_riesgo = 'ALTO' if vectores_detectados else 'BAJO' 
-
+        try:
             nuevo_registro = Bolivia.objects.create(
-                departamento=departamento,
-                provincia=provincia,
-                municipio=municipio,
-                zona=zona,
+                departamento=ubicacion['departamento'],
+                provincia=ubicacion['provincia'],
+                municipio=ubicacion['municipio'],
+                zona=ubicacion['zona'],
                 latitud=lat,
                 longitud=lon,
-                altitud=altitud,
-                temperatura_actual=temperatura_actual,
-                temperatura_max=temp_max,
-                temperatura_min=temp_min,
-                humedad_relativa=humedad_relativa,
-                precipitacion_acumulada=precipitacion,
-                velocidad_viento=viento,
-                vector=str_vectores,
-                enfermedad=str_enfermedades,
-                nivel_riesgo_reproduccion=nivel_riesgo
+                **clima,
+                vector=", ".join(vectores_detectados) if vectores_detectados else "Ninguno",
+                enfermedad=", ".join(sorted(enfermedades_detectadas)) if enfermedades_detectadas else "Ninguna",
+                nivel_riesgo_reproduccion='ALTO' if vectores_detectados else 'BAJO',
             )
-
-            serializer = BoliviaSerializer(nuevo_registro)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-
-        except Exception as e:
+        except Exception:
+            logger.exception('No se pudo guardar el análisis de (%s, %s)', lat, lon)
             return Response(
-                {"error": f"Error al procesar los datos: {str(e)}"}, 
+                {"error": "No se pudo guardar el análisis."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+        return Response(
+            {**BoliviaSerializer(nuevo_registro).data, 'clima_disponible': True},
+            status=status.HTTP_201_CREATED
+        )

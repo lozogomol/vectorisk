@@ -6,7 +6,7 @@ import { MapContainer, Marker, GeoJSON, useMapEvents, useMap } from 'react-leafl
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import MapaBase from './MapaBase';
 import L from 'leaflet';
-import { crearGrilla, calcularSuperficie, idw, nivelDe, formatoValor } from './superficieRiesgo';
+import { crearGrilla, calcularSuperficie } from './superficieRiesgo';
 import '../../dashboard/Dashboard.css';
 import './bolivia.css';
 import './bolivia-diseno.css';
@@ -152,7 +152,7 @@ const [vistaActual, setVistaActual] = useState('geografia');
 
   const [departamentosGeo, setDepartamentosGeo] = useState(null);
   const [zonasAnalizadas, setZonasAnalizadas] = useState([]);
-  const [puntoClic, setPuntoClic] = useState(null);   // { lat, lng } del último clic
+  const [errorClic, setErrorClic] = useState(null);   // mensaje si el análisis del clic falló
 
   useEffect(() => {
     // Contorno oficial de Bolivia (OpenStreetMap): frontera, recorte de la superficie y prueba de si el clic cayó dentro.
@@ -182,18 +182,6 @@ const [vistaActual, setVistaActual] = useState('geografia');
     () => (boliviaGeoJSON ? calcularSuperficie(grilla, datosIdw, boliviaGeoJSON) : null),
     [grilla, datosIdw, boliviaGeoJSON],
   );
-
-  // Lo que se muestra del punto clicado: departamento, valor interpolado y nivel
-  const infoClic = useMemo(() => {
-    if (!puntoClic) return null;
-    const dep = departamentosGeo?.features.find((f) => booleanPointInPolygon([puntoClic.lng, puntoClic.lat], f));
-    const valor = idw(puntoClic.lat, puntoClic.lng, datosIdw);
-    return {
-      departamento: dep ? String(dep.properties?.nombre || '') : null,
-      valor: valor === null ? 'SIN DATOS' : formatoValor(valor),
-      nivel: valor === null ? 'SIN DATOS' : nivelDe(valor),
-    };
-  }, [puntoClic, departamentosGeo, datosIdw]);
 
   const toggleInfoPanel = () => {
     setPanelAbierto((prev) => {
@@ -228,7 +216,7 @@ const [vistaActual, setVistaActual] = useState('geografia');
         }
 
         setZonaSeleccionada(null);
-        setPuntoClic({ lat, lng });
+        setErrorClic(null);
         setVistaActual('geografia');
         setPanelDeptAbierto(false);
         setPanelAbierto(true);
@@ -238,7 +226,6 @@ const [vistaActual, setVistaActual] = useState('geografia');
         setIndiceVector(0); 
 
         try {
-          // AQUI ESTA LA CORRECCIÓN MÁGICA: bolivia/bolivia/
           const response = await fetch(`${API_URL}/bolivia/bolivia/`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -248,13 +235,18 @@ const [vistaActual, setVistaActual] = useState('geografia');
             })
           });
 
-          if (response.ok) {
-            const nuevaZona = await response.json();
-            setZonaSeleccionada(nuevaZona);
-            setZonasAnalizadas(prev => [...prev, nuevaZona]); // el calor se actualiza al instante
+          const datos = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            console.error(`Análisis de la zona: HTTP ${response.status}`, datos);
+            setErrorClic(datos.error || 'NO SE PUDO OBTENER LA INFORMACIÓN DE ESTE PUNTO');
+            return;
           }
+          setZonaSeleccionada(datos);
+          // Solo los análisis completos (con clima) entran al mapa de calor
+          if (datos.nivel_riesgo_reproduccion) setZonasAnalizadas(prev => [...prev, datos]);
         } catch (error) {
-          console.error("Error al registrar la zona:", error);
+          console.error("Error al analizar la zona:", error);
+          setErrorClic('NO SE PUDO CONECTAR CON EL SERVIDOR');
         } finally {
           setCargando(false);
         }
@@ -263,31 +255,38 @@ const [vistaActual, setVistaActual] = useState('geografia');
     return null;
   };
 
-  const vectoresLista = zonaSeleccionada && zonaSeleccionada.vector !== "Ninguno" 
-    ? zonaSeleccionada.vector.split(', ') 
+  const vectoresLista = zonaSeleccionada?.vector && zonaSeleccionada.vector !== "Ninguno"
+    ? zonaSeleccionada.vector.split(', ')
     : [];
+  const sinClima = !!zonaSeleccionada && zonaSeleccionada.clima_disponible === false;
   const hayMultiplesVectores = vectoresLista.length > 1;
   const vectorActual = vectoresLista.length > 0 ? vectoresLista[indiceVector] : "NINGÚN VECTOR";
   const enfermedadActual = formatearEnfermedad(vectorActual);
 
   // Datos de la barra de información (título, valor) según la vista
-  const num1 = (v) => (v !== null && v !== undefined ? Number(v).toFixed(1) : "0.0");
+  // Un dato que no llegó se muestra como "SIN DATOS" (nunca como 0)
+  const SIN_DATOS = "SIN DATOS";
+  const conUnidad = (v, unidad, decimales) => (v === null || v === undefined || v === ''
+    ? SIN_DATOS
+    : `${decimales === undefined ? v : Number(v).toFixed(decimales)}${unidad}`);
   const datosInfo = !zonaSeleccionada ? [] : vistaActual === 'geografia' ? [
     ['PAÍS', zonaSeleccionada.pais || "N/D"],
-    ['DEPARTAMENTO', infoClic?.departamento || zonaSeleccionada.departamento || "N/D"],
-    ['RIESGO', infoClic?.valor || "N/D"],
-    ['NIVEL', infoClic?.nivel || "N/D"],
+    ['DEPARTAMENTO', zonaSeleccionada.departamento || "N/D"],
     ['PROVINCIA', zonaSeleccionada.provincia || "N/D"],
     ['MUNICIPIO', zonaSeleccionada.municipio || "N/D"],
     ['ZONA', zonaSeleccionada.zona || "N/D"],
     ['LATITUD', Number(zonaSeleccionada.latitud).toFixed(4)],
     ['LONGITUD', Number(zonaSeleccionada.longitud).toFixed(4)],
   ] : vistaActual === 'clima' ? [
-    ['TEMPERATURA', `${zonaSeleccionada.temperatura_actual} °C`],
-    ['HUMEDAD', `${zonaSeleccionada.humedad_relativa}%`],
-    ['LLUVIA', `${num1(zonaSeleccionada.precipitacion_acumulada)} mm`],
-    ['VIENTO', `${num1(zonaSeleccionada.velocidad_viento)} km/h`],
-    ['ALTITUD', `${zonaSeleccionada.altitud} m`],
+    ['TEMPERATURA', conUnidad(zonaSeleccionada.temperatura_actual, ' °C')],
+    ['HUMEDAD', conUnidad(zonaSeleccionada.humedad_relativa, '%')],
+    ['LLUVIA', conUnidad(zonaSeleccionada.precipitacion_acumulada, ' mm', 1)],
+    ['VIENTO', conUnidad(zonaSeleccionada.velocidad_viento, ' km/h', 1)],
+    ['ALTITUD', conUnidad(zonaSeleccionada.altitud, ' m')],
+  ] : sinClima ? [
+    ['PRESUNTO VECTOR', SIN_DATOS],
+    ['PRESUNTA ENFERMEDAD', SIN_DATOS],
+    ['PRESUNTA PRESENCIA', SIN_DATOS],
   ] : [
     ['PRESUNTO VECTOR', vectorActual.toUpperCase()],
     ['PRESUNTA ENFERMEDAD', enfermedadActual.toUpperCase()],
@@ -402,7 +401,11 @@ const [vistaActual, setVistaActual] = useState('geografia');
               <div className="bolivia-barra">
                 <SpaceGL seed={0.37} />
                 <span className="panel-placeholder-msg">
-                  {cargando ? "ESCANEANDO ZONA Y EVALUANDO RIESGO..." : "HAZ CLIC EN UN PUNTO DEL MAPA PARA VER LA INFORMACIÓN"}
+                  {cargando
+                    ? "ESCANEANDO ZONA Y EVALUANDO RIESGO..."
+                    : errorClic
+                      ? String(errorClic).toUpperCase()
+                      : "HAZ CLIC EN UN PUNTO DEL MAPA PARA VER LA INFORMACIÓN"}
                 </span>
               </div>
             ) : (

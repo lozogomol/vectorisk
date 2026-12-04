@@ -110,3 +110,12 @@ CSRF_TRUSTED_ORIGINS = lista_env('CSRF_TRUSTED_ORIGINS', 'http://localhost:5173,
 
 # Render termina HTTPS en su proxy
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# Logs a la consola (en Render se ven en la pestaña "Logs" del servicio)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {'simple': {'format': '%(levelname)s %(name)s: %(message)s'}},
+    'handlers': {'consola': {'class': 'logging.StreamHandler', 'formatter': 'simple'}},
+    'root': {'handlers': ['consola'], 'level': 'WARNING'},
+    'loggers': {'bolivia': {'handlers': ['consola'], 'level': 'INFO', 'propagate': False}},
+}

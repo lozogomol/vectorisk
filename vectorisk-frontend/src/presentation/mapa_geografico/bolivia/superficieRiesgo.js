@@ -23,16 +23,6 @@ const RAD = Math.PI / 180;
 const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2));
 const latDeMercY = (y) => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / RAD;
 
-// ---- Niveles (el valor va de 0 a 1) ----
-export const NIVELES = [
-  { hasta: 0.25, nombre: 'BAJO' },
-  { hasta: 0.5, nombre: 'MEDIO' },
-  { hasta: 0.75, nombre: 'ALTO' },
-  { hasta: Infinity, nombre: 'MUY ALTO' },
-];
-export const nivelDe = (v) => NIVELES.find((n) => v < n.hasta).nombre;
-export const formatoValor = (v) => `${Math.round(v * 100)} / 100`;
-
 // ---- Escala de color (frío -> caliente), tabla de 256 colores ----
 const TABLA = (() => {
   const paradas = MAPA.calor.map(hexARgb);
@@ -47,7 +37,7 @@ const TABLA = (() => {
 })();
 
 /** IDW en un punto. `puntos`: [{ lat, lng, valor }] */
-export function idw(lat, lng, puntos, potencia = POTENCIA_IDW) {
+function idw(lat, lng, puntos, potencia = POTENCIA_IDW) {
   if (!puntos.length) return null;
   const kx = KM_POR_GRADO * Math.cos(lat * RAD);
   let suma = 0;
