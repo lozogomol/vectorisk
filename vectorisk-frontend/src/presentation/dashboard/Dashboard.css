@@ -628,3 +628,12 @@ html, body, .dashboard-page, .dashboard-content, .dashboard-frame {
   border: none !important;
   box-shadow: none !important;
 }
+
+/* Tarjetas lado a lado (/clasificacion-vectores): dos tarjetas separadas, cada una con su galaxia.
+   El marco no lleva borde ni fondo (pisa el marco azul de bolivia-diseno.css) y la separación es --gap-tarjetas */
+.dashboard-page .dashboard-content .dashboard-frame.dashboard-frame-split {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  gap: var(--gap-tarjetas) !important;
+}

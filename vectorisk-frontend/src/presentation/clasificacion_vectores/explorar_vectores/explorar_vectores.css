@@ -1466,9 +1466,8 @@ ul.diseases-visual-list li::before {
    ===================================================================================== */
 
 .explorar-vectores-root {
-  /* Separación única y fina: la que hay entre la columna de botones y la pared del contenedor
-     (6px, como en el mapa). Se usa entre la pared y el contenido, entre tarjetas, filas, imagen y botones */
-  --gap-tarjetas: 6px;
+  /* --gap-tarjetas (separación única y fina, 6px) se define en styles/tokens.css.
+     Se usa entre la pared y el contenido, entre tarjetas, filas, imagen y botones */
   /* Alto de la barra de navegación: encabezados de tarjeta y botones miden lo mismo */
   --alto-barra: 12mm;
   /* Columna de botones: a --gap-tarjetas de la pared */

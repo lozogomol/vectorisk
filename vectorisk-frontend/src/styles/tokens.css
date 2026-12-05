@@ -13,6 +13,9 @@ input, textarea, select { color: var(--texto-escrito); }
      Los botones con icono NO usan esto: mantienen su propio tamaño. */
   --separacion-texto: 8mm;
 
+  /* Separación fina entre tarjetas y entre la pared y el contenido (explorar/clasificación de vectores) */
+  --gap-tarjetas: 6px;
+
   /* Azules: solo azul noche y azul eléctrico (definidos en welcome/fondo/colores.js) */
   --endeavour-50: rgba(var(--azul-electrico-rgb), 0.06);
   --endeavour-100: rgba(var(--azul-electrico-rgb), 0.12);
