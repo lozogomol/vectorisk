@@ -16,6 +16,7 @@ const stopPropagation = (e) => {
 
 export default function ExplorarVectores() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { canEditCreateDelete } = useAuth();
 
   // Estados del catálogo de vectores
@@ -57,7 +58,12 @@ export default function ExplorarVectores() {
     try {
       const data = await obtenerVectores();
       setVectores(data);
-      if (data.length === 0) {
+      // ?vector=<id> (p. ej. desde Identificar vectores): abre directamente esa ficha
+      const idPedido = new URLSearchParams(location.search).get('vector');
+      const indicePedido = idPedido ? data.findIndex((v) => String(v.id) === idPedido) : -1;
+      if (indicePedido >= 0) {
+        setIndiceActual(indicePedido);
+      } else if (data.length === 0) {
         setIndiceActual(0);
       } else if (indiceActual >= data.length) {
         setIndiceActual(0);

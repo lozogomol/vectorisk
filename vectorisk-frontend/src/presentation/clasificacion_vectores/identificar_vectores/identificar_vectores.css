@@ -1,1 +1,296 @@
-/* Identificar Vectores CSS */
+/* =====================================================================================
+   IDENTIFICAR VECTORES — mismo estilo que /explorar-vectores:
+   encabezados con fondo de galaxia (SpaceGL) y texto dorado, contenido blanco, esquinas rectas,
+   separación fina (--gap-tarjetas) y alto de encabezados/botones = barra de navegación (--alto-barra).
+   Colores solo con las variables de welcome/fondo/colores.js.
+   ===================================================================================== */
+
+/* Marco de la página: borde fino azul noche (pisa el marco del mapa) */
+.dashboard-page.identificar-vectores-root .dashboard-content > .dashboard-frame {
+  border: 1px solid var(--azul-noche) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+  padding: 0 !important;
+  min-height: 0;
+}
+
+.identificar-vectores-root .idv-contenido,
+.identificar-vectores-root .idv-contenido * {
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+.identificar-vectores-root .idv-contenido {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-tarjetas);
+  padding: var(--gap-tarjetas);
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-family: 'Calibri', sans-serif;
+  color: var(--azul-noche);
+}
+.identificar-vectores-root .idv-contenido::-webkit-scrollbar { display: none; }
+
+.identificar-vectores-root .idv-columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-tarjetas);
+  min-height: 0;
+}
+
+/* ---- Tarjetas ---- */
+.identificar-vectores-root .idv-tarjeta {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--azul-noche);
+  background: #ffffff;
+  overflow: hidden;
+}
+.identificar-vectores-root .idv-tarjeta-imagen { flex: 1; min-height: 0; }
+.identificar-vectores-root .idv-tarjeta-resultado,
+.identificar-vectores-root .idv-tarjeta-top,
+.identificar-vectores-root .idv-tarjeta-ficha { flex: 1 1 auto; }
+
+/* Encabezado: alto, fondo y letra de la barra de navegación, en dorado y centrado */
+.identificar-vectores-root .idv-encabezado {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 0 0 var(--alto-barra);
+  height: var(--alto-barra);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--azul-noche);
+  background-color: var(--espacio-base);
+  background-image: var(--espacio-degradado);
+  background-attachment: fixed;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--texto-acento);
+  white-space: nowrap;
+}
+
+.identificar-vectores-root .idv-cuerpo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.identificar-vectores-root .idv-tarjeta-imagen .idv-cuerpo { padding: 0; }
+
+/* ---- Marco de la imagen: galaxia con 6px de margen; la foto se ve entera ---- */
+.identificar-vectores-root .idv-escenario {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  background-color: var(--espacio-base);
+  background-image: var(--espacio-degradado);
+  background-attachment: fixed;
+  cursor: pointer;
+  outline: none;
+}
+.identificar-vectores-root .idv-escenario:has(.idv-foto) { cursor: default; }
+.identificar-vectores-root .idv-escenario.is-arrastrando,
+.identificar-vectores-root .idv-escenario:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--texto-acento);
+}
+.identificar-vectores-root .idv-foto {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  object-fit: contain;
+}
+.identificar-vectores-root .idv-indicacion {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 1.6;
+  color: var(--texto-claro);
+  transition: color 0.2s ease;
+}
+.identificar-vectores-root .idv-escenario:hover .idv-indicacion,
+.identificar-vectores-root .idv-escenario.is-arrastrando .idv-indicacion {
+  color: var(--texto-acento);
+}
+
+/* ---- Botones con galaxia: texto blanco, dorado al pasar el mouse ---- */
+.identificar-vectores-root .idv-botones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-tarjetas);
+}
+.identificar-vectores-root .idv-boton {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--alto-barra);
+  width: 100%;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid var(--espacio-borde);
+  background-color: var(--espacio-base);
+  background-image: var(--espacio-degradado);
+  background-attachment: fixed;
+  font-family: 'Calibri', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--texto-claro);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.identificar-vectores-root .idv-boton:hover:not(:disabled),
+.identificar-vectores-root .idv-boton:focus-visible {
+  color: var(--texto-acento) !important;
+  border: 1px solid var(--espacio-borde) !important;
+}
+.identificar-vectores-root .idv-boton:disabled,
+.identificar-vectores-root .idv-boton:disabled:hover {
+  cursor: default !important;
+  opacity: 0.45 !important;
+  color: var(--texto-claro) !important;
+}
+.identificar-vectores-root .idv-boton-ficha { margin-top: 4px; }
+
+/* ---- Resultado ---- */
+.identificar-vectores-root .idv-principal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.identificar-vectores-root .idv-nombre-comun {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--titulo-sobre-blanco);
+}
+.identificar-vectores-root .idv-nombre-cientifico,
+.identificar-vectores-root .idv-top-nombre em {
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0.5px;
+}
+.identificar-vectores-root .idv-confianza {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 6px;
+  font-weight: 700;
+}
+.identificar-vectores-root .idv-confianza strong { font-size: 18px; }
+.identificar-vectores-root .idv-aviso {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--titulo-sobre-blanco);
+}
+.identificar-vectores-root .idv-nota,
+.identificar-vectores-root .idv-vacio {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(var(--azul-noche-rgb), 0.7);
+}
+.identificar-vectores-root .idv-nota { text-transform: none; }
+.identificar-vectores-root .idv-cargando { display: flex; justify-content: center; }
+
+/* ---- Barras de confianza: galaxia sobre fondo gris ceniza ---- */
+.identificar-vectores-root .idv-barra {
+  width: 100%;
+  height: 14px;
+  border: 1px solid var(--azul-noche);
+  background: var(--gris-ceniza);
+  overflow: hidden;
+}
+.identificar-vectores-root .idv-barra-chica { height: 8px; }
+.identificar-vectores-root .idv-barra-relleno {
+  height: 100%;
+  background-color: var(--espacio-base);
+  background-image: var(--espacio-degradado);
+  background-attachment: fixed;
+  transition: width 0.5s ease;
+}
+
+/* ---- Top 3 ---- */
+.identificar-vectores-root .idv-top {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px !important;
+}
+.identificar-vectores-root .idv-top li { display: flex; flex-direction: column; gap: 4px; }
+.identificar-vectores-root .idv-top-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.identificar-vectores-root .idv-top-nombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Ficha ---- */
+.identificar-vectores-root .idv-datos {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.identificar-vectores-root .idv-datos > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px;
+}
+.identificar-vectores-root .idv-datos dt { font-weight: 700; color: var(--titulo-sobre-blanco); }
+.identificar-vectores-root .idv-datos dd { margin: 0; text-transform: uppercase; }
+
+/* ---- Celular: una columna, con desplazamiento ---- */
+@media (max-width: 800px) {
+  .identificar-vectores-root .idv-contenido {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .identificar-vectores-root .idv-escenario { min-height: 60vw; }
+}
+@media (max-width: 480px) {
+  .identificar-vectores-root .idv-encabezado,
+  .identificar-vectores-root .idv-boton { letter-spacing: 0.5px; padding: 0 4px; }
+  .identificar-vectores-root .idv-datos > div { grid-template-columns: 100px minmax(0, 1fr); }
+}

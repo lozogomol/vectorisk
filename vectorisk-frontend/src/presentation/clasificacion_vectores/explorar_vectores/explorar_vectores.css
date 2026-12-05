@@ -1468,8 +1468,7 @@ ul.diseases-visual-list li::before {
 .explorar-vectores-root {
   /* --gap-tarjetas (separación única y fina, 6px) se define en styles/tokens.css.
      Se usa entre la pared y el contenido, entre tarjetas, filas, imagen y botones */
-  /* Alto de la barra de navegación: encabezados de tarjeta y botones miden lo mismo */
-  --alto-barra: 12mm;
+  /* --alto-barra (alto de la barra de navegación) también está en styles/tokens.css */
   /* Columna de botones: a --gap-tarjetas de la pared */
   --margen-botones: var(--gap-tarjetas);
 }

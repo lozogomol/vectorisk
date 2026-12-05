@@ -16,6 +16,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.73.0",
     "maplibre-gl": "^6.19.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-leaflet": "^5.0.0",

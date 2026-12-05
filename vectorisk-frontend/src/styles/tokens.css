@@ -15,6 +15,8 @@ input, textarea, select { color: var(--texto-escrito); }
 
   /* Separación fina entre tarjetas y entre la pared y el contenido (explorar/clasificación de vectores) */
   --gap-tarjetas: 6px;
+  /* Alto de la barra de navegación: encabezados de tarjeta y botones miden lo mismo */
+  --alto-barra: 12mm;
 
   /* Azules: solo azul noche y azul eléctrico (definidos en welcome/fondo/colores.js) */
   --endeavour-50: rgba(var(--azul-electrico-rgb), 0.06);
