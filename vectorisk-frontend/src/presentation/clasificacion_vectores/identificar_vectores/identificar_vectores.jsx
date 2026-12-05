@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
@@ -7,45 +7,48 @@ import Spinner from '../../../shared/Spinner';
 import { obtenerVectores } from '../explorar_vectores/explorarVectoresService';
 import { identificar, cargarModelo, buscarEnCatalogo } from './identificador';
 import '../../dashboard/Dashboard.css';
+// Misma estructura y estilo que /explorar-vectores: se reutilizan sus clases y su CSS
+import '../explorar_vectores/explorar_vectores.css';
 import './identificar_vectores.css';
 
-const porcentaje = (p) => `${(p * 100).toFixed(1)} %`;
+const porcentaje = (p) => `${Math.round(p * 100)} %`;
+const SIN_DATO = '—';
 
-// Enfermedades del catálogo ("Dengue\nZika" + tipos) -> ["Dengue (viral)", "Zika"]
+// Enfermedades del catálogo, igual que en /explorar-vectores: [{ enfermedad, tipo }]
 const listaEnfermedades = (vector) => {
-  const enf = (vector?.enfermedades || '').split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
-  const tipos = (vector?.tipo_enfermedad || '').split(/[\n,;]+/).map((s) => s.trim());
-  return enf.map((e, i) => (tipos[i] ? `${e} (${tipos[i]})` : e));
+  if (!vector?.enfermedades) return [];
+  const enf = vector.enfermedades.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+  const tipos = (vector.tipo_enfermedad || '').split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+  return enf.map((e, i) => ({ enfermedad: e, tipo: tipos[i] || tipos[0] || 'VIRUS' }));
 };
 
-// Tarjeta con encabezado de galaxia y texto dorado; contenido blanco
-function Tarjeta({ titulo, semilla, className = '', children }) {
+// Tarjeta chica de arriba (como ORDEN / FAMILIA / CANTIDAD en /explorar-vectores)
+function TarjetaDato({ titulo, semilla, valor }) {
   return (
-    <section className={`idv-tarjeta ${className}`}>
-      <header className="idv-encabezado">
-        <SpaceGL seed={semilla} />
-        {titulo}
-      </header>
-      <div className="idv-cuerpo">{children}</div>
-    </section>
+    <div className="spec-editorial-card dossier-stat-card">
+      <span><SpaceGL seed={semilla} />{titulo}</span>
+      <strong className="idv-valor">{valor}</strong>
+    </div>
   );
 }
 
-function Barra({ valor, chica = false }) {
+// Tarjeta grande de abajo (como ENFERMEDADES / METAMORFOSIS en /explorar-vectores)
+function TarjetaGrande({ titulo, semilla, children }) {
   return (
-    <div className={`idv-barra${chica ? ' idv-barra-chica' : ''}`}>
-      <div className="idv-barra-relleno" style={{ width: `${Math.max(0, Math.min(1, valor)) * 100}%` }} />
+    <div className="spec-editorial-card enfermedades-card">
+      <span><SpaceGL seed={semilla} />{titulo}</span>
+      <div className="idv-lista">{children}</div>
     </div>
   );
 }
 
 export default function IdentificarVectores() {
-  const navigate = useNavigate();
   const inputArchivo = useRef(null);
   const inputCamara = useRef(null);
   const turno = useRef(0); // descarta resultados de imágenes anteriores
 
   const [imagenUrl, setImagenUrl] = useState(null);
+  const [imagenCargada, setImagenCargada] = useState(null);
   const [analizando, setAnalizando] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [error, setError] = useState('');
@@ -64,7 +67,7 @@ export default function IdentificarVectores() {
   const analizar = async (archivo) => {
     if (!archivo) return;
     if (!archivo.type.startsWith('image/')) {
-      setError('El archivo no es una imagen.');
+      setError('El archivo no es una imagen');
       return;
     }
     const miTurno = ++turno.current;
@@ -77,7 +80,7 @@ export default function IdentificarVectores() {
       if (miTurno === turno.current) setResultado(r);
     } catch (e) {
       console.error('Error al identificar el vector:', e);
-      if (miTurno === turno.current) setError('No se pudo analizar la imagen. Intenta con otra foto.');
+      if (miTurno === turno.current) setError('No se pudo analizar la imagen');
     } finally {
       if (miTurno === turno.current) setAnalizando(false);
     }
@@ -91,6 +94,7 @@ export default function IdentificarVectores() {
   const limpiar = () => {
     turno.current++;
     setImagenUrl(null);
+    setImagenCargada(null);
     setResultado(null);
     setError('');
     setAnalizando(false);
@@ -102,135 +106,151 @@ export default function IdentificarVectores() {
     analizar(e.dataTransfer.files?.[0]);
   };
 
+  const abrirSelector = () => inputArchivo.current?.click();
+
   const primera = resultado?.ranking[0];
-  const vectorCatalogo = primera && resultado.seguro ? buscarEnCatalogo(primera, vectores) : null;
+  const seguro = Boolean(primera && resultado.seguro);
+  const vectorCatalogo = seguro ? buscarEnCatalogo(primera, vectores) : null;
   const enfermedades = listaEnfermedades(vectorCatalogo);
 
+  // Título central según el estado
+  let titulo = 'IDENTIFICAR VECTOR';
+  let subtitulo = 'Sube o toma una foto';
+  if (error) {
+    titulo = 'ERROR';
+    subtitulo = error;
+  } else if (analizando) {
+    subtitulo = 'Analizando…';
+  } else if (seguro) {
+    titulo = primera.comun;
+    subtitulo = primera.cientifico;
+  } else if (resultado) {
+    titulo = 'NO IDENTIFICADO';
+    subtitulo = 'No se pudo identificar con seguridad';
+  }
+
   return (
-    <div className="dashboard-page identificar-vectores-root">
+    <div className="dashboard-page explorar-vectores-root identificar-vectores-root">
       <SharedDashboardBar />
 
       <main className="dashboard-content">
-        <div className="dashboard-frame">
-          <div className="idv-contenido">
+        <div className="dashboard-frame" style={{ padding: 0, position: 'relative', overflow: 'hidden' }}>
+          <div className="explorar-frame-container">
+            <div className="editorial-body-content">
+              <div className="magazine-spread fade-in">
 
-            {/* COLUMNA IZQUIERDA: IMAGEN Y BOTONES */}
-            <div className="idv-columna idv-columna-imagen">
-              <Tarjeta titulo="IMAGEN" semilla={0.82} className="idv-tarjeta-imagen">
+                {/* IZQUIERDA: MARCO DE LA IMAGEN (acepta arrastrar y soltar) */}
                 <div
-                  className={`idv-escenario${arrastrando ? ' is-arrastrando' : ''}`}
+                  className={`specimen-stage-frame idv-escenario${arrastrando ? ' is-arrastrando' : ''}${imagenUrl ? '' : ' is-vacio'}`}
                   onDragOver={(e) => { e.preventDefault(); setArrastrando(true); }}
                   onDragLeave={() => setArrastrando(false)}
                   onDrop={soltar}
-                  onClick={() => !imagenUrl && inputArchivo.current?.click()}
+                  onClick={() => !imagenUrl && abrirSelector()}
                   role={imagenUrl ? undefined : 'button'}
                   tabIndex={imagenUrl ? undefined : 0}
-                  onKeyDown={(e) => { if (!imagenUrl && (e.key === 'Enter' || e.key === ' ')) inputArchivo.current?.click(); }}
+                  aria-label={imagenUrl ? undefined : 'Subir imagen'}
+                  onKeyDown={(e) => { if (!imagenUrl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrirSelector(); } }}
                 >
-                  <SpaceGL seed={0.41} />
-                  {imagenUrl ? (
-                    <img src={imagenUrl} alt="Imagen a identificar" className="idv-foto" />
-                  ) : (
-                    <span className="idv-indicacion">ARRASTRA UNA IMAGEN AQUÍ<br />O ELIGE UNA OPCIÓN ABAJO</span>
-                  )}
-                  {analizando && <Spinner capa />}
-                </div>
-              </Tarjeta>
-
-              <div className="idv-botones">
-                <button type="button" className="idv-boton" onClick={() => inputArchivo.current?.click()}>
-                  <SpaceGL seed={0.52} />
-                  SUBIR IMAGEN
-                </button>
-                <button type="button" className="idv-boton" onClick={() => inputCamara.current?.click()}>
-                  <SpaceGL seed={0.67} />
-                  TOMAR FOTO
-                </button>
-                <button type="button" className="idv-boton" onClick={limpiar} disabled={!imagenUrl}>
-                  <SpaceGL seed={0.37} />
-                  LIMPIAR
-                </button>
-              </div>
-
-              <input ref={inputArchivo} type="file" accept="image/*" onChange={alElegir} hidden />
-              <input ref={inputCamara} type="file" accept="image/*" capture="environment" onChange={alElegir} hidden />
-            </div>
-
-            {/* COLUMNA DERECHA: RESULTADO, TOP 3 Y FICHA */}
-            <div className="idv-columna">
-              <Tarjeta titulo="RESULTADO" semilla={0.52} className="idv-tarjeta-resultado">
-                {error ? (
-                  <p className="idv-aviso">{error}</p>
-                ) : analizando ? (
-                  <div className="idv-cargando"><Spinner claro /></div>
-                ) : !resultado ? (
-                  <p className="idv-vacio">SUBE O TOMA UNA FOTO DEL VECTOR PARA IDENTIFICARLO</p>
-                ) : resultado.seguro ? (
-                  <div className="idv-principal">
-                    <strong className="idv-nombre-comun">{primera.comun}</strong>
-                    <em className="idv-nombre-cientifico">{primera.cientifico}</em>
-                    <div className="idv-confianza">
-                      <span>CONFIANZA</span>
-                      <strong>{porcentaje(primera.probabilidad)}</strong>
-                    </div>
-                    <Barra valor={primera.probabilidad} />
-                  </div>
-                ) : (
-                  <div className="idv-principal">
-                    <strong className="idv-aviso">NO SE PUDO IDENTIFICAR CON SEGURIDAD</strong>
-                    <p className="idv-nota">Prueba con una foto más nítida, de cerca y con el vector centrado. Abajo se ve lo que pensó el modelo.</p>
-                  </div>
-                )}
-              </Tarjeta>
-
-              <Tarjeta titulo="TOP 3" semilla={0.67} className="idv-tarjeta-top">
-                {resultado ? (
-                  <ol className="idv-top">
-                    {resultado.ranking.slice(0, 3).map((e) => (
-                      <li key={e.clase}>
-                        <div className="idv-top-fila">
-                          <span className="idv-top-nombre">
-                            {e.comun} <em>{e.cientifico}</em>
-                          </span>
-                          <strong>{porcentaje(e.probabilidad)}</strong>
-                        </div>
-                        <Barra valor={e.probabilidad} chica />
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="idv-vacio">{analizando ? '' : 'SIN RESULTADOS TODAVÍA'}</p>
-                )}
-              </Tarjeta>
-
-              <Tarjeta titulo="FICHA" semilla={0.82} className="idv-tarjeta-ficha">
-                {primera && resultado.seguro ? (
-                  <>
-                    {vectorCatalogo ? (
-                      <dl className="idv-datos">
-                        <div><dt>ORDEN</dt><dd>{vectorCatalogo.orden || 'SIN ASIGNAR'}</dd></div>
-                        <div><dt>FAMILIA</dt><dd>{vectorCatalogo.familia || 'SIN ASIGNAR'}</dd></div>
-                        <div><dt>ENFERMEDADES</dt><dd>{enfermedades.length ? enfermedades.join(', ') : 'SIN ASIGNAR'}</dd></div>
-                      </dl>
+                  <SpaceGL seed={0.82} />
+                  <div className="specimen-image-container">
+                    {imagenUrl ? (
+                      <img
+                        key={imagenUrl}
+                        src={imagenUrl}
+                        alt="Imagen a identificar"
+                        className={`specimen-hero-image${imagenCargada === imagenUrl ? ' is-cargada' : ''}`}
+                        onLoad={() => setImagenCargada(imagenUrl)}
+                      />
                     ) : (
-                      <p className="idv-vacio">ESTE VECTOR AÚN NO ESTÁ EN EL CATÁLOGO DE EXPLORAR VECTORES</p>
+                      <div className="idv-indicacion">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="17 8 12 3 7 8" />
+                          <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span>ARRASTRA UNA IMAGEN AQUÍ</span>
+                      </div>
                     )}
-                    <button
-                      type="button"
-                      className="idv-boton idv-boton-ficha"
-                      disabled={!vectorCatalogo}
-                      onClick={() => navigate(`/explorar-vectores?vector=${encodeURIComponent(vectorCatalogo.id)}`)}
-                    >
-                      <SpaceGL seed={0.41} />
-                      {vectorCatalogo ? 'VER FICHA' : 'FICHA NO DISPONIBLE'}
-                    </button>
-                  </>
-                ) : (
-                  <p className="idv-vacio">{analizando ? '' : 'LA FICHA APARECE CUANDO SE IDENTIFICA EL VECTOR'}</p>
-                )}
-              </Tarjeta>
-            </div>
+                    {(analizando || (imagenUrl && imagenCargada !== imagenUrl)) && <Spinner capa />}
+                  </div>
+                </div>
 
+                {/* DERECHA: COLUMNA DE BOTONES CUADRADOS (como ▲ ▼ PDF) */}
+                <div className="top-right-stack">
+                  <SpaceGL seed={0.67} />
+                  <button className="rect-btn" type="button" onClick={abrirSelector} aria-label="Subir imagen" title="Subir imagen">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </button>
+                  <button className="rect-btn" type="button" onClick={() => inputCamara.current?.click()} aria-label="Tomar foto" title="Tomar foto">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
+                  </button>
+                  <button className="rect-btn" type="button" onClick={limpiar} disabled={!imagenUrl} aria-label="Limpiar" title="Limpiar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                  </button>
+                </div>
+
+                <input ref={inputArchivo} type="file" accept="image/*" onChange={alElegir} hidden />
+                <input ref={inputCamara} type="file" accept="image/*" capture="environment" onChange={alElegir} hidden />
+
+                {/* CENTRO: TARJETAS, NOMBRE Y TARJETAS GRANDES */}
+                <div className="editorial-dossier">
+
+                  <div className="dossier-top-cards">
+                    <TarjetaDato titulo="ORDEN" semilla={0.52} valor={vectorCatalogo?.orden || SIN_DATO} />
+                    <TarjetaDato titulo="FAMILIA" semilla={0.67} valor={vectorCatalogo?.familia || SIN_DATO} />
+                    <TarjetaDato titulo="CONFIANZA" semilla={0.82} valor={primera ? porcentaje(primera.probabilidad) : SIN_DATO} />
+                  </div>
+
+                  <div className="editorial-header-group idv-titulo">
+                    <h1 className="editorial-common-name">{titulo}</h1>
+                    <h2 className="editorial-scientific-name">{subtitulo}</h2>
+                  </div>
+
+                  <div className="dossier-bottom-cards">
+                    <TarjetaGrande titulo="TOP 3" semilla={0.41}>
+                      {resultado ? resultado.ranking.slice(0, 3).map((e) => (
+                        <div key={e.clase} className="idv-top">
+                          <div className="idv-fila">
+                            <span className="idv-texto">{e.comun}</span>
+                            <span>{porcentaje(e.probabilidad)}</span>
+                          </div>
+                          <div className="idv-barra">
+                            <div style={{ width: `${Math.max(0, Math.min(1, e.probabilidad)) * 100}%` }} />
+                          </div>
+                        </div>
+                      )) : <div className="idv-vacio">{SIN_DATO}</div>}
+                    </TarjetaGrande>
+
+                    <TarjetaGrande titulo="ENFERMEDADES" semilla={0.37}>
+                      {enfermedades.length > 0 ? enfermedades.map((item, i) => (
+                        <div key={i} className="idv-fila">
+                          <span className="idv-texto">{item.enfermedad}</span>
+                          <span>{item.tipo}</span>
+                        </div>
+                      )) : <div className="idv-vacio">{SIN_DATO}</div>}
+                      {seguro && (vectorCatalogo ? (
+                        <Link className="idv-ficha" to={`/explorar-vectores?vector=${encodeURIComponent(vectorCatalogo.id)}`}>
+                          VER FICHA COMPLETA →
+                        </Link>
+                      ) : (
+                        <span className="idv-ficha is-deshabilitada">FICHA NO DISPONIBLE</span>
+                      ))}
+                    </TarjetaGrande>
+                  </div>
+
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </main>
