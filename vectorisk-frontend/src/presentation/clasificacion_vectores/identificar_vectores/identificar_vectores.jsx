@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
 import Spinner from '../../../shared/Spinner';
+import IconoImagen from '../../../shared/IconoImagen';
 import { obtenerVectores } from '../explorar_vectores/explorarVectoresService';
 import { identificar, cargarModelo, buscarEnCatalogo } from './identificador';
 import '../../dashboard/Dashboard.css';
@@ -13,6 +14,7 @@ import './identificar_vectores.css';
 
 const porcentaje = (p) => `${Math.round(p * 100)} %`;
 const SIN_DATO = '—';
+const ancho = (p) => `${Math.max(0, Math.min(1, p)) * 100}%`;
 
 // Enfermedades del catálogo, igual que en /explorar-vectores: [{ enfermedad, tipo }]
 const listaEnfermedades = (vector) => {
@@ -27,7 +29,7 @@ function TarjetaDato({ titulo, semilla, valor }) {
   return (
     <div className="spec-editorial-card dossier-stat-card">
       <span><SpaceGL seed={semilla} />{titulo}</span>
-      <strong className="idv-valor">{valor}</strong>
+      <div className="idv-valor">{valor}</div>
     </div>
   );
 }
@@ -162,14 +164,7 @@ export default function IdentificarVectores() {
                         onLoad={() => setImagenCargada(imagenUrl)}
                       />
                     ) : (
-                      <div className="idv-indicacion">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                          <polyline points="17 8 12 3 7 8" />
-                          <line x1="12" y1="3" x2="12" y2="15" />
-                        </svg>
-                        <span>ARRASTRA UNA IMAGEN AQUÍ</span>
-                      </div>
+                      <IconoImagen texto="ARRASTRA UNA IMAGEN AQUÍ" />
                     )}
                     {(analizando || (imagenUrl && imagenCargada !== imagenUrl)) && <Spinner capa />}
                   </div>
@@ -208,7 +203,16 @@ export default function IdentificarVectores() {
                   <div className="dossier-top-cards">
                     <TarjetaDato titulo="ORDEN" semilla={0.52} valor={vectorCatalogo?.orden || SIN_DATO} />
                     <TarjetaDato titulo="FAMILIA" semilla={0.67} valor={vectorCatalogo?.familia || SIN_DATO} />
-                    <TarjetaDato titulo="CONFIANZA" semilla={0.82} valor={primera ? porcentaje(primera.probabilidad) : SIN_DATO} />
+                    <TarjetaDato
+                      titulo="CONFIANZA"
+                      semilla={0.82}
+                      valor={primera ? (
+                        <div className="idv-confianza">
+                          <strong>{porcentaje(primera.probabilidad)}</strong>
+                          <div className="idv-barra"><div style={{ width: ancho(primera.probabilidad) }} /></div>
+                        </div>
+                      ) : SIN_DATO}
+                    />
                   </div>
 
                   <div className="editorial-header-group idv-titulo">
@@ -217,18 +221,18 @@ export default function IdentificarVectores() {
                   </div>
 
                   <div className="dossier-bottom-cards">
-                    <TarjetaGrande titulo="TOP 3" semilla={0.41}>
-                      {resultado ? resultado.ranking.slice(0, 3).map((e) => (
-                        <div key={e.clase} className="idv-top">
-                          <div className="idv-fila">
-                            <span className="idv-texto">{e.comun}</span>
-                            <span>{porcentaje(e.probabilidad)}</span>
-                          </div>
-                          <div className="idv-barra">
-                            <div style={{ width: `${Math.max(0, Math.min(1, e.probabilidad)) * 100}%` }} />
-                          </div>
+                    <TarjetaGrande titulo="PROBABILIDADES" semilla={0.41}>
+                      {resultado ? (
+                        <div className="idv-grafica">
+                          {resultado.ranking.slice(0, 5).map((e, i) => (
+                            <div key={e.clase} className={`idv-grafica-fila${i === 0 ? ' is-primera' : ''}`} style={{ '--retraso': `${i * 80}ms` }}>
+                              <span className="idv-texto" title={`${e.comun} (${e.cientifico})`}>{e.comun}</span>
+                              <div className="idv-grafica-pista"><div style={{ width: ancho(e.probabilidad) }} /></div>
+                              <span className="idv-grafica-valor">{porcentaje(e.probabilidad)}</span>
+                            </div>
+                          ))}
                         </div>
-                      )) : <div className="idv-vacio">{SIN_DATO}</div>}
+                      ) : <div className="idv-vacio">{SIN_DATO}</div>}
                     </TarjetaGrande>
 
                     <TarjetaGrande titulo="ENFERMEDADES" semilla={0.37}>

@@ -1666,3 +1666,21 @@ ul.diseases-visual-list li::before {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ---- Sin foto en crear/editar: el ícono de imagen compartido (shared/IconoImagen) es el botón;
+   sin fondo ni borde, y el ícono se pone dorado al pasar el mouse ---- */
+.explorar-vectores-root .dashboard-frame .vk-icono-imagen-boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.explorar-vectores-root .dashboard-frame .vk-icono-imagen-boton:hover .vk-icono-imagen,
+.explorar-vectores-root .dashboard-frame .vk-icono-imagen-boton:focus-visible .vk-icono-imagen {
+  color: var(--texto-acento);
+}

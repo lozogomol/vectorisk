@@ -17,6 +17,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* CONFIANZA: porcentaje en grande y una barra fina dorada que se llena según el valor */
+.identificar-vectores-root .idv-confianza {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.identificar-vectores-root .idv-confianza strong {
+  font-size: 20px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--titulo-sobre-blanco);
+}
+.identificar-vectores-root .idv-confianza .idv-barra > div {
+  animation: idv-crecer 0.6s ease-out both;
+}
 
 /* ---- Título central (como el nombre del vector en explorar-vectores) ---- */
 .identificar-vectores-root .idv-titulo {
@@ -53,7 +69,7 @@
   color: var(--azul-noche);
 }
 
-/* ---- Tarjetas grandes (TOP 3, ENFERMEDADES) ---- */
+/* ---- Tarjetas grandes (PROBABILIDADES, ENFERMEDADES) ---- */
 .identificar-vectores-root .dossier-bottom-cards {
   flex: 1;
   min-height: 0;
@@ -86,12 +102,7 @@
   white-space: nowrap;
   text-align: left;
 }
-.identificar-vectores-root .idv-top {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-/* Barra fina dorada bajo cada especie */
+/* Barra fina dorada (CONFIANZA) */
 .identificar-vectores-root .idv-barra {
   width: 100%;
   height: 2px;
@@ -100,7 +111,46 @@
 .identificar-vectores-root .idv-barra > div {
   height: 100%;
   background: var(--texto-acento);
-  transition: width 0.5s ease;
+  transform-origin: left center;
+}
+
+/* PROBABILIDADES: barras horizontales con CSS (nombre | barra | porcentaje).
+   La primera en dorado, las demás en azul noche suave; crecen al aparecer */
+.identificar-vectores-root .idv-grafica {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.identificar-vectores-root .idv-grafica-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+}
+.identificar-vectores-root .idv-grafica-pista {
+  height: 10px;
+  background: var(--gris-ceniza);
+}
+.identificar-vectores-root .idv-grafica-pista > div {
+  height: 100%;
+  background: rgba(var(--azul-noche-rgb), 0.35);
+  transform-origin: left center;
+  animation: idv-crecer 0.7s ease-out both;
+  animation-delay: var(--retraso, 0ms);
+}
+.identificar-vectores-root .idv-grafica-fila.is-primera .idv-grafica-pista > div {
+  background: var(--texto-acento);
+}
+.identificar-vectores-root .idv-grafica-fila.is-primera { font-weight: 700; }
+.identificar-vectores-root .idv-grafica-valor { text-align: right; }
+@keyframes idv-crecer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .identificar-vectores-root .idv-barra > div,
+  .identificar-vectores-root .idv-grafica-pista > div { animation: none; }
 }
 .identificar-vectores-root .idv-vacio {
   margin: auto 0;
@@ -126,27 +176,16 @@
   color: rgba(var(--azul-noche-rgb), 0.45);
 }
 
-/* ---- Marco de la imagen: sin imagen, ícono fino y texto chico; acepta arrastrar y soltar ---- */
+/* ---- Marco de la imagen: sin foto, ícono compartido (shared/IconoImagen) con el texto debajo;
+   acepta arrastrar y soltar y el ícono se pone dorado al pasar el mouse ---- */
 .identificar-vectores-root .idv-escenario.is-vacio { cursor: pointer; outline: none; }
 .identificar-vectores-root .idv-escenario.is-arrastrando,
 .identificar-vectores-root .idv-escenario:focus-visible {
   box-shadow: inset 0 0 0 2px var(--texto-acento) !important;
 }
-.identificar-vectores-root .idv-indicacion {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  color: var(--texto-claro);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-align: center;
-  transition: color 0.2s ease;
-}
-.identificar-vectores-root .idv-indicacion svg { width: 40px; height: 40px; }
-.identificar-vectores-root .idv-escenario.is-vacio:hover .idv-indicacion,
-.identificar-vectores-root .idv-escenario.is-arrastrando .idv-indicacion {
+.identificar-vectores-root .idv-escenario .vk-icono-imagen { transition: color 0.2s ease; }
+.identificar-vectores-root .idv-escenario.is-vacio:hover .vk-icono-imagen,
+.identificar-vectores-root .idv-escenario.is-arrastrando .vk-icono-imagen {
   color: var(--texto-acento);
 }
 

@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
 import Spinner from '../../../shared/Spinner';
+import IconoImagen from '../../../shared/IconoImagen';
 import { useAuth } from '../../../contexts/AuthContext';
 import { obtenerVectores, crearVector, actualizarVector, eliminarVector } from './explorarVectoresService';
 import { API_URL } from '../../../shared/config';
@@ -573,8 +574,23 @@ export default function ExplorarVectores() {
                         );
                       })() : null}
 
-                      {/* En modo creación o edición: solo un botón con icono de imagen del tamaño del botón crear */}
-                      {modoABM !== 'ver' && (
+                      {/* Sin foto: ícono de imagen compartido, del tamaño de un botón cuadrado.
+                          En crear/editar es un botón que abre el selector de fotografía */}
+                      {!previewUrl && modoABM === 'ver' && !vectorActual?.imagen && <IconoImagen />}
+                      {!previewUrl && modoABM !== 'ver' && (
+                        <button
+                          type="button"
+                          className="vk-icono-imagen-boton"
+                          onClick={() => fileInputRef.current?.click()}
+                          title="Seleccionar fotografía"
+                          aria-label="Seleccionar fotografía"
+                        >
+                          <IconoImagen />
+                        </button>
+                      )}
+
+                      {/* Con foto, en creación o edición: botón chico arriba a la derecha para cambiarla */}
+                      {modoABM !== 'ver' && previewUrl && (
                         <div
                           style={{
                             position: previewUrl ? 'absolute' : 'static',
