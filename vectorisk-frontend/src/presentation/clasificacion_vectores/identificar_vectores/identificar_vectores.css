@@ -5,8 +5,7 @@
    Colores solo con las variables de welcome/fondo/colores.js.
    ===================================================================================== */
 
-/* ---- Sin datos: línea punteada como los campos del ABM en modo CREAR (borde y placeholder
-   iguales a explorar_vectores.css: punteado azul noche y texto gris en cursiva) ---- */
+/* ---- Tarjetas de arriba sin dato: línea punteada como los campos del ABM en modo CREAR ---- */
 .identificar-vectores-root .idv-punteado {
   display: inline-block;
   box-sizing: content-box;
@@ -18,36 +17,11 @@
   white-space: nowrap;
   overflow: hidden;
 }
-.identificar-vectores-root .idv-punteado-dato,
-.identificar-vectores-root .idv-grafica-fila .idv-punteado {
+.identificar-vectores-root .idv-punteado-dato {
   display: block;
   width: 100%;
   height: 14px;
 }
-.identificar-vectores-root .idv-punteado-comun {
-  width: 70%;
-  height: 28px;
-  margin: 0 auto;
-  font-size: 28px;
-  line-height: 28px;
-  text-align: center;
-}
-.identificar-vectores-root .idv-punteado-cientifico {
-  width: 55%;
-  height: 16px;
-  margin: 0 auto;
-  font-size: 16px;
-  line-height: 16px;
-  text-align: center;
-}
-.identificar-vectores-root .idv-punteado-enfermedad,
-.identificar-vectores-root .idv-punteado-tipo {
-  height: 14px;
-  font-size: 14px;
-  line-height: 14px;
-}
-.identificar-vectores-root .idv-punteado-enfermedad { width: 45%; text-align: left; }
-.identificar-vectores-root .idv-punteado-tipo { width: 55%; text-align: right; }
 
 /* ---- Con resultado: los datos reemplazan a las líneas punteadas con un fundido suave ---- */
 .identificar-vectores-root .idv-aparece {
@@ -92,6 +66,7 @@
 .identificar-vectores-root .idv-titulo {
   margin: 0;
   padding: 0;
+  min-height: 52px !important; /* mismo alto con y sin resultado: la página no salta */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -218,6 +193,33 @@
   text-align: center;
   opacity: 0.7;
 }
+/* ENFERMEDADES: tabla limpia de dos columnas, filas separadas por una línea gris muy fina */
+.identificar-vectores-root .idv-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--azul-noche);
+}
+.identificar-vectores-root .idv-tabla th,
+.identificar-vectores-root .idv-tabla td {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(var(--azul-noche-rgb), 0.1);
+  text-align: left;
+  font-weight: 400;
+  line-height: 1;
+}
+.identificar-vectores-root .idv-tabla th {
+  padding-top: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--titulo-sobre-blanco);
+}
+.identificar-vectores-root .idv-tabla th:last-child,
+.identificar-vectores-root .idv-tabla td:last-child { text-align: right; padding-left: 8px; }
+.identificar-vectores-root .idv-tabla tbody tr:last-child td { border-bottom: none; }
+
 /* Link a la ficha, abajo del todo */
 .identificar-vectores-root .idv-ficha {
   margin-top: auto;
@@ -282,5 +284,3 @@
   }
 }
 
-/* Filas "fantasma" de PROBABILIDADES: la barra vacía alineada con la línea punteada del nombre */
-.identificar-vectores-root .idv-grafica-fila.is-fantasma { align-items: end; }

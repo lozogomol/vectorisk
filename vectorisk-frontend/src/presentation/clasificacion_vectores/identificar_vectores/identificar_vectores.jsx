@@ -7,6 +7,7 @@ import Spinner from '../../../shared/Spinner';
 import IconoImagen from '../../../shared/IconoImagen';
 import { obtenerVectores } from '../explorar_vectores/explorarVectoresService';
 import { identificar, cargarModelo, buscarEnCatalogo } from './identificador';
+import { datosDelVector } from '../../../shared/catalogoVectores';
 import '../../dashboard/Dashboard.css';
 // Misma estructura y estilo que /explorar-vectores: se reutilizan sus clases y su CSS
 import '../explorar_vectores/explorar_vectores.css';
@@ -16,28 +17,13 @@ const porcentaje = (p) => `${Math.round(p * 100)} %`;
 const ancho = (p) => `${Math.max(0, Math.min(1, p)) * 100}%`;
 const FILAS_GRAFICA = 5;
 
-// Enfermedades del catálogo, igual que en /explorar-vectores: [{ enfermedad, tipo }]
-const listaEnfermedades = (vector) => {
-  if (!vector?.enfermedades) return [];
-  const enf = vector.enfermedades.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
-  const tipos = (vector.tipo_enfermedad || '').split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
-  return enf.map((e, i) => ({ enfermedad: e, tipo: tipos[i] || tipos[0] || 'VIRUS' }));
-};
-
-/**
- * Línea punteada "sin datos", igual que los campos del ABM en modo CREAR.
- * `texto`: leyenda gris en cursiva (como el placeholder); `className` da el tamaño.
- */
-function Punteado({ texto = '', className = '' }) {
-  return <span className={`idv-punteado ${className}`} aria-hidden="true">{texto}</span>;
-}
-
-// Tarjeta chica de arriba (como ORDEN / FAMILIA / CANTIDAD en /explorar-vectores)
+// Tarjeta chica de arriba (como ORDEN / FAMILIA / CANTIDAD en /explorar-vectores).
+// Sin dato: línea punteada, igual que los campos del ABM en modo CREAR
 function TarjetaDato({ titulo, semilla, children }) {
   return (
     <div className="spec-editorial-card dossier-stat-card">
       <span><SpaceGL seed={semilla} />{titulo}</span>
-      <div className="idv-valor">{children ?? <Punteado className="idv-punteado-dato" />}</div>
+      <div className="idv-valor">{children ?? <span className="idv-punteado idv-punteado-dato" aria-hidden="true" />}</div>
     </div>
   );
 }
@@ -118,10 +104,11 @@ export default function IdentificarVectores() {
 
   const abrirSelector = () => inputArchivo.current?.click();
 
+  // Nombres, taxonomía y enfermedades: de la base de datos si el vector existe; si no, del catálogo
+  const datos = (especie) => datosDelVector(especie.clase, buscarEnCatalogo(especie, vectores));
   const primera = resultado?.ranking[0];
   const seguro = Boolean(primera && resultado.seguro);
-  const vectorCatalogo = seguro ? buscarEnCatalogo(primera, vectores) : null;
-  const enfermedades = listaEnfermedades(vectorCatalogo);
+  const vector = seguro ? datos(primera) : null;
 
   return (
     <div className="dashboard-page explorar-vectores-root identificar-vectores-root">
@@ -189,16 +176,15 @@ export default function IdentificarVectores() {
                 <input ref={inputArchivo} type="file" accept="image/*" onChange={alElegir} hidden />
                 <input ref={inputCamara} type="file" accept="image/*" capture="environment" onChange={alElegir} hidden />
 
-                {/* CENTRO: TARJETAS, NOMBRE Y TARJETAS GRANDES.
-                    Sin resultado: líneas punteadas como el ABM en modo CREAR; con resultado: datos con fundido */}
+                {/* CENTRO: TARJETAS, NOMBRE Y TARJETAS GRANDES (con resultado, los datos aparecen con fundido) */}
                 <div className="editorial-dossier">
 
                   <div className="dossier-top-cards">
                     <TarjetaDato titulo="ORDEN" semilla={0.52}>
-                      {vectorCatalogo?.orden ? <span className="idv-aparece">{vectorCatalogo.orden}</span> : null}
+                      {vector?.orden ? <span className="idv-aparece">{vector.orden}</span> : null}
                     </TarjetaDato>
                     <TarjetaDato titulo="FAMILIA" semilla={0.67}>
-                      {vectorCatalogo?.familia ? <span className="idv-aparece">{vectorCatalogo.familia}</span> : null}
+                      {vector?.familia ? <span className="idv-aparece">{vector.familia}</span> : null}
                     </TarjetaDato>
                     <TarjetaDato titulo="CONFIANZA" semilla={0.82}>
                       {primera ? (
@@ -210,65 +196,66 @@ export default function IdentificarVectores() {
                     </TarjetaDato>
                   </div>
 
+                  {/* Sin resultado el espacio queda vacío; con resultado aparece con un fundido */}
                   <div className="editorial-header-group idv-titulo">
                     {seguro ? (
                       <>
-                        <h1 className="editorial-common-name idv-aparece">{primera.comun}</h1>
-                        <h2 className="editorial-scientific-name idv-aparece">{primera.cientifico}</h2>
+                        <h1 className="editorial-common-name idv-aparece">{vector.comun}</h1>
+                        <h2 className="editorial-scientific-name idv-aparece">{vector.cientifico}</h2>
                       </>
                     ) : resultado || error ? (
                       <>
                         <h1 className="editorial-common-name is-dudoso idv-aparece">NO IDENTIFICADO</h1>
                         <h2 className="editorial-scientific-name idv-aparece">{error}</h2>
                       </>
-                    ) : (
-                      <>
-                        <Punteado texto="NOMBRE COMÚN" className="idv-punteado-comun" />
-                        <Punteado texto="NOMBRE CIENTÍFICO" className="idv-punteado-cientifico" />
-                      </>
-                    )}
+                    ) : null}
                   </div>
 
+                  {/* Sin resultado: solo el encabezado y el contenido blanco vacío */}
                   <div className="dossier-bottom-cards">
                     <TarjetaGrande titulo="PROBABILIDADES" semilla={0.41}>
-                      <div className="idv-grafica">
-                        {resultado ? resultado.ranking.slice(0, FILAS_GRAFICA).map((e, i) => (
-                          <div key={e.clase} className={`idv-grafica-fila idv-aparece${i === 0 ? ' is-primera' : ''}`} style={{ '--retraso': `${i * 80}ms` }}>
-                            <span className="idv-texto" title={`${e.comun} (${e.cientifico})`}>{e.comun}</span>
-                            <div className="idv-grafica-pista"><div style={{ width: ancho(e.probabilidad) }} /></div>
-                            <span className="idv-grafica-valor">{porcentaje(e.probabilidad)}</span>
-                          </div>
-                        )) : Array.from({ length: FILAS_GRAFICA }, (_, i) => (
-                          <div key={i} className="idv-grafica-fila is-fantasma" aria-hidden="true">
-                            <Punteado />
-                            <div className="idv-grafica-pista" />
-                            <span />
-                          </div>
-                        ))}
-                      </div>
+                      {resultado && (
+                        <div className="idv-grafica">
+                          {resultado.ranking.slice(0, FILAS_GRAFICA).map((e, i) => {
+                            const d = datos(e);
+                            return (
+                              <div key={e.clase} className={`idv-grafica-fila idv-aparece${i === 0 ? ' is-primera' : ''}`} style={{ '--retraso': `${i * 80}ms` }}>
+                                <span className="idv-texto" title={`${d.comun} (${d.cientifico})`}>{d.comun}</span>
+                                <div className="idv-grafica-pista"><div style={{ width: ancho(e.probabilidad) }} /></div>
+                                <span className="idv-grafica-valor">{porcentaje(e.probabilidad)}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
                     </TarjetaGrande>
 
                     <TarjetaGrande titulo="ENFERMEDADES" semilla={0.37}>
-                      {enfermedades.length > 0 ? enfermedades.map((item, i) => (
-                        <div key={i} className="idv-fila idv-aparece">
-                          <span className="idv-texto">{item.enfermedad}</span>
-                          <span>{item.tipo}</span>
-                        </div>
-                      )) : vectorCatalogo ? (
-                        <div className="idv-vacio idv-aparece">NINGUNA ENFERMEDAD REGISTRADA</div>
-                      ) : (
-                        <div className="idv-fila">
-                          <Punteado texto="ENFERMEDAD" className="idv-punteado-enfermedad" />
-                          <Punteado texto="TIPO ENFERMEDAD" className="idv-punteado-tipo" />
-                        </div>
+                      {vector && (
+                        <>
+                          {vector.enfermedades.length > 0 ? (
+                            <table className="idv-tabla idv-aparece">
+                              <thead>
+                                <tr><th>ENFERMEDAD</th><th>TIPO</th></tr>
+                              </thead>
+                              <tbody>
+                                {vector.enfermedades.map((item, i) => (
+                                  <tr key={i}><td>{item.enfermedad}</td><td>{item.tipo}</td></tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          ) : (
+                            <div className="idv-vacio idv-aparece">NINGUNA ENFERMEDAD REGISTRADA</div>
+                          )}
+                          {vector.vectorBD ? (
+                            <Link className="idv-ficha idv-aparece" to={`/explorar-vectores?vector=${encodeURIComponent(vector.vectorBD.id)}`}>
+                              VER FICHA COMPLETA →
+                            </Link>
+                          ) : (
+                            <span className="idv-ficha is-deshabilitada idv-aparece">FICHA NO DISPONIBLE</span>
+                          )}
+                        </>
                       )}
-                      {seguro && (vectorCatalogo ? (
-                        <Link className="idv-ficha idv-aparece" to={`/explorar-vectores?vector=${encodeURIComponent(vectorCatalogo.id)}`}>
-                          VER FICHA COMPLETA →
-                        </Link>
-                      ) : (
-                        <span className="idv-ficha is-deshabilitada idv-aparece">FICHA NO DISPONIBLE</span>
-                      ))}
                     </TarjetaGrande>
                   </div>
 

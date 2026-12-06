@@ -4,6 +4,7 @@
  * ver scripts/exportar_modelo_vectores.py). El preprocesamiento está en preprocesar.js.
  */
 import { preprocesar, rgbaARgb, softmax, LADO } from './preprocesar';
+import { datosDelCatalogo } from '../../../shared/catalogoVectores';
 
 // ---- Criterio para dar un resultado (fácil de cambiar) ----
 // Son 10 clases (al azar sería 10 %): la primera opción debe tener al menos CONFIANZA_MINIMA
@@ -16,19 +17,25 @@ const URL_MODELO = `${import.meta.env.BASE_URL}modelos/vectores.onnx`;
 /**
  * Clases en el orden de salida del modelo (orden alfabético de las carpetas del dataset).
  * `buscar`: cómo se reconoce en el catálogo de /explorar-vectores (comienzo del nombre científico).
+ * Los nombres legibles salen de shared/catalogoVectores.js.
  */
-export const ESPECIES = [
-  { clase: 'aedes-aegypti', cientifico: 'Aedes aegypti', comun: 'Mosquito del dengue', buscar: 'aedes aegypti' },
-  { clase: 'amblyomma-cajennense', cientifico: 'Amblyomma cajennense', comun: 'Garrapata estrella', buscar: 'amblyomma cajennense' },
-  { clase: 'lutzomyia', cientifico: 'Lutzomyia spp.', comun: 'Flebótomo (plumilla)', buscar: 'lutzomyia' },
-  { clase: 'ornithodoros', cientifico: 'Ornithodoros spp.', comun: 'Garrapata blanda', buscar: 'ornithodoros' },
-  { clase: 'panstrongylus-geniculatus', cientifico: 'Panstrongylus geniculatus', comun: 'Chinche triatomino', buscar: 'panstrongylus geniculatus' },
-  { clase: 'pulex-irritans', cientifico: 'Pulex irritans', comun: 'Pulga humana', buscar: 'pulex irritans' },
-  { clase: 'rhipicephalus-sanguineus', cientifico: 'Rhipicephalus sanguineus', comun: 'Garrapata marrón del perro', buscar: 'rhipicephalus sanguineus' },
-  { clase: 'rhodnius', cientifico: 'Rhodnius spp.', comun: 'Chinche triatomino', buscar: 'rhodnius' },
-  { clase: 'simulium', cientifico: 'Simulium spp.', comun: 'Mosca negra (jején)', buscar: 'simulium' },
-  { clase: 'triatoma-infestans', cientifico: 'Triatoma infestans', comun: 'Vinchuca', buscar: 'triatoma infestans' },
+const CLASES = [
+  { clase: 'aedes-aegypti', buscar: 'aedes aegypti' },
+  { clase: 'amblyomma-cajennense', buscar: 'amblyomma cajennense' },
+  { clase: 'lutzomyia', buscar: 'lutzomyia' },
+  { clase: 'ornithodoros', buscar: 'ornithodoros' },
+  { clase: 'panstrongylus-geniculatus', buscar: 'panstrongylus geniculatus' },
+  { clase: 'pulex-irritans', buscar: 'pulex irritans' },
+  { clase: 'rhipicephalus-sanguineus', buscar: 'rhipicephalus sanguineus' },
+  { clase: 'rhodnius', buscar: 'rhodnius' },
+  { clase: 'simulium', buscar: 'simulium' },
+  { clase: 'triatoma-infestans', buscar: 'triatoma infestans' },
 ];
+
+export const ESPECIES = CLASES.map((c) => {
+  const { comun, cientifico } = datosDelCatalogo(c.clase);
+  return { ...c, comun, cientifico };
+});
 
 const normalizar = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 
