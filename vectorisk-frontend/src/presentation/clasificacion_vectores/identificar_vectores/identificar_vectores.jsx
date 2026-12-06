@@ -18,12 +18,12 @@ const ancho = (p) => `${Math.max(0, Math.min(1, p)) * 100}%`;
 const FILAS_GRAFICA = 5;
 
 // Tarjeta chica de arriba (como ORDEN / FAMILIA / CANTIDAD en /explorar-vectores).
-// Sin dato: línea punteada, igual que los campos del ABM en modo CREAR
+// Sin dato: el contenido blanco queda vacío
 function TarjetaDato({ titulo, semilla, children }) {
   return (
     <div className="spec-editorial-card dossier-stat-card">
       <span><SpaceGL seed={semilla} />{titulo}</span>
-      <div className="idv-valor">{children ?? <span className="idv-punteado idv-punteado-dato" aria-hidden="true" />}</div>
+      <div className="idv-valor">{children}</div>
     </div>
   );
 }
