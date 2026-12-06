@@ -1668,7 +1668,7 @@ ul.diseases-visual-list li::before {
 }
 
 /* ---- Sin foto en crear/editar: el ícono de imagen compartido (shared/IconoImagen) es el botón;
-   sin fondo ni borde, y el ícono se pone dorado al pasar el mouse ---- */
+   sin fondo ni borde (el dorado al pasar el mouse está en shared/IconoImagen.css) ---- */
 .explorar-vectores-root .dashboard-frame .vk-icono-imagen-boton {
   display: flex;
   align-items: center;
@@ -1679,8 +1679,4 @@ ul.diseases-visual-list li::before {
   background: transparent;
   cursor: pointer;
   outline: none;
-}
-.explorar-vectores-root .dashboard-frame .vk-icono-imagen-boton:hover .vk-icono-imagen,
-.explorar-vectores-root .dashboard-frame .vk-icono-imagen-boton:focus-visible .vk-icono-imagen {
-  color: var(--texto-acento);
 }
