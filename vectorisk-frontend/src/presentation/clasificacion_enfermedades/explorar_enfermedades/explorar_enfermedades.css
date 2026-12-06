@@ -1,8 +1,292 @@
-/* Explorar enfermedades — contenedor principal con el mismo marco que /explorar-vectores:
-   borde fino azul noche, esquinas rectas y fondo blanco. Colores de welcome/fondo/colores.js. */
-.explorar-enfermedades-root .dashboard-content > .dashboard-frame {
-  border: 1px solid var(--azul-noche) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: #ffffff;
+/* =====================================================================================
+   EXPLORAR ENFERMEDADES — usa la estructura y el CSS de /explorar-vectores
+   (explorar_vectores.css: marco de galaxia, columna de botones, tarjetas con encabezado dorado).
+   Aquí van los detalles propios de esta página: valores de las tarjetas, listas y las 3 vistas.
+   Colores solo con las variables de welcome/fondo/colores.js.
+   ===================================================================================== */
+
+/* ---- Fundido suave al cambiar de enfermedad, de vista o de selección ---- */
+.explorar-enfermedades-root .exe-aparece { animation: exe-fundido 0.4s ease both; }
+@keyframes exe-fundido { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- Valores de las tarjetas de arriba (TIPO, AGENTE CAUSAL, TRANSMISIÓN):
+   misma letra que ORDEN y FAMILIA del ABM ---- */
+.explorar-enfermedades-root .exe-valor {
+  display: block;
+  text-align: center;
+  font-size: 14px;
+  line-height: 14px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Título central: nombre grande subrayado y agente causal en cursiva ---- */
+.explorar-enfermedades-root .exe-titulo {
+  margin: 0;
+  padding: 0;
+  min-height: 52px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  text-align: center;
+}
+.explorar-enfermedades-root .exe-titulo .editorial-common-name {
+  margin: 0 auto;
+  font-size: 28px;
+  line-height: 28px;
+  font-weight: 400;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 1px;
+  text-decoration-thickness: 1.5px;
+}
+.explorar-enfermedades-root .exe-titulo .editorial-scientific-name {
+  margin: 0;
+  width: 100%;
+  min-height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+  font-style: italic;
+}
+
+/* ---- Tarjetas de abajo (DETALLE, VECTORES): filas como la tarjeta ENFERMEDADES del ABM ---- */
+.explorar-enfermedades-root .dossier-bottom-cards { flex: 1; min-height: 0; }
+.explorar-enfermedades-root .exe-lista {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-y: auto;
+  scrollbar-width: none;
+  color: var(--azul-noche);
+}
+.explorar-enfermedades-root .exe-lista::-webkit-scrollbar { display: none; }
+.explorar-enfermedades-root .exe-filas,
+.explorar-enfermedades-root .exe-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.explorar-enfermedades-root .exe-detalle { gap: 8px; }
+.explorar-enfermedades-root .exe-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-family: 'Calibri', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: var(--azul-noche);
+  text-transform: uppercase;
+  text-align: left;
+}
+.explorar-enfermedades-root .exe-detalle-titulo {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--titulo-sobre-blanco);
+}
+.explorar-enfermedades-root .exe-detalle-texto {
+  margin: 0;
+  text-transform: none;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0.5px;
+  color: var(--azul-noche);
+}
+
+/* VECTORES: cada fila es un botón a la ficha en /explorar-vectores */
+.explorar-enfermedades-root .dashboard-frame .exe-vector {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.explorar-enfermedades-root .exe-vector em {
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.explorar-enfermedades-root .dashboard-frame .exe-vector:not(.is-sin-ficha):hover,
+.explorar-enfermedades-root .dashboard-frame .exe-vector:focus-visible {
+  color: var(--texto-acento);
+  outline: none;
+}
+.explorar-enfermedades-root .dashboard-frame .exe-vector.is-sin-ficha {
+  cursor: default;
+  color: rgba(var(--azul-noche-rgb), 0.45);
+}
+
+/* ---- Botones de la derecha: la vista activa se queda en dorado; los deshabilitados, blancos
+   (pisa también la regla global button:hover svg de bolivia.css) ---- */
+.explorar-enfermedades-root .dashboard-frame .top-right-stack .rect-btn.is-activo,
+.explorar-enfermedades-root .dashboard-frame .top-right-stack .rect-btn.is-activo svg {
+  color: var(--texto-acento) !important;
+  stroke: var(--texto-acento) !important;
+}
+.explorar-enfermedades-root .dashboard-frame .top-right-stack .rect-btn:disabled svg {
+  color: var(--texto-claro) !important;
+  stroke: var(--texto-claro) !important;
+}
+
+/* ---- Escenario de la vista dentro del marco de galaxia ---- */
+.explorar-enfermedades-root .exe-escenario {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.explorar-enfermedades-root .exe-vista {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  overflow: visible;
+  font-family: 'Calibri', sans-serif;
+}
+.explorar-enfermedades-root .exe-vista [role='button'] { cursor: pointer; outline: none; }
+
+/* Vista A: ciclo */
+.explorar-enfermedades-root .exe-ciclo-flechas path {
+  fill: none;
+  stroke: var(--texto-claro);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+  color: var(--texto-claro);
+  opacity: 0.9;
+}
+.explorar-enfermedades-root .exe-ciclo-punto {
+  fill: var(--texto-acento);
+  filter: drop-shadow(0 0 6px rgba(var(--texto-acento-rgb), 0.9));
+}
+.explorar-enfermedades-root .exe-etapa { color: var(--texto-claro); transition: color 0.2s ease; }
+.explorar-enfermedades-root .exe-etapa-nodo {
+  fill: var(--espacio-base);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: stroke 0.2s ease;
+}
+.explorar-enfermedades-root .exe-etapa text {
+  fill: currentColor;
+  font-size: 17px;
+  letter-spacing: 0.5px;
+}
+.explorar-enfermedades-root .exe-etapa:hover,
+.explorar-enfermedades-root .exe-etapa:focus-visible,
+.explorar-enfermedades-root .exe-etapa.is-encendida,
+.explorar-enfermedades-root .exe-etapa.is-seleccionada { color: var(--texto-acento); }
+.explorar-enfermedades-root .exe-etapa.is-seleccionada text { font-weight: 700; }
+
+/* Vista B: mapa (sin texto al pasar el mouse; solo el cursor) */
+.explorar-enfermedades-root .exe-depto {
+  stroke: var(--espacio-base);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.explorar-enfermedades-root .exe-depto.is-sin-registro {
+  fill: var(--texto-claro); /* sin registro: gris muy tenue */
+  fill-opacity: 0.08;
+}
+.explorar-enfermedades-root .exe-depto.is-seleccionado {
+  stroke: var(--texto-acento);
+  stroke-width: 2.5;
+}
+
+/* Vista C: línea de tiempo (se dibuja al entrar) */
+.explorar-enfermedades-root .exe-fase { color: var(--texto-claro); transition: color 0.2s ease; }
+.explorar-enfermedades-root .exe-fase-zona { fill: transparent; }
+.explorar-enfermedades-root .exe-fase-linea {
+  stroke: currentColor;
+  stroke-width: 10;
+  stroke-dasharray: 1;
+  animation: exe-dibujar 0.45s ease-out both;
+  animation-delay: var(--retraso, 0s);
+}
+.explorar-enfermedades-root .exe-fase-guia { stroke: currentColor; stroke-width: 1; opacity: 0.6; }
+.explorar-enfermedades-root .exe-fase-nombre,
+.explorar-enfermedades-root .exe-fase-duracion {
+  fill: currentColor;
+  font-size: 19px;
+  letter-spacing: 1px;
+  animation: exe-fundido 0.4s ease both;
+  animation-delay: var(--retraso, 0s);
+}
+.explorar-enfermedades-root .exe-fase-nombre { font-weight: 700; }
+.explorar-enfermedades-root .exe-fase-duracion { opacity: 0.85; }
+.explorar-enfermedades-root .exe-fase:hover,
+.explorar-enfermedades-root .exe-fase:focus-visible,
+.explorar-enfermedades-root .exe-fase.is-seleccionada { color: var(--texto-acento); }
+@keyframes exe-dibujar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .explorar-enfermedades-root .exe-aparece,
+  .explorar-enfermedades-root .exe-fase-linea,
+  .explorar-enfermedades-root .exe-fase-nombre,
+  .explorar-enfermedades-root .exe-fase-duracion { animation: none; }
+}
+
+/* ---- Pantallas chicas: marco arriba, botones en fila debajo y tarjetas abajo ---- */
+@media (max-width: 1024px) {
+  .explorar-enfermedades-root .dashboard-frame .editorial-body-content {
+    padding-right: var(--gap-tarjetas) !important;
+  }
+  .explorar-enfermedades-root .magazine-spread,
+  .explorar-enfermedades-root .editorial-dossier {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .explorar-enfermedades-root .magazine-spread { align-content: start; }
+  .explorar-enfermedades-root .dashboard-frame .specimen-stage-frame {
+    height: auto !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1;
+  }
+  .explorar-enfermedades-root .dashboard-frame .top-right-stack {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    flex-direction: row !important;
+  }
+  .explorar-enfermedades-root .dashboard-frame .top-right-stack .rect-btn,
+  .explorar-enfermedades-root .dashboard-frame .top-right-stack .rect-btn:not(:hover),
+  .explorar-enfermedades-root .dashboard-frame .top-right-stack .rect-btn:focus,
+  .explorar-enfermedades-root .dashboard-frame .top-right-stack .rect-btn:focus-visible {
+    flex: 1 1 0 !important;
+    aspect-ratio: auto !important;
+  }
+  .explorar-enfermedades-root .dossier-bottom-cards .spec-editorial-card { min-height: 180px; }
+}
+
+/* ---- PDF (imprimir): solo el contenido, sin barra de navegación ni botones ---- */
+@media print {
+  .explorar-enfermedades-root .dashboard-bar,
+  .explorar-enfermedades-root .top-right-stack { display: none !important; }
+}
+
+/* Punta de las flechas del ciclo (el marcador no hereda el color de la flecha) */
+.explorar-enfermedades-root .exe-ciclo marker path {
+  stroke: var(--texto-claro);
+  stroke-opacity: 0.6;
 }
