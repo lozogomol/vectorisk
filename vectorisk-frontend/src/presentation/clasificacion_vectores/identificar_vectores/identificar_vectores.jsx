@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
@@ -15,7 +15,7 @@ import './identificar_vectores.css';
 
 const porcentaje = (p) => `${Math.round(p * 100)} %`;
 const ancho = (p) => `${Math.max(0, Math.min(1, p)) * 100}%`;
-const FILAS_GRAFICA = 5;
+const DONAS = 3; // especies más probables en PROBABILIDADES
 
 // Tarjeta chica de arriba (como ORDEN / FAMILIA / CANTIDAD en /explorar-vectores).
 // Sin dato: el contenido blanco queda vacío
@@ -29,16 +29,37 @@ function TarjetaDato({ titulo, semilla, children }) {
 }
 
 // Tarjeta grande de abajo (como ENFERMEDADES / METAMORFOSIS en /explorar-vectores)
-function TarjetaGrande({ titulo, semilla, children }) {
+// `pie`: botón a lo ancho de la tarjeta, al final
+function TarjetaGrande({ titulo, semilla, children, pie = null }) {
   return (
     <div className="spec-editorial-card enfermedades-card">
       <span><SpaceGL seed={semilla} />{titulo}</span>
       <div className="idv-lista">{children}</div>
+      {pie}
     </div>
   );
 }
 
+// Gráfica circular (anillo) en SVG: porcentaje grande al centro y nombre común debajo.
+// pathLength=100 hace que el trazo lleno sea directamente el porcentaje
+function Dona({ probabilidad, nombre, titulo, primera, retraso }) {
+  const lleno = Math.max(0, Math.min(1, probabilidad)) * 100;
+  return (
+    <figure className={`idv-dona idv-aparece${primera ? ' is-primera' : ''}`} style={{ '--retraso': `${retraso}ms` }} title={titulo}>
+      <div className="idv-dona-anillo">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle className="idv-dona-pista" cx="50" cy="50" r="42" pathLength="100" />
+          <circle className="idv-dona-lleno" cx="50" cy="50" r="42" pathLength="100" style={{ strokeDashoffset: 100 - lleno }} />
+        </svg>
+        <strong>{porcentaje(probabilidad)}</strong>
+      </div>
+      <figcaption>{nombre}</figcaption>
+    </figure>
+  );
+}
+
 export default function IdentificarVectores() {
+  const navigate = useNavigate();
   const inputArchivo = useRef(null);
   const inputCamara = useRef(null);
   const turno = useRef(0); // descarta resultados de imágenes anteriores
@@ -215,22 +236,39 @@ export default function IdentificarVectores() {
                   <div className="dossier-bottom-cards">
                     <TarjetaGrande titulo="PROBABILIDADES" semilla={0.41}>
                       {resultado && (
-                        <div className="idv-grafica">
-                          {resultado.ranking.slice(0, FILAS_GRAFICA).map((e, i) => {
+                        <div className="idv-donas">
+                          {resultado.ranking.slice(0, DONAS).map((e, i) => {
                             const d = datos(e);
                             return (
-                              <div key={e.clase} className={`idv-grafica-fila idv-aparece${i === 0 ? ' is-primera' : ''}`} style={{ '--retraso': `${i * 80}ms` }}>
-                                <span className="idv-texto" title={`${d.comun} (${d.cientifico})`}>{d.comun}</span>
-                                <div className="idv-grafica-pista"><div style={{ width: ancho(e.probabilidad) }} /></div>
-                                <span className="idv-grafica-valor">{porcentaje(e.probabilidad)}</span>
-                              </div>
+                              <Dona
+                                key={e.clase}
+                                probabilidad={e.probabilidad}
+                                nombre={d.comun}
+                                titulo={`${d.comun} (${d.cientifico})`}
+                                primera={i === 0}
+                                retraso={i * 120}
+                              />
                             );
                           })}
                         </div>
                       )}
                     </TarjetaGrande>
 
-                    <TarjetaGrande titulo="ENFERMEDADES" semilla={0.37}>
+                    <TarjetaGrande
+                      titulo="ENFERMEDADES"
+                      semilla={0.37}
+                      pie={vector && (
+                        <button
+                          type="button"
+                          className="idv-boton-ficha idv-aparece"
+                          disabled={!vector.vectorBD}
+                          onClick={() => navigate(`/explorar-vectores?vector=${encodeURIComponent(vector.vectorBD.id)}`)}
+                        >
+                          <SpaceGL seed={0.52} />
+                          {vector.vectorBD ? 'VER FICHA' : 'FICHA NO DISPONIBLE'}
+                        </button>
+                      )}
+                    >
                       {vector && (
                         <>
                           {vector.enfermedades.length > 0 ? (
@@ -246,13 +284,6 @@ export default function IdentificarVectores() {
                             </table>
                           ) : (
                             <div className="idv-vacio idv-aparece">NINGUNA ENFERMEDAD REGISTRADA</div>
-                          )}
-                          {vector.vectorBD ? (
-                            <Link className="idv-ficha idv-aparece" to={`/explorar-vectores?vector=${encodeURIComponent(vector.vectorBD.id)}`}>
-                              VER FICHA COMPLETA →
-                            </Link>
-                          ) : (
-                            <span className="idv-ficha is-deshabilitada idv-aparece">FICHA NO DISPONIBLE</span>
                           )}
                         </>
                       )}
