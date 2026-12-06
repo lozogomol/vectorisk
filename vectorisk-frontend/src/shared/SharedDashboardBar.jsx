@@ -9,7 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 const NAV_ITEMS = [
   { id: 'mapa', label: 'Mapa Geográfico', ruta: '/mapa-geografico' },
   { id: 'vectores', label: 'Clasificación Vectores', ruta: '/clasificacion-vectores' },
-  { id: 'enfermedades', label: 'Clasificación Enfermedades', ruta: null },
+  { id: 'enfermedades', label: 'Clasificación Enfermedades', ruta: '/clasificacion-enfermedades' },
   // Solo para el SUPER_ADMIN
   { id: 'logs', label: 'Logs', ruta: '/logs', soloSuperAdmin: true },
   { id: 'backups', label: 'Backups', ruta: '/backups', soloSuperAdmin: true },
@@ -38,7 +38,7 @@ export default function SharedDashboardBar() {
         {/* CENTRO: Módulos (Mapa, Vectores, Enfermedades) */}
         <nav className={`dashboard-bar-nav${menuAbierto ? ' is-open' : ''}`}>
           {NAV_ITEMS.filter((item) => !item.soloSuperAdmin || canViewLogsAndBackups).map((item) => {
-            const isActive = item.ruta === location.pathname || (item.id === "mapa" && location.pathname.startsWith("/bolivia")) || (item.id === "vectores" && (location.pathname.startsWith("/explorar-vectores") || location.pathname.startsWith("/identificar-vectores")));
+            const isActive = item.ruta === location.pathname || (item.id === "mapa" && location.pathname.startsWith("/bolivia")) || (item.id === "vectores" && (location.pathname.startsWith("/explorar-vectores") || location.pathname.startsWith("/identificar-vectores"))) || (item.id === "enfermedades" && (location.pathname.startsWith("/explorar-enfermedades") || location.pathname.startsWith("/identificar-enfermedades")));
             return (
               <button
                 key={item.id}

@@ -10,6 +10,9 @@ import Bolivia from '../presentation/mapa_geografico/bolivia/bolivia';
 import ClasificacionVectores from '../presentation/clasificacion_vectores/clasificacion_vectores';
 import ExplorarVectores from '../presentation/clasificacion_vectores/explorar_vectores/explorar_vectores';
 import IdentificarVectores from '../presentation/clasificacion_vectores/identificar_vectores/identificar_vectores';
+import ClasificacionEnfermedades from '../presentation/clasificacion_enfermedades/clasificacion_enfermedades';
+import ExplorarEnfermedades from '../presentation/clasificacion_enfermedades/explorar_enfermedades/explorar_enfermedades';
+import IdentificarEnfermedades from '../presentation/clasificacion_enfermedades/identificar_enfermedades/identificar_enfermedades';
 import Backups from '../presentation/backups/backups';
 import Perfil from '../presentation/perfil/perfil';
 import Logs from '../presentation/logs/logs';
@@ -27,6 +30,9 @@ export default function AppRoutes() {
         <Route path="/clasificacion-vectores" element={<ClasificacionVectores />} />
         <Route path="/explorar-vectores" element={<ExplorarVectores />} />
         <Route path="/identificar-vectores" element={<IdentificarVectores />} />
+        <Route path="/clasificacion-enfermedades" element={<ClasificacionEnfermedades />} />
+        <Route path="/explorar-enfermedades" element={<ExplorarEnfermedades />} />
+        <Route path="/identificar-enfermedades" element={<IdentificarEnfermedades />} />
         <Route path="/backups" element={<Backups />} />
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/logs" element={<Logs />} />

@@ -1,0 +1,8 @@
+/* Identificar enfermedades — contenedor principal con el mismo marco que /explorar-vectores:
+   borde fino azul noche, esquinas rectas y fondo blanco. Colores de welcome/fondo/colores.js. */
+.identificar-enfermedades-root .dashboard-content > .dashboard-frame {
+  border: 1px solid var(--azul-noche) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff;
+}
