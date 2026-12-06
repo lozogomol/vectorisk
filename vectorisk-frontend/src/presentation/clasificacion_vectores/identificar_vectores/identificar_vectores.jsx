@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, Broom } from 'lucide-react';
+import { Eye } from 'lucide-react';
+import Escoba from '../../../shared/icons/Escoba';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
@@ -196,7 +197,7 @@ export default function IdentificarVectores() {
                     <Eye size={18} strokeWidth={2} />
                   </button>
                   <button className="rect-btn" type="button" onClick={limpiar} disabled={!imagenUrl} aria-label="Limpiar" title="Limpiar">
-                    <Broom size={18} strokeWidth={2} />
+                    <Escoba size={18} />
                   </button>
                 </div>
 

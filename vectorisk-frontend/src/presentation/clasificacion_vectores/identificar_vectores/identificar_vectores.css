@@ -285,3 +285,11 @@
   }
 }
 
+
+/* Íconos de relleno (escoba de Phosphor, shared/icons/Escoba): se pintan con fill y sin trazo
+   (pisa las reglas de trazo de los íconos de línea); blanco y dorado al pasar el mouse */
+.identificar-vectores-root .dashboard-frame .top-right-stack .rect-btn svg.vk-icono-relleno,
+.identificar-vectores-root .dashboard-frame .top-right-stack .rect-btn svg.vk-icono-relleno path {
+  fill: currentColor !important;
+  stroke: none !important;
+}
