@@ -1,0 +1,58 @@
+/* Mensaje de error de página: mismos colores del sistema (variables de welcome/fondo/colores.js) */
+.error-pagina {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: var(--blanco);
+  font-family: 'Calibri', sans-serif;
+}
+.error-pagina-tarjeta {
+  width: min(460px, 100%);
+  border: 1px solid var(--azul-noche);
+  background: var(--blanco);
+}
+.error-pagina-encabezado {
+  padding: 16px;
+  background: var(--espacio-degradado);
+  color: var(--texto-acento);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+}
+.error-pagina-cuerpo {
+  padding: 18px 20px 20px;
+  color: var(--azul-noche);
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.error-pagina-cuerpo p { margin: 0 0 8px; }
+.error-pagina-detalle {
+  font-style: italic;
+  opacity: 0.6;
+  word-break: break-word;
+}
+.error-pagina-botones {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 16px;
+}
+.error-pagina-botones button {
+  padding: 10px 14px;
+  border: none;
+  background: var(--espacio-degradado);
+  color: var(--texto-claro);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.error-pagina-botones button:hover,
+.error-pagina-botones button:focus-visible { color: var(--texto-acento); outline: none; }

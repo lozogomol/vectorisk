@@ -122,15 +122,26 @@ const RELOJ = typeof performance !== 'undefined' ? performance.now() : 0;
 // `seed` se mantiene por compatibilidad, pero ya no cambia el dibujo:
 // todas las superficies muestran el mismo espacio.
 // eslint-disable-next-line no-unused-vars
+//
+// Cada montaje crea SU canvas y al desmontarse libera el contexto WebGL (loseContext).
+// El navegador permite pocos contextos a la vez (≈16): si no se liberan, al cambiar de
+// enfermedad o de modo se acumulan, el navegador mata los más viejos (barra, tarjetas,
+// mapa) y la página queda en blanco. Si igual se pierde el contexto, pasa al fondo 2D.
 export default function SpaceGL({ seed = 0 }) {
-  const canvasRef = useRef(null);
+  const hostRef = useRef(null);
   const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'welcome-lake';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.appendChild(canvas);
+    const quitarCanvas = () => canvas.remove();
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
-    if (!gl) { setFallback(true); return undefined; }
+    if (!gl) { quitarCanvas(); setFallback(true); return undefined; }
+    const liberar = () => { gl.getExtension('WEBGL_lose_context')?.loseContext(); quitarCanvas(); };
 
     const compile = (type, src) => {
       const s = gl.createShader(type);
@@ -141,11 +152,11 @@ export default function SpaceGL({ seed = 0 }) {
     const vs = compile(gl.VERTEX_SHADER, VERT);
     const fs = compile(gl.FRAGMENT_SHADER, FRAG);
     const prog = gl.createProgram();
-    if (!vs || !fs) { setFallback(true); return undefined; }
+    if (!vs || !fs) { liberar(); setFallback(true); return undefined; }
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { setFallback(true); return undefined; }
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { liberar(); setFallback(true); return undefined; }
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -210,8 +221,14 @@ export default function SpaceGL({ seed = 0 }) {
     window.addEventListener('resize', alMover);
     raf = requestAnimationFrame(draw);
 
+    // Si el navegador quita el contexto igual, se deja de dibujar y se usa el fondo 2D
+    const alPerder = (e) => { e.preventDefault(); cancelAnimationFrame(raf); setFallback(true); };
+    canvas.addEventListener('webglcontextlost', alPerder);
+
     return () => {
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('webglcontextlost', alPerder);
+      liberar();
       ro.disconnect();
       window.removeEventListener('scroll', alMover, true);
       window.removeEventListener('resize', alMover);
@@ -219,5 +236,6 @@ export default function SpaceGL({ seed = 0 }) {
   }, []);
 
   if (fallback) return <NebulaCanvas clouds={3} density={14000} />;
-  return <canvas ref={canvasRef} className="welcome-lake" aria-hidden="true" />;
+  // display: contents → el canvas se ubica igual que si estuviera directo en el padre
+  return <span ref={hostRef} style={{ display: 'contents' }} aria-hidden="true" />;
 }

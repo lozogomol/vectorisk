@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
+import ErrorBoundary from '../shared/ErrorBoundary';
+
 import Welcome from '../presentation/welcome/Welcome';
 import Acceso from '../presentation/acceso/acceso';
 import Registro from '../presentation/registro/registro';
@@ -20,6 +22,8 @@ import Logs from '../presentation/logs/logs';
 export default function AppRoutes() {
   return (
     <BrowserRouter>
+      {/* Si una página falla: mensaje con el estilo del sistema en vez de la pantalla en blanco */}
+      <ErrorBoundary>
       <Routes>
         <Route path="/" element={<Welcome />} />
         <Route path="/acceso" element={<Acceso />} />
@@ -37,6 +41,7 @@ export default function AppRoutes() {
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/logs" element={<Logs />} />
       </Routes>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

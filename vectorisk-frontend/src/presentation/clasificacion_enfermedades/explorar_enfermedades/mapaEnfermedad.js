@@ -4,14 +4,24 @@
  * 1. Zonas del mapa principal (GET /bolivia/bolivia/). Cada zona trae en "vector" los nombres
  *    científicos de los vectores probables, separados por ", " (o "Ninguno").
  * 2. Se quedan las zonas con al menos un vector de la enfermedad (sus vectores en la base).
- * 3. Los departamentos con al menos una de esas zonas se pintan con la superficie de calor
- *    (IDW solo con esas zonas, recortada a esos departamentos); los demás quedan en gris.
- *    Sin zonas: toda Bolivia en gris.
+ * 3. El calor aparece solo ALREDEDOR de esas zonas (RADIO_INFLUENCIA_KM, con un desvanecido
+ *    suave en el borde); el resto de Bolivia queda en gris claro. Sin zonas: toda Bolivia en gris.
  */
-import { useEffect, useMemo, useState } from 'react';
-import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import { useMemo } from 'react';
 
-import { cargarDepartamentos, superficieDeZonas, useZonasBolivia } from '../../mapa_geografico/bolivia/superficieBolivia';
+import { LIMITES_GRILLA, dentroDeBolivia, useZonasBolivia } from '../../mapa_geografico/bolivia/superficieBolivia';
+import { calcularSuperficie, crearGrilla } from '../../mapa_geografico/bolivia/superficieRiesgo';
+
+// ---- Valores que se pueden ajustar ----
+export const RADIO_INFLUENCIA_KM = 50;   // hasta dónde llega el calor alrededor de cada punto
+export const BORDE_DESVANECIDO_KM = 20;  // últimos km del radio en los que el calor se desvanece
+const CELDA_MAPA_KM = 4;                 // celdas más finas que /bolivia: el borde del radio se ve redondo
+// Intensidad de cada zona en la mitad cálida de la escala (amarillo → rojo): más vectores de la
+// enfermedad en la zona = más caliente
+const CALOR_MINIMO = 0.55;
+
+let grilla = null;
+const grillaFina = () => (grilla ||= crearGrilla(LIMITES_GRILLA, CELDA_MAPA_KM));
 
 const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -22,7 +32,6 @@ const normalizar = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '
 // MAPEO: nombres del mapa que no coinciden exacto con el vector registrado → nombre registrado.
 // (Hoy los 14 nombres del mapa que transmiten alguna de las enfermedades coinciden exacto;
 // se deja la tabla para sinónimos o nombres antiguos.)
-// Ejemplo: { 'Triatoma sordida': 'Triatoma sordida' }
 export const MAPEO_NOMBRES_MAPA = {};
 
 export function coincideVector(nombreMapa, nombreVector) {
@@ -36,44 +45,39 @@ export function coincideVector(nombreMapa, nombreVector) {
 
 /** Vectores de la zona (nombres del mapa) que transmiten la enfermedad */
 const vectoresDeZona = (zona, nombresVectores) => String(zona.vector || '')
-  .split(', ')
+  .split(',')
   .map((n) => n.trim())
   .filter((n) => n && n !== 'Ninguno' && nombresVectores.some((v) => coincideVector(n, v)));
 
 /**
  * nombresVectores: nombres científicos de los vectores de la enfermedad.
- * Devuelve { superficie, grises, presentes (nombres de departamentos), cargando }.
+ * Devuelve { superficie, grises, puntos (cantidad de zonas), cargando }.
  */
 export function useMapaEnfermedad(nombresVectores) {
-  const { zonas, cargando: cargandoZonas } = useZonasBolivia();
-  const [departamentos, setDepartamentos] = useState(null);
-
-  useEffect(() => {
-    let vivo = true;
-    cargarDepartamentos()
-      .then((geo) => vivo && setDepartamentos(geo))
-      .catch((err) => { console.error('No se pudo cargar bolivia-departamentos.json:', err); if (vivo) setDepartamentos({ type: 'FeatureCollection', features: [] }); });
-    return () => { vivo = false; };
-  }, []);
-
-  const clave = nombresVectores.map(normalizar).sort().join('|');
+  const { contorno, zonas, cargando } = useZonasBolivia();
+  const clave = (nombresVectores || []).map(normalizar).filter(Boolean).sort().join('|');
 
   const resultado = useMemo(() => {
-    if (!departamentos) return { superficie: null, grises: null, presentes: [] };
+    if (!contorno) return { superficie: null, grises: null, puntos: 0 };
     const nombres = clave ? clave.split('|') : [];
     // Zonas con vectores de la enfermedad (la intensidad se gradúa con esos vectores)
-    const zonasEnf = zonas
-      .map((z) => ({ ...z, vector: vectoresDeZona(z, nombres).join(', ') }))
-      .filter((z) => z.vector && Number.isFinite(Number(z.latitud)) && Number.isFinite(Number(z.longitud)));
-    const conPuntos = departamentos.features.filter((f) =>
-      zonasEnf.some((z) => booleanPointInPolygon([Number(z.longitud), Number(z.latitud)], f)));
-    const recorte = { type: 'FeatureCollection', features: conPuntos };
+    const puntos = nombres.length ? zonas
+      .map((z) => ({ z, cuantos: vectoresDeZona(z, nombres).length }))
+      .filter(({ cuantos }) => cuantos > 0)
+      .map(({ z, cuantos }) => ({
+        lat: Number(z.latitud),
+        lng: Number(z.longitud),
+        valor: CALOR_MINIMO + (1 - CALOR_MINIMO) * Math.min(1, cuantos / nombres.length),
+      }))
+      .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && dentroDeBolivia(p.lat, p.lng, contorno)) : [];
     return {
-      superficie: conPuntos.length ? superficieDeZonas(zonasEnf, recorte) : null,
-      grises: { type: 'FeatureCollection', features: departamentos.features.filter((f) => !conPuntos.includes(f)) },
-      presentes: conPuntos.map((f) => f.properties.nombre).sort((a, b) => a.localeCompare(b, 'es')),
+      superficie: puntos.length
+        ? calcularSuperficie(grillaFina(), puntos, contorno, { radioKm: RADIO_INFLUENCIA_KM, bordeKm: BORDE_DESVANECIDO_KM })
+        : null,
+      grises: contorno, // toda Bolivia en gris claro; el calor va encima, solo cerca de los puntos
+      puntos: puntos.length,
     };
-  }, [zonas, departamentos, clave]);
+  }, [zonas, contorno, clave]);
 
-  return { ...resultado, cargando: cargandoZonas || !departamentos };
+  return { ...resultado, cargando };
 }

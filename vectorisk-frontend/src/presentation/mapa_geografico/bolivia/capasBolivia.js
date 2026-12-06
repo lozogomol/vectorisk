@@ -99,8 +99,8 @@ export function ponerSuperficie(mapa, superficie) {
 }
 
 /**
- * Departamentos en gris (sin calor), debajo de los nombres. Solo la usan los mapas fijos
- * (/explorar-enfermedades); /bolivia no la llama. `grises`: FeatureCollection o null = quitarla.
+ * Velo gris (zonas sin calor), debajo de la superficie de calor y de los nombres. Solo la usan
+ * los mapas fijos (/explorar-enfermedades); /bolivia no la llama. `grises`: FeatureCollection o null = quitarla.
  */
 export function ponerGrises(mapa, grises) {
   const datos = grises || { type: 'FeatureCollection', features: [] };
@@ -113,6 +113,6 @@ export function ponerGrises(mapa, grises) {
       type: 'fill',
       source: CAPA_GRISES,
       paint: { 'fill-color': MAPA.sinRegistro, 'fill-opacity': MAPA.opacidadSinRegistro, 'fill-antialias': true },
-    }, primeraCapaDeTexto(mapa));
+    }, mapa.getLayer(CAPA_SUPERFICIE) ? CAPA_SUPERFICIE : primeraCapaDeTexto(mapa));
   }
 }

@@ -10,7 +10,9 @@ Fuentes (cada dato lleva la suya en un comentario):
 "# VERIFICAR" = dato que no se pudo confirmar en esas fuentes; revisarlo antes de publicar.
 
 vacuna: 'SI' | 'NO' | 'EN_DESARROLLO'
-tratamiento: 'SI' | 'SOLO_SINTOMAS' | 'SIN_TRATAMIENTO'
+tratamiento: 'SI' | 'SINTOMATICO' | 'NO'
+tipo: 'VIRAL' | 'PARASITARIA' | 'BACTERIANA'
+agente_causal: nombre científico actual (ICTV para virus), sin paréntesis
 fases: nombre, duración (texto), días aproximados (ancho en la línea de tiempo), síntomas y,
        si no tiene síntomas, una frase corta ("descripcion") para el PERIODO SILENCIOSO.
 vectores: nombre científico, nombre común y cómo transmite. Si el vector existe en
@@ -21,7 +23,7 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Chagas',
-    'tipo': 'Parasitaria', # OMS
+    'tipo': 'PARASITARIA', # OMS
     'agente_causal': 'Trypanosoma cruzi', # OMS
     'vacuna': 'NO', # OMS: no existe vacuna
     'tratamiento': 'SI', # OMS: benznidazol o nifurtimox, casi 100 % eficaces en la fase aguda
@@ -41,10 +43,10 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Dengue',
-    'tipo': 'Viral', # OMS
-    'agente_causal': 'Virus del dengue (DENV 1–4)', # OMS: flavivirus, 4 serotipos
+    'tipo': 'VIRAL', # OMS
+    'agente_causal': 'Orthoflavivirus denguei', # ICTV 2023 (antes "virus del dengue", 4 serotipos)
     'vacuna': 'SI', # OMS: TAK-003 (Qdenga) recomendada por la OMS en 2023 — VERIFICAR disponibilidad en Bolivia
-    'tratamiento': 'SOLO_SINTOMAS', # OMS: no hay antiviral; hidratación y paracetamol
+    'tratamiento': 'SINTOMATICO', # OMS: no hay antiviral; hidratación y paracetamol
     'fases': [ # OPS, guía de atención del dengue
       { 'nombre': 'Incubación', 'duracion': '4–10 DÍAS', 'dias': 7, 'sintomas': [], 'descripcion': 'El virus se multiplica en la sangre sin causar molestias.' },
       { 'nombre': 'Fase febril', 'duracion': '2–7 DÍAS', 'dias': 5, 'sintomas': ['Fiebre alta', 'Dolor de cabeza y detrás de los ojos', 'Dolor muscular', 'Sarpullido'] },
@@ -59,10 +61,10 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Zika',
-    'tipo': 'Viral', # OMS
-    'agente_causal': 'Virus del Zika', # OMS: flavivirus
+    'tipo': 'VIRAL', # OMS
+    'agente_causal': 'Orthoflavivirus zikaense', # ICTV 2023 (antes "virus del Zika")
     'vacuna': 'EN_DESARROLLO', # OMS: no hay vacuna aprobada; varias en ensayos
-    'tratamiento': 'SOLO_SINTOMAS', # OMS
+    'tratamiento': 'SINTOMATICO', # OMS
     'fases': [ # OMS
       { 'nombre': 'Incubación', 'duracion': '3–14 DÍAS', 'dias': 8, 'sintomas': [], 'descripcion': 'El virus se multiplica en la sangre sin causar molestias.' },
       { 'nombre': 'Enfermedad', 'duracion': '2–7 DÍAS', 'dias': 5, 'sintomas': ['Fiebre leve', 'Sarpullido', 'Conjuntivitis', 'Dolor articular'] },
@@ -76,10 +78,10 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Chikungunya',
-    'tipo': 'Viral', # OMS
-    'agente_causal': 'Virus chikungunya (CHIKV)', # OMS: alfavirus
+    'tipo': 'VIRAL', # OMS
+    'agente_causal': 'Alphavirus chikungunya', # ICTV 2023 (antes "virus chikungunya")
     'vacuna': 'SI', # OMS: vacunas aprobadas desde 2023 (Ixchiq) — VERIFICAR disponibilidad en Bolivia
-    'tratamiento': 'SOLO_SINTOMAS', # OMS: no hay antiviral
+    'tratamiento': 'SINTOMATICO', # OMS: no hay antiviral
     'fases': [ # OMS
       { 'nombre': 'Incubación', 'duracion': '4–8 DÍAS', 'dias': 6, 'sintomas': [], 'descripcion': 'El virus se multiplica en la sangre sin causar molestias.' },
       { 'nombre': 'Fase aguda', 'duracion': '≈ 1 SEMANA', 'dias': 7, 'sintomas': ['Fiebre alta', 'Dolor articular intenso', 'Sarpullido'] }, # VERIFICAR duración
@@ -93,10 +95,10 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Fiebre amarilla',
-    'tipo': 'Viral', # OMS
-    'agente_causal': 'Virus de la fiebre amarilla', # OMS: flavivirus
+    'tipo': 'VIRAL', # OMS
+    'agente_causal': 'Orthoflavivirus flavi', # ICTV 2023 (antes "virus de la fiebre amarilla")
     'vacuna': 'SI', # OMS: una dosis protege de por vida; en el esquema de Bolivia
-    'tratamiento': 'SOLO_SINTOMAS', # OMS: no hay antiviral
+    'tratamiento': 'SINTOMATICO', # OMS: no hay antiviral
     'fases': [ # OMS
       { 'nombre': 'Incubación', 'duracion': '3–6 DÍAS', 'dias': 5, 'sintomas': [], 'descripcion': 'El virus se multiplica en la sangre sin causar molestias.' },
       { 'nombre': 'Fase aguda', 'duracion': '3–4 DÍAS', 'dias': 4, 'sintomas': ['Fiebre', 'Dolor muscular', 'Dolor de cabeza', 'Náuseas'] },
@@ -111,7 +113,7 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Leishmaniasis',
-    'tipo': 'Parasitaria', # OMS
+    'tipo': 'PARASITARIA', # OMS
     'agente_causal': 'Leishmania spp.', # OMS; en Bolivia predomina L. braziliensis (cutánea y mucosa) — VERIFICAR especie
     'vacuna': 'NO', # OMS: no hay vacuna para personas
     'tratamiento': 'SI', # OMS: antimoniales, anfotericina B o miltefosina
@@ -129,8 +131,8 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Fiebre manchada',
-    'tipo': 'Bacteriana', # OPS
-    'agente_causal': 'Rickettsia rickettsii', # OPS (fiebre manchada de las Montañas Rocosas / brasileña)
+    'tipo': 'BACTERIANA', # OPS
+    'agente_causal': 'Rickettsia rickettsii', # OPS: fiebre manchada de las Montañas Rocosas / brasileña
     'vacuna': 'NO', # OPS
     'tratamiento': 'SI', # OPS: doxiciclina
     'fases': [ # OPS — VERIFICAR
@@ -147,7 +149,7 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Fiebre recurrente',
-    'tipo': 'Bacteriana', # OMS
+    'tipo': 'BACTERIANA', # OMS
     'agente_causal': 'Borrelia spp.', # OMS: la forma por garrapatas Ornithodoros
     'vacuna': 'NO', # OMS
     'tratamiento': 'SI', # OMS: antibióticos (doxiciclina, penicilina)
@@ -163,7 +165,7 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Peste',
-    'tipo': 'Bacteriana', # OMS
+    'tipo': 'BACTERIANA', # OMS
     'agente_causal': 'Yersinia pestis', # OMS
     'vacuna': 'NO', # OMS: no hay vacuna de uso general — VERIFICAR
     'tratamiento': 'SI', # OMS: antibióticos (estreptomicina, gentamicina, doxiciclina)
@@ -180,7 +182,7 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Ehrlichiosis',
-    'tipo': 'Bacteriana', # OPS
+    'tipo': 'BACTERIANA', # OPS
     'agente_causal': 'Ehrlichia spp.', # VERIFICAR especie en humanos (E. chaffeensis, E. canis)
     'vacuna': 'NO', # OPS
     'tratamiento': 'SI', # OPS: doxiciclina
@@ -195,7 +197,7 @@ ENFERMEDADES = [
   # ---------------------------------------------------------------------------------------
   {
     'nombre': 'Oncocercosis',
-    'tipo': 'Parasitaria', # OMS
+    'tipo': 'PARASITARIA', # OMS
     'agente_causal': 'Onchocerca volvulus', # OMS
     'vacuna': 'NO', # OMS: en investigación, sin vacuna aprobada
     'tratamiento': 'SI', # OMS: ivermectina

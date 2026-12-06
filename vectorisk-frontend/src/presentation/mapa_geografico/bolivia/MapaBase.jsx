@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMap } from 'react-leaflet';
+import L from 'leaflet';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { setWorkerUrl } from 'maplibre-gl';
 // El "worker" de MapLibre (dibuja el mapa en segundo plano) empaquetado por Vite.
@@ -23,12 +24,26 @@ export default function MapaBase({ superficie, grises, alListo }) {
   const [mapa, setMapa] = useState(null);
 
   useEffect(() => {
-    const capa = maplibreGL({ style: MAPA.estiloBase, interactive: false }).addTo(map);
+    const capa = maplibreGL({ style: MAPA.estiloBase, interactive: false });
+    // El complemento deja llamadas pendientes (throttle de "move", fin de transición) que llegan
+    // después de quitar la capa y usan un mapa ya destruido ("Cannot read properties of null").
+    // Se ignoran cuando la capa ya no está.
+    let quitada = false;
+    ['_update', '_transformGL', '_transitionEnd', '_resize', '_pinchZoom', '_animateZoom', '_zoomStart', '_zoomEnd'].forEach((nombre) => {
+      const original = capa[nombre];
+      if (typeof original !== 'function') return;
+      capa[nombre] = function protegido(...args) {
+        if (quitada || !this._map || !this._glMap) return undefined;
+        return original.apply(this, args);
+      };
+    });
+    capa._throttledUpdate = L.Util.throttle(capa._update, capa.options.updateInterval, capa);
+    capa.addTo(map);
     const gl = capa.getMaplibreMap();
-    const listo = () => { ajustarEtiquetas(gl); setMapa(gl); };
+    const listo = () => { if (!quitada) { ajustarEtiquetas(gl); setMapa(gl); } };
     if (gl.isStyleLoaded()) listo();
     gl.on('style.load', listo);
-    return () => { gl.off('style.load', listo); capa.remove(); setMapa(null); };
+    return () => { quitada = true; gl.off('style.load', listo); capa.remove(); setMapa(null); };
   }, [map]);
 
   useEffect(() => {

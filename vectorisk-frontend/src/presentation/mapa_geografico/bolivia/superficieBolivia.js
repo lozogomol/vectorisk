@@ -60,15 +60,6 @@ export function superficieDeZonas(zonas, recorte) {
   return calcularSuperficie(grillaBolivia(), puntos, recorte);
 }
 
-// Los 9 departamentos (public/data): se descargan una sola vez
-let departamentosPromesa = null;
-export const cargarDepartamentos = () => {
-  departamentosPromesa ||= fetch('/data/bolivia-departamentos.json')
-    .then((res) => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
-    .catch((err) => { departamentosPromesa = null; throw err; });
-  return departamentosPromesa;
-};
-
 /**
  * Carga el contorno de Bolivia y las zonas analizadas (GET /bolivia/bolivia/, las mismas del
  * mapa principal). Devuelve { contorno, zonas, agregarZona, cargando }.

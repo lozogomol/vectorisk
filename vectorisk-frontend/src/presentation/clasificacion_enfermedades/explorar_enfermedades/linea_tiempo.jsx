@@ -13,7 +13,7 @@ const LETRA_PX = 7.6;      // ancho aproximado de una letra (14px, mayúsculas e
 function partir(texto, ancho) {
   const maximo = Math.max(6, Math.floor(ancho / LETRA_PX));
   const lineas = [];
-  texto.toUpperCase().split(' ').forEach((p) => {
+  String(texto ?? '').toUpperCase().split(' ').filter(Boolean).forEach((p) => {
     const ultima = lineas[lineas.length - 1];
     if (ultima && `${ultima} ${p}`.length <= maximo) lineas[lineas.length - 1] = `${ultima} ${p}`;
     else lineas.push(p);
@@ -42,9 +42,9 @@ export default function LineaTiempo({ fases, seleccion, onSeleccionar }) {
 
   // Cada tramo mide al menos lo que su palabra más larga; el resto se reparte en proporción
   // al logaritmo de la duración. Si no entra en la tarjeta, la línea se desplaza de lado.
-  const pesos = fases.map((f) => Math.log10((f.dias || 1) + 1) + 0.6);
+  const pesos = fases.map((f) => Math.log10((Number(f.dias) || 1) + 1) + 0.6);
   const total = pesos.reduce((a, b) => a + b, 0) || 1;
-  const minimos = fases.map((f) => Math.max(...`${f.nombre} ${f.duracion}`.split(' ').map((p) => p.length)) * LETRA_PX + 10);
+  const minimos = fases.map((f) => Math.max(4, ...`${f.nombre ?? ''} ${f.duracion ?? ''}`.split(' ').map((p) => p.length)) * LETRA_PX + 10);
   const sumaMinimos = minimos.reduce((a, b) => a + b, 0);
   const disponible = Math.max(0, ancho - 2 * MARGEN_X - HUECO * (fases.length - 1));
   const sobrante = Math.max(0, disponible - sumaMinimos);
@@ -70,7 +70,7 @@ export default function LineaTiempo({ fases, seleccion, onSeleccionar }) {
             const yTexto = Y_LINEA + R_CIRCULO + 10 + ALTO_LINEA - 4;
             return (
               <g
-                key={t.nombre}
+                key={i}
                 className={`exe-fase${seleccion === i ? ' is-seleccionada' : ''}`}
                 style={{ '--retraso': `${i * SEG_DIBUJO}s` }}
                 role="button"

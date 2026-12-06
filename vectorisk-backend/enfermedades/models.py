@@ -11,12 +11,18 @@ class Enfermedad(models.Model):
     )
     TRATAMIENTO = (
         ('SI', 'Sí'),
-        ('SOLO_SINTOMAS', 'Solo síntomas'),
-        ('SIN_TRATAMIENTO', 'Sin tratamiento específico'),
+        ('SINTOMATICO', 'Sintomático'),
+        ('NO', 'No'),
+    )
+    TIPO = (
+        ('VIRAL', 'Viral'),
+        ('PARASITARIA', 'Parasitaria'),
+        ('BACTERIANA', 'Bacteriana'),
     )
 
     nombre = models.CharField(max_length=150, unique=True)
-    tipo = models.CharField(max_length=100, blank=True, default='')
+    tipo = models.CharField(max_length=20, choices=TIPO, blank=True, default='')
+    # Nombre científico del agente, sin paréntesis ni aclaraciones (se muestra en cursiva)
     agente_causal = models.CharField(max_length=200, blank=True, default='')
     vacuna = models.CharField(max_length=20, choices=VACUNA, blank=True, default='')
     tratamiento = models.CharField(max_length=20, choices=TRATAMIENTO, blank=True, default='')

@@ -17,6 +17,7 @@ const BLANCO = '#FFFFFF';
 const DORADO = '#E6C35C';
 const NEGRO = '#000000';
 const GRIS_CENIZA = '#FAF8F2'; // el ÚNICO gris del sistema: blanco hueso super clarito
+const ROJO_SUAVE = '#E07A7A';  // solo para marcar campos obligatorios vacíos al guardar
 
 export const ESPACIO = {
   // ---- Fondo ----
@@ -91,4 +92,5 @@ if (typeof document !== 'undefined') {
   raiz.setProperty('--texto-escrito', ESPACIO.textoEscrito);
   raiz.setProperty('--mapa-agua', GRIS_CENIZA);
   raiz.setProperty('--gris-ceniza', GRIS_CENIZA);
+  raiz.setProperty('--rojo-suave', ROJO_SUAVE);
 }
