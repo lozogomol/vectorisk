@@ -217,7 +217,8 @@ export default function IdentificarVectores() {
                     <TarjetaDato titulo="CONFIANZA" semilla={0.82}>
                       {primera ? (
                         <div className="idv-confianza idv-aparece">
-                          <strong>{porcentaje(primera.probabilidad)}</strong>
+                          {/* Misma clase y estilo que el texto de ORDEN y FAMILIA (.idv-valor > .idv-aparece) */}
+                          <span className="idv-aparece">{porcentaje(primera.probabilidad)}</span>
                           <div className="idv-barra"><div style={{ width: ancho(primera.probabilidad) }} /></div>
                         </div>
                       ) : null}

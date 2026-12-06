@@ -27,18 +27,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* CONFIANZA: porcentaje en grande y una barra fina dorada que se llena según el valor */
+/* CONFIANZA: porcentaje con la misma letra que ORDEN y FAMILIA y una barra fina dorada que se llena según el valor */
 .identificar-vectores-root .idv-confianza {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-}
-.identificar-vectores-root .idv-confianza strong {
-  font-size: 20px;
-  line-height: 20px;
-  font-weight: 700;
-  color: var(--titulo-sobre-blanco);
 }
 .identificar-vectores-root .idv-confianza .idv-barra > div {
   animation: idv-crecer 0.6s ease-out both;
