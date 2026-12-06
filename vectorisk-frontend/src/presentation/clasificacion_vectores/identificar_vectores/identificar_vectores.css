@@ -211,32 +211,26 @@
   text-align: center;
   opacity: 0.7;
 }
-/* ENFERMEDADES: tabla limpia de dos columnas, filas separadas por una línea gris muy fina */
-.identificar-vectores-root .idv-tabla {
+/* ENFERMEDADES: mismas medidas que la tarjeta ENFERMEDADES de /explorar-vectores
+   (filas separadas 4px, 14px, azul noche, mayúsculas, sin líneas) */
+.identificar-vectores-root .idv-enfermedades {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--azul-noche);
 }
-.identificar-vectores-root .idv-tabla th,
-.identificar-vectores-root .idv-tabla td {
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(var(--azul-noche-rgb), 0.1);
-  text-align: left;
+.identificar-vectores-root .idv-enfermedad {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-family: 'Calibri', sans-serif;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1;
+  color: var(--azul-noche);
+  text-transform: uppercase;
 }
-.identificar-vectores-root .idv-tabla th {
-  padding-top: 0;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--titulo-sobre-blanco);
-}
-.identificar-vectores-root .idv-tabla th:last-child,
-.identificar-vectores-root .idv-tabla td:last-child { text-align: right; padding-left: 8px; }
-.identificar-vectores-root .idv-tabla tbody tr:last-child td { border-bottom: none; }
 
 /* Botón VER FICHA: al final de ENFERMEDADES, a lo ancho de la tarjeta; fondo de galaxia,
    texto blanco con la letra de la barra de navegación, dorado al pasar el mouse */

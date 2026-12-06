@@ -237,7 +237,9 @@ export default function IdentificarVectores() {
                     <TarjetaGrande titulo="PROBABILIDADES" semilla={0.41}>
                       {resultado && (
                         <div className="idv-donas">
-                          {resultado.ranking.slice(0, DONAS).map((e, i) => {
+                          {/* Podio 2 · 1 · 3: la más probable al centro */}
+                          {[1, 0, 2].map((puesto) => resultado.ranking.slice(0, DONAS)[puesto]).filter(Boolean).map((e) => {
+                            const puesto = resultado.ranking.indexOf(e);
                             const d = datos(e);
                             return (
                               <Dona
@@ -245,8 +247,8 @@ export default function IdentificarVectores() {
                                 probabilidad={e.probabilidad}
                                 nombre={d.comun}
                                 titulo={`${d.comun} (${d.cientifico})`}
-                                primera={i === 0}
-                                retraso={i * 120}
+                                primera={puesto === 0}
+                                retraso={puesto * 120}
                               />
                             );
                           })}
@@ -272,16 +274,15 @@ export default function IdentificarVectores() {
                       {vector && (
                         <>
                           {vector.enfermedades.length > 0 ? (
-                            <table className="idv-tabla idv-aparece">
-                              <thead>
-                                <tr><th>ENFERMEDAD</th><th>TIPO</th></tr>
-                              </thead>
-                              <tbody>
-                                {vector.enfermedades.map((item, i) => (
-                                  <tr key={i}><td>{item.enfermedad}</td><td>{item.tipo}</td></tr>
-                                ))}
-                              </tbody>
-                            </table>
+                            /* Igual que la tarjeta ENFERMEDADES de /explorar-vectores: enfermedad a la izquierda, tipo a la derecha */
+                            <div className="idv-enfermedades idv-aparece">
+                              {vector.enfermedades.map((item, i) => (
+                                <div key={i} className="idv-enfermedad">
+                                  <span>{item.enfermedad}</span>
+                                  <span>{item.tipo}</span>
+                                </div>
+                              ))}
+                            </div>
                           ) : (
                             <div className="idv-vacio idv-aparece">NINGUNA ENFERMEDAD REGISTRADA</div>
                           )}
