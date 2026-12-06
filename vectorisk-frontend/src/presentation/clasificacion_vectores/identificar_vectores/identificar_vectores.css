@@ -232,42 +232,12 @@
   text-transform: uppercase;
 }
 
-/* Botón VER FICHA: al final de ENFERMEDADES, a lo ancho de la tarjeta; fondo de galaxia,
-   texto blanco con la letra de la barra de navegación, dorado al pasar el mouse */
-.identificar-vectores-root .dashboard-frame .enfermedades-card > .idv-boton-ficha {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  flex: 0 0 var(--alto-barra);
-  align-self: stretch;
-  width: auto;
-  height: var(--alto-barra);
-  margin: 0;
-  padding: 0 8px !important;
-  border: none;
-  border-top: 1px solid var(--azul-noche);
-  background-color: var(--espacio-base);
-  background-image: var(--espacio-degradado);
-  background-attachment: fixed;
-  font-family: 'Calibri', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 1.5px !important;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--texto-claro);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-.identificar-vectores-root .dashboard-frame .enfermedades-card > .idv-boton-ficha:hover:not(:disabled),
-.identificar-vectores-root .dashboard-frame .enfermedades-card > .idv-boton-ficha:focus-visible {
-  color: var(--texto-acento);
-  outline: none;
-}
-.identificar-vectores-root .dashboard-frame .enfermedades-card > .idv-boton-ficha:disabled {
-  opacity: 0.45;
-  cursor: default;
+/* Botones deshabilitados de la columna (ojo sin ficha, limpiar sin foto): ícono blanco, sin
+   dorado al pasar el mouse (pisa la regla global button:hover svg de bolivia.css) */
+.identificar-vectores-root .dashboard-frame .top-right-stack .rect-btn:disabled svg,
+.identificar-vectores-root .dashboard-frame .top-right-stack .rect-btn:disabled:hover svg {
+  stroke: var(--texto-claro) !important;
+  color: var(--texto-claro) !important;
 }
 
 /* ---- Marco de la imagen: sin foto, solo el ícono compartido (shared/IconoImagen), que se pone

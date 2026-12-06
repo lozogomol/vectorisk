@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Eye, Broom } from 'lucide-react';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
@@ -29,13 +30,11 @@ function TarjetaDato({ titulo, semilla, children }) {
 }
 
 // Tarjeta grande de abajo (como ENFERMEDADES / METAMORFOSIS en /explorar-vectores)
-// `pie`: botón a lo ancho de la tarjeta, al final
-function TarjetaGrande({ titulo, semilla, children, pie = null }) {
+function TarjetaGrande({ titulo, semilla, children }) {
   return (
     <div className="spec-editorial-card enfermedades-card">
       <span><SpaceGL seed={semilla} />{titulo}</span>
       <div className="idv-lista">{children}</div>
-      {pie}
     </div>
   );
 }
@@ -186,11 +185,18 @@ export default function IdentificarVectores() {
                       <circle cx="12" cy="13" r="4" />
                     </svg>
                   </button>
+                  <button
+                    className="rect-btn"
+                    type="button"
+                    onClick={() => navigate(`/explorar-vectores?vector=${encodeURIComponent(vector.vectorBD.id)}`)}
+                    disabled={!vector?.vectorBD}
+                    aria-label={vector?.vectorBD ? 'Ver ficha' : 'Ficha no disponible'}
+                    title={vector?.vectorBD ? 'Ver ficha' : 'Ficha no disponible'}
+                  >
+                    <Eye size={18} strokeWidth={2} />
+                  </button>
                   <button className="rect-btn" type="button" onClick={limpiar} disabled={!imagenUrl} aria-label="Limpiar" title="Limpiar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                    </svg>
+                    <Broom size={18} strokeWidth={2} />
                   </button>
                 </div>
 
@@ -256,21 +262,7 @@ export default function IdentificarVectores() {
                       )}
                     </TarjetaGrande>
 
-                    <TarjetaGrande
-                      titulo="ENFERMEDADES"
-                      semilla={0.37}
-                      pie={vector && (
-                        <button
-                          type="button"
-                          className="idv-boton-ficha idv-aparece"
-                          disabled={!vector.vectorBD}
-                          onClick={() => navigate(`/explorar-vectores?vector=${encodeURIComponent(vector.vectorBD.id)}`)}
-                        >
-                          <SpaceGL seed={0.52} />
-                          {vector.vectorBD ? 'VER FICHA' : 'FICHA NO DISPONIBLE'}
-                        </button>
-                      )}
-                    >
+                    <TarjetaGrande titulo="ENFERMEDADES" semilla={0.37}>
                       {vector && (
                         <>
                           {vector.enfermedades.length > 0 ? (
