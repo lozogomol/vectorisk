@@ -1,12 +1,11 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useEffect, useState, useMemo, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import { MapContainer, Marker, GeoJSON, useMapEvents, useMap } from 'react-leaflet';
-import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import MapaBase from './MapaBase';
 import L from 'leaflet';
-import { crearGrilla, calcularSuperficie } from './superficieRiesgo';
+import { LIMITES_BOLIVIA, dentroDeBolivia, useSuperficieRiesgo } from './superficieBolivia';
 import '../../dashboard/Dashboard.css';
 import './bolivia.css';
 import './bolivia-diseno.css';
@@ -42,52 +41,21 @@ const ZOOM_FOCUS = 9;
 const TIEMPO_MAXIMO_MS = 60000;
 const SIN_DATOS = "SIN DATOS";
 
-// Solo el contorno exterior del país: sin los huecos (lago Poopó, salar de Coipasa)
-// ni las islitas sueltas; se queda con la forma principal (la de más puntos)
-const soloContorno = (geo) => ({
-  ...geo,
-  features: geo.features.map((f) => {
-    const polis = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-    const principal = polis.reduce((a, b) => (b[0].length > a[0].length ? b : a));
-    return { ...f, geometry: { type: 'Polygon', coordinates: [principal[0]] } };
-  }),
-});
-
 const stopPropagation = (e) => {
   e.stopPropagation();
 };
 
-// ---- Encuadre: el mapa queda limitado a Bolivia ----
-// Rectángulo que contiene a Bolivia (sur-oeste, nor-este)
-const LIMITES_BOLIVIA = L.latLngBounds([-22.92, -69.65], [-9.66, -57.45]);
+// ---- Encuadre: el mapa queda limitado a Bolivia (LIMITES_BOLIVIA en superficieBolivia.js) ----
 // Hasta dónde se puede arrastrar: Bolivia más ~3° alrededor para ver a los países vecinos
 const MARGEN_VECINOS = 3;
 const LIMITES_ARRASTRE = L.latLngBounds(
   [LIMITES_BOLIVIA.getSouth() - MARGEN_VECINOS, LIMITES_BOLIVIA.getWest() - MARGEN_VECINOS],
   [LIMITES_BOLIVIA.getNorth() + MARGEN_VECINOS, LIMITES_BOLIVIA.getEast() + MARGEN_VECINOS],
 );
-// Zona que cubre la grilla de la superficie de riesgo [oeste, sur, este, norte] (un poco más que Bolivia)
-const LIMITES_GRILLA = [-69.9, -23.2, -57.2, -9.4];
 // Margen al encuadrar: abajo se deja sitio para la barra de información (2 x 12mm + márgenes)
 const MARGEN_ARRIBA_IZQ = L.point(16, 16);
 const MARGEN_ABAJO_DER = L.point(16, 110);
 const ZOOM_MAXIMO = 14;
-
-/** ¿El punto está dentro del contorno de Bolivia? */
-const dentroDeBolivia = (lat, lng, contorno) =>
-  !!contorno && contorno.features.some((f) => booleanPointInPolygon([lng, lat], f));
-
-// ---- Valor de riesgo de cada zona (0 a 1): es lo que se interpola en la superficie ----
-// El backend marca ALTO si encontró algún vector y BAJO si no; el número de vectores
-// encontrados (de los 19 que evalúa el modelo) gradúa la intensidad.
-const TOTAL_VECTORES = 19;
-const PESO_BASE = { BAJO: 0.08, MEDIO: 0.3, ALTO: 0.3, CRITICO: 0.6 };
-const pesoRiesgo = (zona) => {
-  const vectores = !zona.vector || zona.vector === 'Ninguno' ? 0 : zona.vector.split(', ').length;
-  const base = PESO_BASE[(zona.nivel_riesgo_reproduccion || 'BAJO').toUpperCase()] ?? PESO_BASE.BAJO;
-  if (vectores === 0) return base;
-  return Math.min(1, base + (1 - base) * (vectores / TOTAL_VECTORES));
-};
 
 /** Al cargar (y al cambiar el tamaño de la pantalla) encuadra Bolivia y no deja alejarse más */
 const AjusteBolivia = () => {
@@ -142,7 +110,8 @@ const formatearEnfermedad = (vectorStr) => {
 export default function Bolivia() {
   const navigate = useNavigate();
   const [zonaSeleccionada, setZonaSeleccionada] = useState(null);
-  const [boliviaGeoJSON, setBoliviaGeoJSON] = useState(null);
+  // Contorno de Bolivia y superficie de riesgo (calor/frío), compartidos con los mapas fijos
+  const { contorno: boliviaGeoJSON, superficie, agregarZona } = useSuperficieRiesgo();
   const [panelAbierto, setPanelAbierto] = useState(true);
   const [panelDeptAbierto, setPanelDeptAbierto] = useState(false);
 const [vistaActual, setVistaActual] = useState('geografia');
@@ -154,39 +123,17 @@ const [vistaActual, setVistaActual] = useState('geografia');
   const [mapInstance, setMapInstance] = useState(null);
 
   const [departamentosGeo, setDepartamentosGeo] = useState(null);
-  const [zonasAnalizadas, setZonasAnalizadas] = useState([]);
   const [errorClic, setErrorClic] = useState(null);   // mensaje si el análisis del clic falló
   const [puntoClic, setPuntoClic] = useState(null);   // [lat, lng] del último clic: el marcador sale al instante
   const ultimaPeticion = useRef(0);                   // solo cuenta la respuesta del último clic
 
   useEffect(() => {
-    // Contorno oficial de Bolivia (OpenStreetMap): frontera, recorte de la superficie y prueba de si el clic cayó dentro.
-    // Los archivos están en public/data, así funcionan en Render sin servicios externos.
-    const cargar = (archivo, guardar) => fetch(`/data/${archivo}`)
+    // Departamentos (public/data): solo para el cursor de manita dentro de Bolivia
+    fetch('/data/bolivia-departamentos.json')
       .then(res => res.json())
-      .then(guardar)
-      .catch(err => console.error(`No se pudo cargar ${archivo}:`, err));
-    cargar('bolivia-pais.json', (geo) => setBoliviaGeoJSON(soloContorno(geo)));
-    cargar('bolivia-departamentos.json', setDepartamentosGeo);
-
-    // Zonas ya analizadas (GET del backend): alimentan la superficie de riesgo
-    fetch(`${API_URL}/bolivia/bolivia/`)
-      .then(res => (res.ok ? res.json() : []))
-      .then(datos => setZonasAnalizadas(Array.isArray(datos) ? datos : []))
-      .catch(err => console.error('No se pudieron cargar las zonas analizadas:', err));
+      .then(setDepartamentosGeo)
+      .catch(err => console.error('No se pudo cargar bolivia-departamentos.json:', err));
   }, []);
-
-  // ---- Superficie continua de riesgo (IDW sobre una grilla, ver superficieRiesgo.js) ----
-  // Datos: solo las zonas que caen dentro de Bolivia, con su valor de riesgo (0 a 1)
-  const datosIdw = useMemo(() => (!boliviaGeoJSON ? [] : zonasAnalizadas
-    .map(z => ({ lat: Number(z.latitud), lng: Number(z.longitud), valor: pesoRiesgo(z) }))
-    .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && dentroDeBolivia(p.lat, p.lng, boliviaGeoJSON))
-  ), [zonasAnalizadas, boliviaGeoJSON]);
-  const grilla = useMemo(() => crearGrilla(LIMITES_GRILLA), []);
-  const superficie = useMemo(
-    () => (boliviaGeoJSON ? calcularSuperficie(grilla, datosIdw, boliviaGeoJSON) : null),
-    [grilla, datosIdw, boliviaGeoJSON],
-  );
 
   const toggleInfoPanel = () => {
     setPanelAbierto((prev) => {
@@ -255,7 +202,7 @@ const [vistaActual, setVistaActual] = useState('geografia');
           }
           setZonaSeleccionada(datos);
           // Solo los análisis completos (con clima) entran al mapa de calor
-          if (datos.nivel_riesgo_reproduccion) setZonasAnalizadas(prev => [...prev, datos]);
+          if (datos.nivel_riesgo_reproduccion) agregarZona(datos);
         } catch (error) {
           if (peticion !== ultimaPeticion.current) return;
           console.error("Error al analizar la zona:", error);

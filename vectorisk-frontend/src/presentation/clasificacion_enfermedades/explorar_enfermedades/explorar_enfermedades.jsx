@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { RefreshCw, Map as IconoMapa, Clock } from 'lucide-react';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
 import SpaceGL from '../../welcome/fondo/SpaceGL';
@@ -9,21 +8,12 @@ import { listaEnfermedades, mencionaEnfermedad } from '../../../shared/catalogoE
 import { CATALOGO_VECTORES } from '../../../shared/catalogoVectores';
 import { obtenerVectores } from '../../clasificacion_vectores/explorar_vectores/explorarVectoresService';
 import { ESPECIES, buscarEnCatalogo } from '../../clasificacion_vectores/identificar_vectores/identificador';
-import VistaCiclo from './vista_ciclo';
-import VistaMapa, { NOMBRE_NIVEL } from './vista_mapa';
-import VistaTiempo from './vista_tiempo';
+import MapaCalorFijo from '../../mapa_geografico/bolivia/MapaCalorFijo';
+import LineaTiempo from './linea_tiempo';
 import '../../dashboard/Dashboard.css';
 // Mismo diseño que el ABM de /explorar-vectores: se reutilizan sus clases y su CSS
 import '../../clasificacion_vectores/explorar_vectores/explorar_vectores.css';
 import './explorar_enfermedades.css';
-
-const sinTildes = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-
-const VISTAS = [
-  { id: 'ciclo', titulo: 'Ciclo de transmisión', Icono: RefreshCw },
-  { id: 'mapa', titulo: 'Mapa de Bolivia', Icono: IconoMapa },
-  { id: 'tiempo', titulo: 'Línea de tiempo', Icono: Clock },
-];
 
 // Tarjeta chica de arriba (como ORDEN / FAMILIA / CANTIDAD en /explorar-vectores)
 function TarjetaDato({ titulo, semilla, valor }) {
@@ -35,10 +25,10 @@ function TarjetaDato({ titulo, semilla, valor }) {
   );
 }
 
-// Tarjeta grande de abajo (como ENFERMEDADES / METAMORFOSIS en /explorar-vectores)
-function TarjetaGrande({ titulo, semilla, children }) {
+// Tarjeta con encabezado de galaxia y contenido blanco (como ENFERMEDADES en /explorar-vectores)
+function TarjetaGrande({ titulo, semilla, className = '', children }) {
   return (
-    <div className="spec-editorial-card enfermedades-card">
+    <div className={`spec-editorial-card enfermedades-card ${className}`}>
       <span><SpaceGL seed={semilla} />{titulo}</span>
       <div className="exe-lista">{children}</div>
     </div>
@@ -51,8 +41,7 @@ export default function ExplorarEnfermedades() {
 
   const [vectoresBD, setVectoresBD] = useState([]);
   const [cargandoBD, setCargandoBD] = useState(true);
-  const [vista, setVista] = useState('ciclo');
-  const [seleccion, setSeleccion] = useState(null); // etapa, departamento o fase elegida
+  const [fase, setFase] = useState(0); // fase elegida en la línea de tiempo
 
   // Vectores de la base: aportan nombre/tipo de las enfermedades y los links a sus fichas
   useEffect(() => {
@@ -72,8 +61,8 @@ export default function ExplorarEnfermedades() {
     setParametros({ enfermedad: enfermedades[((nuevo % n) + n) % n].id }, { replace: true });
   };
 
-  // Al cambiar de enfermedad o de vista, la tarjeta DETALLE vuelve a los síntomas
-  useEffect(() => { setSeleccion(null); }, [enfermedad?.id, vista]);
+  // Al cambiar de enfermedad vuelve a quedar elegida la primera fase
+  useEffect(() => { setFase(0); }, [enfermedad?.id]);
 
   // Vectores que la transmiten: los de la base que la mencionan y los del catálogo de vectores
   const vectores = useMemo(() => {
@@ -93,37 +82,10 @@ export default function ExplorarEnfermedades() {
 
   if (!enfermedad) return null;
 
-  // ---- Contenido de la tarjeta DETALLE según la vista y lo elegido ----
-  let detalle;
-  if (vista === 'ciclo' && seleccion !== null && enfermedad.ciclo[seleccion]) {
-    const etapa = enfermedad.ciclo[seleccion];
-    detalle = (
-      <>
-        <strong className="exe-detalle-titulo">{etapa.texto.replace('\n', ' ')}</strong>
-        <p className="exe-detalle-texto">{etapa.detalle}</p>
-      </>
-    );
-  } else if (vista === 'mapa' && seleccion) {
-    const clave = Object.keys(enfermedad.departamentos).find((d) => sinTildes(d) === sinTildes(seleccion)) || seleccion;
-    const info = enfermedad.departamentos[clave] || { nivel: 'sin-registro', nota: 'Sin información para este departamento.' };
-    detalle = (
-      <>
-        <div className="exe-fila"><span>{clave}</span><span>{NOMBRE_NIVEL[info.nivel]}</span></div>
-        <p className="exe-detalle-texto">{info.nota}</p>
-      </>
-    );
-  } else if (vista === 'tiempo' && seleccion !== null && enfermedad.fases[seleccion]) {
-    const fase = enfermedad.fases[seleccion];
-    detalle = (
-      <>
-        <div className="exe-fila"><span>{fase.nombre}</span><span>{fase.duracion}</span></div>
-        <div className="exe-filas">{fase.sintomas.map((s) => <div key={s} className="exe-fila"><span>{s}</span></div>)}</div>
-      </>
-    );
-  } else {
-    detalle = <div className="exe-filas">{enfermedad.sintomas.map((s) => <div key={s} className="exe-fila"><span>{s}</span></div>)}</div>;
-  }
-
+  const fases = enfermedad.fases || [];
+  const faseActual = fases[fase] || fases[0];
+  // Síntomas de la fase elegida (si la enfermedad no tiene fases, los síntomas generales)
+  const sintomas = faseActual?.sintomas?.length ? faseActual.sintomas : enfermedad.sintomas || [];
   const ficha = (v) => v.id !== null && navigate(`/explorar-vectores?vector=${encodeURIComponent(v.id)}`);
 
   return (
@@ -136,19 +98,15 @@ export default function ExplorarEnfermedades() {
             <div className="editorial-body-content">
               <div className="magazine-spread fade-in">
 
-                {/* IZQUIERDA: MARCO DE GALAXIA CON LA VISTA ACTIVA */}
+                {/* IZQUIERDA: MAPA DE CALOR FIJO (el mismo de /bolivia) */}
                 <div className="specimen-stage-frame">
                   <SpaceGL seed={0.82} />
-                  <div className="specimen-image-container">
-                    <div key={`${enfermedad.id}-${vista}`} className="exe-escenario exe-aparece">
-                      {vista === 'ciclo' && <VistaCiclo etapas={enfermedad.ciclo} seleccion={seleccion} onSeleccionar={setSeleccion} />}
-                      {vista === 'mapa' && <VistaMapa departamentos={enfermedad.departamentos} seleccion={seleccion} onSeleccionar={setSeleccion} />}
-                      {vista === 'tiempo' && <VistaTiempo fases={enfermedad.fases} seleccion={seleccion} onSeleccionar={setSeleccion} />}
-                    </div>
+                  <div className="specimen-image-container exe-mapa">
+                    <MapaCalorFijo />
                   </div>
                 </div>
 
-                {/* DERECHA: ▲ ▼, VISTAS Y PDF */}
+                {/* DERECHA: ▲ ▼ Y PDF */}
                 <div className="top-right-stack">
                   <SpaceGL seed={0.67} />
                   <button className="rect-btn" type="button" onClick={() => irA(indice - 1)} disabled={enfermedades.length < 2} aria-label="Enfermedad anterior" title="Enfermedad anterior">
@@ -157,19 +115,6 @@ export default function ExplorarEnfermedades() {
                   <button className="rect-btn" type="button" onClick={() => irA(indice + 1)} disabled={enfermedades.length < 2} aria-label="Enfermedad siguiente" title="Enfermedad siguiente">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
                   </button>
-                  {VISTAS.map(({ id, titulo, Icono }) => (
-                    <button
-                      key={id}
-                      className={`rect-btn${vista === id ? ' is-activo' : ''}`}
-                      type="button"
-                      onClick={() => setVista(id)}
-                      aria-label={titulo}
-                      aria-pressed={vista === id}
-                      title={titulo}
-                    >
-                      <Icono size={18} strokeWidth={2} />
-                    </button>
-                  ))}
                   <button className="rect-btn" type="button" onClick={() => window.print()} aria-label="Generar PDF" title="Generar PDF">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -181,7 +126,7 @@ export default function ExplorarEnfermedades() {
                   </button>
                 </div>
 
-                {/* CENTRO: TARJETAS, NOMBRE Y TARJETAS GRANDES */}
+                {/* CENTRO: TARJETAS, NOMBRE, LÍNEA DE TIEMPO, SÍNTOMAS Y VECTORES */}
                 <div className="editorial-dossier">
                   <div key={enfermedad.id} className="dossier-top-cards exe-aparece">
                     <TarjetaDato titulo="TIPO" semilla={0.52} valor={enfermedad.tipo} />
@@ -194,9 +139,16 @@ export default function ExplorarEnfermedades() {
                     <h2 className="editorial-scientific-name">{enfermedad.agente}</h2>
                   </div>
 
+                  <TarjetaGrande titulo="LÍNEA DE TIEMPO" semilla={0.45} className="exe-tarjeta-tiempo">
+                    {/* key: al cambiar de enfermedad la línea se vuelve a dibujar */}
+                    <LineaTiempo key={enfermedad.id} fases={fases} seleccion={fase} onSeleccionar={setFase} />
+                  </TarjetaGrande>
+
                   <div className="dossier-bottom-cards">
-                    <TarjetaGrande titulo="DETALLE" semilla={0.41}>
-                      <div key={`${enfermedad.id}-${vista}-${seleccion}`} className="exe-detalle exe-aparece">{detalle}</div>
+                    <TarjetaGrande titulo="SÍNTOMAS" semilla={0.41}>
+                      <div key={`${enfermedad.id}-${fase}`} className="exe-filas exe-aparece">
+                        {sintomas.map((s) => <div key={s} className="exe-fila"><span>{s}</span></div>)}
+                      </div>
                     </TarjetaGrande>
 
                     <TarjetaGrande titulo="VECTORES" semilla={0.37}>
