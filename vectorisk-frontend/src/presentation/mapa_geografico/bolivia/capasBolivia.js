@@ -8,6 +8,7 @@
 import { MAPA } from '../../welcome/fondo/colores';
 
 const CAPA_SUPERFICIE = 'riesgo_superficie';
+const CAPA_GRISES = 'departamentos_grises';
 
 // ---- Nombres que se muestran ----
 // Capas de nombres de Positron que se quedan: países, departamentos/estados y ciudades.
@@ -95,4 +96,23 @@ export function ponerSuperficie(mapa, superficie) {
     }, primeraCapaDeTexto(mapa));
   }
   mapa.setLayoutProperty(CAPA_SUPERFICIE, 'visibility', 'visible');
+}
+
+/**
+ * Departamentos en gris (sin calor), debajo de los nombres. Solo la usan los mapas fijos
+ * (/explorar-enfermedades); /bolivia no la llama. `grises`: FeatureCollection o null = quitarla.
+ */
+export function ponerGrises(mapa, grises) {
+  const datos = grises || { type: 'FeatureCollection', features: [] };
+  const fuente = mapa.getSource(CAPA_GRISES);
+  if (fuente) fuente.setData(datos);
+  else mapa.addSource(CAPA_GRISES, { type: 'geojson', data: datos });
+  if (!mapa.getLayer(CAPA_GRISES)) {
+    mapa.addLayer({
+      id: CAPA_GRISES,
+      type: 'fill',
+      source: CAPA_GRISES,
+      paint: { 'fill-color': MAPA.sinRegistro, 'fill-opacity': MAPA.opacidadSinRegistro, 'fill-antialias': true },
+    }, primeraCapaDeTexto(mapa));
+  }
 }

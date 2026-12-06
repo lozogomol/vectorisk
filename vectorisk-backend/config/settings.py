@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'logs',
     'backups',
     'usuarios',
+    'enfermedades',
 ]
 
 MIDDLEWARE = [

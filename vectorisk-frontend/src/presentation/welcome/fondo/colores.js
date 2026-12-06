@@ -49,6 +49,9 @@ export const MAPA = {
   // Superficie de riesgo, de frío (bajo) a caliente (alto): azul, celeste, amarillo claro, naranja, rojo
   calor: ['#2C7BB6', '#ABD9E9', '#FFFFBF', '#FDAE61', '#D7191C'],
   opacidadCalor: 0.75,         // 0 = invisible, 1 = tapa por completo el mapa base
+  // Departamentos sin registros de la enfermedad (/explorar-enfermedades): velo gris sobre el mapa base
+  sinRegistro: AZUL_NOCHE,
+  opacidadSinRegistro: 0.1,
 };
 
 

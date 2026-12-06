@@ -1,7 +1,8 @@
 /**
  * DATOS DEL MAPA DE CALOR DE BOLIVIA, compartidos por /bolivia y por los mapas fijos
- * (por ejemplo el de /explorar-enfermedades): contorno del país, zonas analizadas por el
- * backend y la superficie de riesgo calculada a partir de ellas (ver superficieRiesgo.js).
+ * (por ejemplo el de /explorar-enfermedades): contorno del país, departamentos, zonas
+ * analizadas por el backend y la superficie de riesgo calculada a partir de ellas
+ * (interpolación IDW, ver superficieRiesgo.js).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import L from 'leaflet';
@@ -16,6 +17,10 @@ export const LIMITES_BOLIVIA = L.latLngBounds([-22.92, -69.65], [-9.66, -57.45])
 // Zona que cubre la grilla de la superficie de riesgo [oeste, sur, este, norte] (un poco más que Bolivia)
 export const LIMITES_GRILLA = [-69.9, -23.2, -57.2, -9.4];
 
+// La grilla es siempre la misma: se crea una sola vez
+let grilla = null;
+const grillaBolivia = () => (grilla ||= crearGrilla(LIMITES_GRILLA));
+
 // Solo el contorno exterior del país: sin los huecos (lago Poopó, salar de Coipasa)
 // ni las islitas sueltas; se queda con la forma principal (la de más puntos)
 export const soloContorno = (geo) => ({
@@ -27,7 +32,7 @@ export const soloContorno = (geo) => ({
   }),
 });
 
-/** ¿El punto está dentro del contorno de Bolivia? */
+/** ¿El punto está dentro de alguna forma de la colección (país o departamentos)? */
 export const dentroDeBolivia = (lat, lng, contorno) =>
   !!contorno && contorno.features.some((f) => booleanPointInPolygon([lng, lat], f));
 
@@ -44,11 +49,31 @@ export const pesoRiesgo = (zona) => {
 };
 
 /**
- * Carga el contorno de Bolivia y las zonas analizadas, y calcula la superficie de riesgo.
- * Devuelve { contorno, superficie, agregarZona, cargando }: agregarZona suma un análisis nuevo
- * al calor; cargando es true hasta que terminan de llegar el contorno y las zonas.
+ * Superficie de calor con las zonas dadas, recortada a `recorte` (FeatureCollection: el país
+ * o algunos departamentos). Solo cuentan las zonas que caen dentro del recorte. null = sin datos.
  */
-export function useSuperficieRiesgo() {
+export function superficieDeZonas(zonas, recorte) {
+  if (!recorte || !recorte.features.length) return null;
+  const puntos = zonas
+    .map((z) => ({ lat: Number(z.latitud), lng: Number(z.longitud), valor: pesoRiesgo(z) }))
+    .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && dentroDeBolivia(p.lat, p.lng, recorte));
+  return calcularSuperficie(grillaBolivia(), puntos, recorte);
+}
+
+// Los 9 departamentos (public/data): se descargan una sola vez
+let departamentosPromesa = null;
+export const cargarDepartamentos = () => {
+  departamentosPromesa ||= fetch('/data/bolivia-departamentos.json')
+    .then((res) => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+    .catch((err) => { departamentosPromesa = null; throw err; });
+  return departamentosPromesa;
+};
+
+/**
+ * Carga el contorno de Bolivia y las zonas analizadas (GET /bolivia/bolivia/, las mismas del
+ * mapa principal). Devuelve { contorno, zonas, agregarZona, cargando }.
+ */
+export function useZonasBolivia() {
   const [contorno, setContorno] = useState(null);
   const [zonas, setZonas] = useState([]);
   const [pendientes, setPendientes] = useState(2); // descargas que faltan (contorno y zonas)
@@ -60,30 +85,29 @@ export function useSuperficieRiesgo() {
     // Contorno oficial de Bolivia (OpenStreetMap), en public/data: funciona en Render sin servicios externos
     fetch('/data/bolivia-pais.json')
       .then((res) => res.json())
-      .then((geo) => setContorno(soloContorno(geo)))
+      .then((geo) => vivo && setContorno(soloContorno(geo)))
       .catch((err) => console.error('No se pudo cargar bolivia-pais.json:', err))
       .finally(listo);
 
     // Zonas ya analizadas (GET del backend): alimentan la superficie de riesgo
     fetch(`${API_URL}/bolivia/bolivia/`)
       .then((res) => (res.ok ? res.json() : []))
-      .then((datos) => setZonas(Array.isArray(datos) ? datos : []))
+      .then((datos) => vivo && setZonas(Array.isArray(datos) ? datos : []))
       .catch((err) => console.error('No se pudieron cargar las zonas analizadas:', err))
       .finally(listo);
     return () => { vivo = false; };
   }, []);
 
-  // Superficie continua (IDW sobre una grilla): solo con las zonas que caen dentro de Bolivia
-  const datosIdw = useMemo(() => (!contorno ? [] : zonas
-    .map((z) => ({ lat: Number(z.latitud), lng: Number(z.longitud), valor: pesoRiesgo(z) }))
-    .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && dentroDeBolivia(p.lat, p.lng, contorno))
-  ), [zonas, contorno]);
-  const grilla = useMemo(() => crearGrilla(LIMITES_GRILLA), []);
-  const superficie = useMemo(
-    () => (contorno ? calcularSuperficie(grilla, datosIdw, contorno) : null),
-    [grilla, datosIdw, contorno],
-  );
-
   const agregarZona = useCallback((zona) => setZonas((prev) => [...prev, zona]), []);
-  return { contorno, superficie, agregarZona, cargando: pendientes > 0 };
+  return { contorno, zonas, agregarZona, cargando: pendientes > 0 };
+}
+
+/**
+ * Mapa principal (/bolivia): superficie con todas las zonas, recortada al país.
+ * Devuelve { contorno, superficie, agregarZona, cargando }.
+ */
+export function useSuperficieRiesgo() {
+  const { contorno, zonas, agregarZona, cargando } = useZonasBolivia();
+  const superficie = useMemo(() => (contorno ? superficieDeZonas(zonas, contorno) : null), [zonas, contorno]);
+  return { contorno, superficie, agregarZona, cargando };
 }

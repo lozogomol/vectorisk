@@ -7,7 +7,7 @@ import { setWorkerUrl } from 'maplibre-gl';
 import urlWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
 import { MAPA } from '../../welcome/fondo/colores';
-import { ajustarEtiquetas, ponerSuperficie } from './capasBolivia';
+import { ajustarEtiquetas, ponerGrises, ponerSuperficie } from './capasBolivia';
 
 setWorkerUrl(urlWorker);
 
@@ -16,8 +16,9 @@ setWorkerUrl(urlWorker);
  * Gratis y sin clave de API; los países vecinos se ven en gris con sus nombres.
  * Solo muestra nombres de países, departamentos y ciudades importantes, y debajo de
  * ellos la superficie de riesgo (ver capasBolivia.js).
+ * Opcionales (mapas fijos): `grises` = departamentos sin calor; `alListo(gl)` = recibe el mapa MapLibre.
  */
-export default function MapaBase({ superficie }) {
+export default function MapaBase({ superficie, grises, alListo }) {
   const map = useMap();
   const [mapa, setMapa] = useState(null);
 
@@ -33,6 +34,14 @@ export default function MapaBase({ superficie }) {
   useEffect(() => {
     if (mapa) ponerSuperficie(mapa, superficie);
   }, [mapa, superficie]);
+
+  useEffect(() => {
+    if (mapa && grises !== undefined) ponerGrises(mapa, grises);
+  }, [mapa, grises]);
+
+  useEffect(() => {
+    if (mapa && alListo) alListo(mapa);
+  }, [mapa, alListo]);
 
   return null;
 }

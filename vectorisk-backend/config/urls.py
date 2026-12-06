@@ -14,6 +14,10 @@ urlpatterns = [
     path('backups', include('backups.urls')),
     path('usuarios/', include('usuarios.urls')),
 
+    # ABM de enfermedades (listar/ver con sesión; crear/editar/eliminar solo ADMIN)
+    path('enfermedades/', include('enfermedades.urls')),
+    path('api/enfermedades/', include('enfermedades.urls')),
+
     # Rutas principales del módulo Explorar Vectores (soporta guion bajo, guion medio y prefijo api)
     path('explorar_vectores/', include('explorar_vectores.urls')),
     path('explorar-vectores/', include('explorar_vectores.urls')),
