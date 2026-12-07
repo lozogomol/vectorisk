@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-
-const ANIMACION_MS = 280; // lo que tarda una fase en aparecer o en irse (igual que en el CSS)
+import { useEffect, useRef } from 'react';
 
 // Días de la fase: solo números ("7 – 14") o "AÑOS"
 const textoDias = (duracion) => String(duracion ?? '').trim().toUpperCase();
@@ -11,30 +9,20 @@ const textoDias = (duracion) => String(duracion ?? '').trim().toUpperCase();
  *
  * Ver: clic en una fase → onSeleccionar(i).
  * Editar (editable): nombre y días se escriben sobre la línea; Enter pasa al campo siguiente y
- * Escape deshace el campo. Al pasar el mouse aparece una X para quitar la fase (onQuitar(i), tras
- * la animación). `claveNueva`: fase recién agregada → entra animada y con el cursor en su nombre.
+ * Escape deshace el campo. `claveNueva`: fase recién agregada → entra animada y con el cursor en
+ * su nombre. `claveSaliendo`: fase que se está quitando (X del encabezado) → se encoge y desaparece.
  */
 export default function LineaTiempo({
-  fases, seleccion, onSeleccionar, editable = false, onCambiar, onQuitar, claveNueva = null, errores = {},
+  fases, seleccion, onSeleccionar, editable = false, onCambiar, claveNueva = null, claveSaliendo = null, errores = {},
 }) {
   const campos = useRef({});      // inputs por `${i}-nombre` / `${i}-dias`
   const alEnfocar = useRef('');   // valor del campo al entrar (para Escape)
-  const temporizador = useRef(null);
-  const [saliendo, setSaliendo] = useState(null);
-
-  useEffect(() => () => clearTimeout(temporizador.current), []);
 
   // La fase nueva queda lista para escribir su nombre
   const indiceNueva = claveNueva == null ? -1 : fases.findIndex((f) => f.clave === claveNueva);
   useEffect(() => {
     if (indiceNueva >= 0) campos.current[`${indiceNueva}-nombre`]?.focus();
   }, [claveNueva]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const quitar = (i) => {
-    if (saliendo !== null) return;
-    setSaliendo(i);
-    temporizador.current = setTimeout(() => { setSaliendo(null); onQuitar(i); }, ANIMACION_MS);
-  };
 
   const teclas = (e, i, campo) => {
     if (e.key === 'Enter') {
@@ -66,7 +54,7 @@ export default function LineaTiempo({
       {fases.map((f, i) => {
         const clases = ['exe-tl-fase'];
         if (i === seleccion) clases.push('is-seleccionada');
-        if (i === saliendo) clases.push('is-saliendo');
+        if (claveSaliendo != null && f.clave === claveSaliendo) clases.push('is-saliendo');
         if (editable && f.clave === claveNueva) clases.push('is-nueva');
         const elegir = () => onSeleccionar(i);
         return (
@@ -83,19 +71,6 @@ export default function LineaTiempo({
             <div className="exe-tl-nombre">{editable ? campo(f, i, 'nombre') : <span>{f.nombre}</span>}</div>
             <div className="exe-tl-eje">
               <svg className="exe-tl-circulo" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" /></svg>
-              {editable && (
-                <button
-                  type="button"
-                  className="exe-btn-cuadro exe-tl-quitar"
-                  title="Quitar fase"
-                  aria-label={`Quitar fase ${i + 1}`}
-                  onClick={(e) => { e.stopPropagation(); quitar(i); }}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-                    <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                  </svg>
-                </button>
-              )}
             </div>
             <div className="exe-tl-dias">{editable ? campo(f, i, 'dias') : textoDias(f.duracion)}</div>
           </div>

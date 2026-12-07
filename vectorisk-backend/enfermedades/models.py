@@ -19,6 +19,12 @@ class Enfermedad(models.Model):
         ('PARASITARIA', 'Parasitaria'),
         ('BACTERIANA', 'Bacteriana'),
     )
+    NIVEL_RIESGO = (
+        ('BAJO', 'Bajo'),
+        ('MEDIO', 'Medio'),
+        ('ALTO', 'Alto'),
+        ('MUY_ALTO', 'Muy alto'),
+    )
 
     nombre = models.CharField(max_length=150, unique=True)
     tipo = models.CharField(max_length=20, choices=TIPO, blank=True, default='')
@@ -26,6 +32,8 @@ class Enfermedad(models.Model):
     agente_causal = models.CharField(max_length=200, blank=True, default='')
     vacuna = models.CharField(max_length=20, choices=VACUNA, blank=True, default='')
     tratamiento = models.CharField(max_length=20, choices=TRATAMIENTO, blank=True, default='')
+    # Nivel de riesgo que escribe el administrador (se muestra como "RIESGO: ALTO")
+    nivel_riesgo = models.CharField(max_length=20, choices=NIVEL_RIESGO, blank=True, default='')
     # Fases en el cuerpo, en orden: [{nombre, duracion, dias, sintomas: [..], descripcion}]
     # "dias" es la duración aproximada en días (ancho del tramo en la línea de tiempo);
     # "descripcion" es la frase que se muestra cuando la fase no tiene síntomas.

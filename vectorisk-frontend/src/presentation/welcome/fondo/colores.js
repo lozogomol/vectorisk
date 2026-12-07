@@ -66,16 +66,6 @@ export const hexARgb = (hex) => {
 /** '#RRGGBB' -> [r, g, b] de 0 a 1 (para WebGL) */
 export const hexAVec = (hex) => hexARgb(hex).map((v) => v / 255);
 
-// Círculo del NIVEL DE RIESGO (/explorar-enfermedades): los mismos colores de la escala del mapa
-const [CALOR_AZUL, , CALOR_AMARILLO, CALOR_NARANJA, CALOR_ROJO] = MAPA.calor;
-export const COLOR_RIESGO = {
-  BAJO: CALOR_AZUL,
-  MEDIO: CALOR_AMARILLO,
-  ALTO: CALOR_NARANJA,
-  'MUY ALTO': CALOR_ROJO,
-  SIN_REGISTROS: `rgba(${hexARgb(AZUL_NOCHE).join(', ')}, 0.3)`, // gris: azul noche transparente
-};
-
 // Variables CSS para que todos los estilos usen los mismos colores
 if (typeof document !== 'undefined') {
   const raiz = document.documentElement.style;

@@ -6,7 +6,6 @@
  * 2. Se quedan las zonas con al menos un vector de la enfermedad (sus vectores en la base).
  * 3. El calor aparece solo ALREDEDOR de esas zonas (RADIO_INFLUENCIA_KM, con un desvanecido
  *    suave en el borde); el resto de Bolivia queda en gris claro. Sin zonas: toda Bolivia en gris.
- * 4. Con las mismas zonas se calcula el NIVEL DE RIESGO de la enfermedad (ver nivelDeRiesgo).
  */
 import { useMemo } from 'react';
 
@@ -20,27 +19,6 @@ const CELDA_MAPA_KM = 4;                 // celdas más finas que /bolivia: el b
 // Intensidad de cada zona en la mitad cálida de la escala (amarillo → rojo): más vectores de la
 // enfermedad en la zona = más caliente
 const CALOR_MINIMO = 0.55;
-
-// ---- Nivel de riesgo ----
-// cobertura  = zonas con vectores de la enfermedad / zonas analizadas en Bolivia
-// proporción = de esas zonas, las que tienen nivel_riesgo_reproduccion ALTO (o CRITICO)
-// puntaje    = cobertura × (0.5 + 0.5 × proporción)
-//   → sin zonas ALTO el puntaje se queda en la mitad de la cobertura; si todas son ALTO, vale la cobertura.
-// Desde qué puntaje empieza cada nivel (por debajo de MEDIO es BAJO):
-export const CORTES_RIESGO = { MEDIO: 0.10, ALTO: 0.18, MUY_ALTO: 0.25 };
-export const NIVELES_RIESGO = ['BAJO', 'MEDIO', 'ALTO', 'MUY ALTO'];
-const ES_ALTO = new Set(['ALTO', 'CRITICO']);
-
-export function nivelDeRiesgo(conVectores, conAlto, analizadas) {
-  if (!conVectores || !analizadas) return { nivel: null, puntaje: 0 };
-  const cobertura = conVectores / analizadas;
-  const proporcion = conAlto / conVectores;
-  const puntaje = cobertura * (0.5 + 0.5 * proporcion);
-  const nivel = puntaje >= CORTES_RIESGO.MUY_ALTO ? 'MUY ALTO'
-    : puntaje >= CORTES_RIESGO.ALTO ? 'ALTO'
-      : puntaje >= CORTES_RIESGO.MEDIO ? 'MEDIO' : 'BAJO';
-  return { nivel, puntaje };
-}
 
 let grilla = null;
 const grillaFina = () => (grilla ||= crearGrilla(LIMITES_GRILLA, CELDA_MAPA_KM));
@@ -73,21 +51,19 @@ const vectoresDeZona = (zona, nombresVectores) => String(zona.vector || '')
 
 /**
  * nombresVectores: nombres científicos de los vectores de la enfermedad.
- * Devuelve { superficie, grises, puntos (cantidad de zonas), riesgo: { nivel, puntaje }, cargando }.
- * riesgo.nivel = null si no hay zonas (SIN REGISTROS).
+ * Devuelve { superficie, grises, puntos (cantidad de zonas), cargando }.
  */
 export function useMapaEnfermedad(nombresVectores) {
   const { contorno, zonas, cargando } = useZonasBolivia();
   const clave = (nombresVectores || []).map(normalizar).filter(Boolean).sort().join('|');
 
   const resultado = useMemo(() => {
-    if (!contorno) return { superficie: null, grises: null, puntos: 0, riesgo: { nivel: null, puntaje: 0 } };
+    if (!contorno) return { superficie: null, grises: null, puntos: 0 };
     const nombres = clave ? clave.split('|') : [];
     const enBolivia = (z) => Number.isFinite(Number(z.latitud)) && Number.isFinite(Number(z.longitud))
       && dentroDeBolivia(Number(z.latitud), Number(z.longitud), contorno);
-    const analizadas = zonas.filter(enBolivia);
     // Zonas con vectores de la enfermedad (la intensidad se gradúa con esos vectores)
-    const conVectores = nombres.length ? analizadas
+    const conVectores = nombres.length ? zonas.filter(enBolivia)
       .map((z) => ({ z, cuantos: vectoresDeZona(z, nombres).length }))
       .filter(({ cuantos }) => cuantos > 0) : [];
     const puntos = conVectores.map(({ z, cuantos }) => ({
@@ -95,9 +71,7 @@ export function useMapaEnfermedad(nombresVectores) {
       lng: Number(z.longitud),
       valor: CALOR_MINIMO + (1 - CALOR_MINIMO) * Math.min(1, cuantos / nombres.length),
     }));
-    const conAlto = conVectores.filter(({ z }) => ES_ALTO.has(String(z.nivel_riesgo_reproduccion || '').toUpperCase())).length;
     return {
-      riesgo: nivelDeRiesgo(conVectores.length, conAlto, analizadas.length),
       superficie: puntos.length
         ? calcularSuperficie(grillaFina(), puntos, contorno, { radioKm: RADIO_INFLUENCIA_KM, bordeKm: BORDE_DESVANECIDO_KM })
         : null,

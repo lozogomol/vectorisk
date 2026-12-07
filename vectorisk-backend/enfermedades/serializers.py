@@ -47,7 +47,7 @@ class EnfermedadSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Enfermedad
-        fields = ['id', 'nombre', 'tipo', 'agente_causal', 'vacuna', 'tratamiento', 'fases', 'vectores']
+        fields = ['id', 'nombre', 'tipo', 'agente_causal', 'vacuna', 'tratamiento', 'nivel_riesgo', 'fases', 'vectores']
 
     def validate_fases(self, fases):
         if not isinstance(fases, list):
