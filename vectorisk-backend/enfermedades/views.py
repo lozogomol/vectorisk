@@ -8,6 +8,8 @@ from usuarios.autenticacion import TokenFirmadoAuthentication
 from .models import Enfermedad
 from .permisos import LecturaAutenticadaEscrituraAdmin
 from .serializers import EnfermedadSerializer
+from .sincronizacion import sincronizar_desde_enfermedad, vectores_de
+from explorar_vectores.models import ExplorarVectores
 
 
 def _log(accion, descripcion, nivel, request):
@@ -55,9 +57,13 @@ class EnfermedadDetalleView(BaseEnfermedades):
 
     patch = put
 
+    @transaction.atomic
     def delete(self, request, pk):
         enfermedad = get_object_or_404(Enfermedad, pk=pk)
         nombre = enfermedad.nombre
+        antes_ids = vectores_de(enfermedad, ExplorarVectores)
         enfermedad.delete()
+        # se quita también de la ficha de sus vectores
+        sincronizar_desde_enfermedad(enfermedad, ExplorarVectores, antes_ids, eliminada=True)
         _log('ELIMINAR', f"Eliminada la enfermedad '{nombre}' (ID: {pk})", 'WARNING', request)
         return Response(status=status.HTTP_204_NO_CONTENT)

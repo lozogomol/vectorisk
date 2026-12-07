@@ -5,6 +5,7 @@ from rest_framework import serializers
 from explorar_vectores.models import ExplorarVectores
 from .duracion import a_dias, dias_promedio
 from .models import Enfermedad, EnfermedadVector
+from .sincronizacion import sincronizar_desde_enfermedad, vectores_de
 
 
 class EnfermedadVectorSerializer(serializers.ModelSerializer):
@@ -96,13 +97,17 @@ class EnfermedadSerializer(serializers.ModelSerializer):
         vectores = datos.pop('vectores', [])
         enfermedad = Enfermedad.objects.create(**datos)
         self._guardar_vectores(enfermedad, vectores)
+        # misma relación en la ficha de cada vector (/explorar-vectores)
+        sincronizar_desde_enfermedad(enfermedad, ExplorarVectores)
         return enfermedad
 
     def update(self, enfermedad, datos):
         vectores = datos.pop('vectores', None)
+        antes_ids, nombre_antes = vectores_de(enfermedad, ExplorarVectores), enfermedad.nombre
         for campo, valor in datos.items():
             setattr(enfermedad, campo, valor)
         enfermedad.save()
         if vectores is not None:
             self._guardar_vectores(enfermedad, vectores)
+        sincronizar_desde_enfermedad(enfermedad, ExplorarVectores, antes_ids, nombre_antes)
         return enfermedad

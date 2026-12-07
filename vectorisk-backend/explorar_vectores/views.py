@@ -1,9 +1,17 @@
+from django.db import transaction
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from .models import ExplorarVectores
 from .serializers import ExplorarVectoresSerializer
+
+
+def _sincronizar(vector):
+    """Misma relación en /explorar-enfermedades (ver enfermedades/sincronizacion.py)"""
+    from enfermedades.models import Enfermedad, EnfermedadVector
+    from enfermedades.sincronizacion import sincronizar_desde_vector
+    sincronizar_desde_vector(vector, Enfermedad, EnfermedadVector)
 
 class ExplorarVectoresView(APIView):
     def get(self, request):
@@ -14,7 +22,9 @@ class ExplorarVectoresView(APIView):
     def post(self, request):
         serializer = ExplorarVectoresSerializer(data=request.data)
         if serializer.is_valid():
-            vec = serializer.save()
+            with transaction.atomic():
+                vec = serializer.save()
+                _sincronizar(vec)
             try:
                 from logs.services import registrar_log
                 registrar_log('EXPLORAR_VECTORES', 'CREAR', f"Registrado nuevo espécimen '{vec.nombre_comun or vec.nombre_cientifico}' (ID: {vec.id})", nivel='SUCCESS', ip=request.META.get('REMOTE_ADDR'))
@@ -36,7 +46,9 @@ class ExplorarVectoresDetailView(APIView):
         vector = self.get_object(pk)
         serializer = ExplorarVectoresSerializer(vector, data=request.data, partial=True)
         if serializer.is_valid():
-            vec = serializer.save()
+            with transaction.atomic():
+                vec = serializer.save()
+                _sincronizar(vec)
             try:
                 from logs.services import registrar_log
                 registrar_log('EXPLORAR_VECTORES', 'MODIFICAR', f"Actualizado espécimen '{vec.nombre_comun or vec.nombre_cientifico}' (ID: {vec.id})", nivel='INFO', ip=request.META.get('REMOTE_ADDR'))
@@ -49,7 +61,9 @@ class ExplorarVectoresDetailView(APIView):
         vector = self.get_object(pk)
         serializer = ExplorarVectoresSerializer(vector, data=request.data, partial=True)
         if serializer.is_valid():
-            vec = serializer.save()
+            with transaction.atomic():
+                vec = serializer.save()
+                _sincronizar(vec)
             try:
                 from logs.services import registrar_log
                 registrar_log('EXPLORAR_VECTORES', 'MODIFICAR', f"Actualizado espécimen '{vec.nombre_comun or vec.nombre_cientifico}' (ID: {vec.id})", nivel='INFO', ip=request.META.get('REMOTE_ADDR'))
