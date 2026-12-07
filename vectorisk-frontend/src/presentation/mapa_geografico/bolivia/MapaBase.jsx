@@ -29,7 +29,7 @@ export default function MapaBase({ superficie, grises, alListo }) {
     // después de quitar la capa y usan un mapa ya destruido ("Cannot read properties of null").
     // Se ignoran cuando la capa ya no está.
     let quitada = false;
-    ['_update', '_transformGL', '_transitionEnd', '_resize', '_pinchZoom', '_animateZoom', '_zoomStart', '_zoomEnd'].forEach((nombre) => {
+    ['_update', '_transformGL', '_resize', '_pinchZoom', '_animateZoom', '_zoomStart', '_zoomEnd'].forEach((nombre) => {
       const original = capa[nombre];
       if (typeof original !== 'function') return;
       capa[nombre] = function protegido(...args) {
@@ -38,12 +38,34 @@ export default function MapaBase({ superficie, grises, alListo }) {
       };
     });
     capa._throttledUpdate = L.Util.throttle(capa._update, capa.options.updateInterval, capa);
+    // _transitionEnd del complemento programa un requestAnimationFrame que corre DESPUÉS de quitar
+    // la capa (por ejemplo al salir de la página): mismo código, pero revisando dentro del frame.
+    capa._transitionEnd = function transicionTerminada() {
+      L.Util.requestAnimFrame(() => {
+        if (quitada || !this._map || !this._glMap) return;
+        const zoom = this._map.getZoom();
+        const center = this._map.getCenter();
+        const offset = this._map.latLngToContainerPoint(this._map.getBounds().getNorthWest());
+        this._resizeContainer();
+        L.DomUtil.setTransform(this._glMap._actualCanvas, offset, 1);
+        this._glMap.once('moveend', () => this._zoomEnd());
+        this._glMap.jumpTo({ center, zoom: zoom - 1 });
+      });
+    };
     capa.addTo(map);
     const gl = capa.getMaplibreMap();
     const listo = () => { if (!quitada) { ajustarEtiquetas(gl); setMapa(gl); } };
     if (gl.isStyleLoaded()) listo();
     gl.on('style.load', listo);
-    return () => { quitada = true; gl.off('style.load', listo); capa.remove(); setMapa(null); };
+    return () => {
+      quitada = true;
+      gl.off('style.load', listo);
+      // Termina cualquier movimiento de cámara en curso mientras el mapa aún existe: si no, MapLibre
+      // dispara su "moveend" pendiente sobre el mapa ya destruido.
+      try { gl.stop(); } catch { /* el mapa ya no estaba listo */ }
+      capa.remove();
+      setMapa(null);
+    };
   }, [map]);
 
   useEffect(() => {

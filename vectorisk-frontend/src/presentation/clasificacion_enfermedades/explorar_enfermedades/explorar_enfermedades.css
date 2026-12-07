@@ -123,8 +123,6 @@
 .explorar-enfermedades-root .exe-vector:focus-visible { color: var(--texto-acento); }
 .explorar-enfermedades-root .exe-vector.is-sin-ficha { cursor: default; }
 
-/* Fase sin síntomas: PERIODO SILENCIOSO y una frase corta */
-.explorar-enfermedades-root .exe-silencio { font-weight: 700; color: var(--titulo-sobre-blanco); }
 .explorar-enfermedades-root .exe-vacio {
   font-family: 'Calibri', sans-serif;
   font-size: 14px;
@@ -164,6 +162,7 @@
 /* Obligatorio vacío al intentar guardar: la línea en rojo suave */
 .explorar-enfermedades-root .dashboard-frame .exe-input.is-error { border-bottom: 2px solid var(--rojo-suave) !important; }
 .explorar-enfermedades-root .dashboard-frame .exe-centrado { text-align: center; }
+.explorar-enfermedades-root .dashboard-frame .dossier-stat-card .exe-input { text-align: center; }
 .explorar-enfermedades-root .dashboard-frame .exe-input-frase { text-transform: none; }
 .explorar-enfermedades-root .dashboard-frame .exe-input-nombre {
   width: 70%;
@@ -182,8 +181,10 @@
   text-transform: none;
 }
 .explorar-enfermedades-root .exe-edicion { gap: 8px; }
-.explorar-enfermedades-root .exe-fila-edicion { display: flex; align-items: flex-end; gap: 8px; }
-.explorar-enfermedades-root .exe-fila-derecha { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+/* Vectores en edición: el nombre tal como se escribe (los científicos no van en mayúsculas) */
+.explorar-enfermedades-root .dashboard-frame .exe-edicion > .exe-input { text-transform: none; }
+.explorar-enfermedades-root .dashboard-frame .exe-derecha { text-align: right; }
+.explorar-enfermedades-root .exe-vacio.is-error { color: var(--rojo-suave); opacity: 1; }
 .explorar-enfermedades-root .exe-mensaje {
   font-family: 'Calibri', sans-serif;
   font-size: 12px;
@@ -192,111 +193,81 @@
   color: var(--rojo-suave);
 }
 
-/* Línea de tiempo editable: un tramo por fase (clic = editarla), × para quitarla y + al final */
-.explorar-enfermedades-root .exe-fases-edicion {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-top: 8px;
+/* ---- Tarjeta SÍNTOMAS: tabla limpia como METAMORFOSIS del ABM
+   FASE (izquierda) · SÍNTOMAS (centro) · DÍAS (derecha), sin encabezados ni líneas ---- */
+.explorar-enfermedades-root .exe-tarjeta-sintomas .exe-lista {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--azul-noche-rgb), 0.3) transparent;
 }
-.explorar-enfermedades-root .exe-fase-ed {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 96px;
-  display: flex;
-  flex-direction: column;
+.explorar-enfermedades-root .exe-tarjeta-sintomas .exe-lista::-webkit-scrollbar { display: block; width: 4px; }
+.explorar-enfermedades-root .exe-tarjeta-sintomas .exe-lista::-webkit-scrollbar-thumb { background: rgba(var(--azul-noche-rgb), 0.3); }
+.explorar-enfermedades-root .exe-tabla { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.explorar-enfermedades-root .exe-tabla-fila {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.2fr) minmax(0, 2fr) 60px;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  font-family: 'Calibri', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(var(--azul-noche-rgb), 0.55);
+  cursor: pointer;
+  outline: none;
+  transition: color 0.2s ease;
+}
+.explorar-enfermedades-root .exe-tabla-fila > span { min-width: 0; overflow-wrap: break-word; }
+.explorar-enfermedades-root .exe-tabla-fila > .exe-derecha { white-space: nowrap; }
+.explorar-enfermedades-root .exe-tabla-fila:hover,
+.explorar-enfermedades-root .exe-tabla-fila:focus-visible { color: var(--azul-noche); }
+/* Fase elegida en la línea de tiempo: azul noche y negrita */
+.explorar-enfermedades-root .exe-tabla-fila.is-seleccionada { color: var(--azul-noche); font-weight: 700; }
+/* Edición: cada celda con línea punteada y una X cuadrada al final de la fila */
+.explorar-enfermedades-root .exe-tabla-edicion { gap: 8px; }
+.explorar-enfermedades-root .exe-tabla-edicion .exe-tabla-fila {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) 64px 20px;
+  align-items: end;
+  color: var(--azul-noche);
+  cursor: default;
+}
+.explorar-enfermedades-root .exe-tabla-edicion .exe-tabla-fila.is-seleccionada .exe-input { font-weight: 700; }
+
+/* ---- Botones cuadrados de la tarjeta SÍNTOMAS (+ en el encabezado, X en cada fila):
+   ícono blanco que pasa a dorado, como la columna derecha ---- */
+.explorar-enfermedades-root .dashboard-frame .exe-btn-cuadro {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding-bottom: 2px;
-  cursor: pointer;
-  outline: none;
-  font-family: 'Calibri', sans-serif;
-  font-size: 14px;
-  letter-spacing: 1px;
-  text-align: center;
-  text-transform: uppercase;
-  color: var(--azul-noche);
-  transition: color 0.2s ease;
-}
-.explorar-enfermedades-root .exe-fase-ed-linea {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 2px;
-  margin: 7px 0 9px;
-  background: currentColor;
-}
-.explorar-enfermedades-root .exe-fase-ed-circulo {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  overflow: visible;
-  transform: translate(-50%, -50%);
-}
-.explorar-enfermedades-root .exe-fase-ed-circulo circle { fill: var(--blanco); stroke: currentColor; stroke-width: 2; }
-.explorar-enfermedades-root .exe-fase-ed-duracion { font-style: italic; }
-.explorar-enfermedades-root .exe-fase-ed.is-seleccionada,
-.explorar-enfermedades-root .exe-fase-ed:hover,
-.explorar-enfermedades-root .exe-fase-ed:focus-visible { color: var(--texto-acento); }
-.explorar-enfermedades-root .exe-fase-ed.is-seleccionada .exe-fase-ed-circulo circle { fill: currentColor; }
-.explorar-enfermedades-root .exe-fase-ed.is-error .exe-fase-ed-nombre,
-.explorar-enfermedades-root .exe-fase-ed.is-error .exe-fase-ed-duracion { color: var(--rojo-suave); }
-.explorar-enfermedades-root .exe-fase-ed-quitar { position: absolute; top: -9px; right: 2px; }
-
-/* Textos clickeables dentro de las tarjetas blancas (×, +) */
-.explorar-enfermedades-root .exe-accion {
-  cursor: pointer;
-  outline: none;
-  font-family: 'Calibri', sans-serif;
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: var(--azul-noche);
-  transition: color 0.2s ease;
-  user-select: none;
-}
-.explorar-enfermedades-root .exe-accion:hover,
-.explorar-enfermedades-root .exe-accion:focus-visible { color: var(--texto-acento); }
-.explorar-enfermedades-root .exe-quitar { font-size: 15px; line-height: 14px; }
-.explorar-enfermedades-root .exe-mas {
-  flex: 0 0 auto;
-  align-self: flex-start;
-  font-size: 20px;
-  line-height: 18px;
-  font-weight: 700;
-  padding: 0 4px;
-}
-.explorar-enfermedades-root .exe-mas.is-error { color: var(--rojo-suave); }
-.explorar-enfermedades-root .exe-agregar { font-weight: 700; }
-
-/* Sugerencias del autocompletado (van en el body: lista chica bajo el campo) */
-.exe-sugerencias {
-  position: fixed;
-  z-index: 3000;
+  justify-content: center;
   margin: 0;
-  padding: 2px 0;
-  list-style: none;
-  max-height: 180px;
-  overflow-y: auto;
-  background: var(--blanco);
-  border: 1px solid var(--azul-noche);
-  box-shadow: 0 4px 12px rgba(var(--azul-noche-rgb), 0.12);
-  font-family: 'Calibri', sans-serif;
-  font-size: 13px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--azul-noche);
-}
-.exe-sugerencias li {
-  padding: 5px 10px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--espacio-degradado);
   cursor: pointer;
-  white-space: nowrap;
+  box-sizing: border-box;
+  transition: color 0.2s ease;
 }
-.exe-sugerencias li.is-activa { background: var(--dorado); color: var(--azul-noche); }
+.explorar-enfermedades-root .dashboard-frame .exe-btn-cuadro svg { width: 60%; height: 60%; }
+/* +: dentro del encabezado, pegado a la derecha, cuadrado del alto del encabezado (fondo de galaxia) */
+.explorar-enfermedades-root .dashboard-frame .exe-btn-encabezado {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  width: var(--alto-barra);
+  height: 100%;
+  background: transparent;
+  border-left: 1px solid var(--espacio-borde);
+}
+.explorar-enfermedades-root .dashboard-frame .exe-btn-encabezado svg { width: 18px; height: 18px; }
+.explorar-enfermedades-root .dashboard-frame .exe-btn-encabezado.is-error svg { stroke: var(--rojo-suave) !important; }
+/* X: cuadrado pequeño del alto de la fila */
+.explorar-enfermedades-root .dashboard-frame .exe-btn-fila { width: 20px; height: 20px; align-self: end; }
+.explorar-enfermedades-root .dashboard-frame .exe-btn-vacio { width: 44px; height: 44px; margin-top: 12px; }
+.explorar-enfermedades-root .dashboard-frame .exe-btn-vacio svg { width: 20px; height: 20px; }
 
 /* ---- Botones de la derecha deshabilitados: blancos
    (pisa la regla global button:hover svg de bolivia.css) ---- */
@@ -315,14 +286,18 @@
   cursor: default;
 }
 
-/* ---- Tarjeta LÍNEA DE TIEMPO: a todo el ancho de la columna, alto según su contenido ---- */
+/* ---- Tarjeta LÍNEA DE TIEMPO: a todo el ancho y con ALTO FIJO (no cambia con la enfermedad
+   ni con la cantidad de fases; los nombres ocupan 2 líneas como máximo) ---- */
 .explorar-enfermedades-root .editorial-dossier .exe-tarjeta-tiempo {
   flex: 0 0 auto !important;
   height: auto !important;
   min-height: 0 !important;
   width: 100%;
 }
-.explorar-enfermedades-root .exe-tarjeta-tiempo .exe-lista { overflow: hidden; }
+.explorar-enfermedades-root .exe-tarjeta-tiempo .exe-lista { flex: 0 0 auto; height: auto; min-height: 0; overflow: hidden; }
+/* El alto lo fija el dibujo (ALTO_SVG en linea_tiempo.jsx: 2 líneas de nombre + 1 de días);
+   sin fases, el mensaje ocupa el mismo alto */
+.explorar-enfermedades-root .exe-tarjeta-tiempo .exe-vacio { height: 79px; display: flex; align-items: center; justify-content: center; }
 .explorar-enfermedades-root .exe-linea-tiempo {
   width: 100%;
   overflow-x: auto;   /* si las fases no entran (pantallas chicas), se desplaza de lado */
@@ -336,7 +311,7 @@
   font-family: 'Calibri', sans-serif;
 }
 
-/* Cada fase: azul noche; la elegida (y la que está bajo el mouse) en dorado */
+/* Línea y círculos en azul noche; la fase elegida con el círculo relleno y el texto en negrita */
 .explorar-enfermedades-root .exe-fase {
   color: var(--azul-noche);
   cursor: pointer;
@@ -367,10 +342,11 @@
   animation-delay: calc(var(--retraso, 0s) + 0.17s);
 }
 .explorar-enfermedades-root .exe-fase-duracion { font-style: italic; }
-.explorar-enfermedades-root .exe-fase:hover,
-.explorar-enfermedades-root .exe-fase:focus-visible,
-.explorar-enfermedades-root .exe-fase.is-seleccionada { color: var(--texto-acento); }
-.explorar-enfermedades-root .exe-fase.is-seleccionada .exe-fase-circulo { fill: var(--texto-acento); }
+.explorar-enfermedades-root .exe-fase .exe-fase-texto { opacity: 0.75; transition: opacity 0.2s ease; }
+.explorar-enfermedades-root .exe-fase:hover .exe-fase-texto,
+.explorar-enfermedades-root .exe-fase:focus-visible .exe-fase-texto { opacity: 1; }
+.explorar-enfermedades-root .exe-fase.is-seleccionada .exe-fase-texto { opacity: 1; font-weight: 700; }
+.explorar-enfermedades-root .exe-fase.is-seleccionada .exe-fase-circulo { fill: var(--azul-noche); }
 @keyframes exe-dibujar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -451,6 +427,13 @@
   .explorar-enfermedades-root .dashboard-frame .dossier-bottom-cards .spec-editorial-card { min-height: 0 !important; }
   /* La línea de tiempo se mide en pantalla: en la hoja se escala al ancho disponible */
   .explorar-enfermedades-root .exe-linea-tiempo { overflow: visible !important; }
+  /* Tabla de SÍNTOMAS más compacta en la hoja: que no corte palabras */
+  .explorar-enfermedades-root .exe-tabla-fila {
+    grid-template-columns: minmax(96px, 1fr) minmax(0, 2.2fr) 44px !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+    letter-spacing: 0.5px !important;
+  }
   .explorar-enfermedades-root .exe-linea-tiempo svg { width: 100% !important; height: auto !important; }
   /* El lienzo WebGL no se imprime bien: va la copia del mapa como imagen */
   .explorar-enfermedades-root .exe-mapa .mapa-calor-fijo { display: none !important; }

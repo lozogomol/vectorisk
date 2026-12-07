@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 
 import SharedDashboardBar from '../../../shared/SharedDashboardBar';
@@ -20,113 +19,78 @@ import './explorar_enfermedades.css';
 const TIPO = { VIRAL: 'VIRAL', PARASITARIA: 'PARASITARIA', BACTERIANA: 'BACTERIANA' };
 const VACUNA = { SI: 'SÍ', NO: 'NO', EN_DESARROLLO: 'EN DESARROLLO' };
 const TRATAMIENTO = { SI: 'SÍ', SINTOMATICO: 'SINTOMÁTICO', NO: 'NO' };
-const FRASE_SILENCIO = 'La enfermedad avanza sin causar molestias.';
 
-const normalizar = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+const normalizar = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 const aSlug = (t) => normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const texto = (t) => String(t ?? '');
 // Síntomas reales de la fase ("Sin síntomas" no cuenta)
 const sintomasDe = (fase) => (Array.isArray(fase?.sintomas) ? fase.sintomas : []).filter((s) => s && normalizar(s) !== 'sin sintomas');
-// Código del valor escrito ('sintomatico' → 'SINTOMATICO'); undefined si no es un valor permitido
+// Código del valor escrito, sin importar mayúsculas ni tildes ('sintomatico' → 'SINTOMATICO'); undefined si no vale
 const codigoDe = (escrito, valores) => Object.keys(valores).find((k) => normalizar(valores[k]) === normalizar(escrito));
-const faseVacia = () => ({ nombre: '', duracion: '', sintomas: [], descripcion: '' });
-const esFaseVacia = (f) => !texto(f.nombre).trim() && !texto(f.duracion).trim() && !(f.sintomas || []).some((s) => texto(s).trim());
 
+/** Columna DÍAS: "7", "7 – 14" o "AÑOS"; null si no es un valor válido */
+function diasNormalizados(escrito) {
+  const t = normalizar(escrito);
+  if (t === 'anos' || t === 'ano') return 'AÑOS';
+  const rango = t.match(/^(\d+)\s*(?:-|–|a)\s*(\d+)$/);
+  if (rango) {
+    const [bajo, alto] = [Number(rango[1]), Number(rango[2])].sort((a, b) => a - b);
+    return bajo === alto ? String(bajo) : `${bajo} – ${alto}`;
+  }
+  return /^\d+$/.test(t) ? String(Number(t)) : null;
+}
+// Días aproximados (ancho del tramo en la línea de tiempo)
+const diasPromedio = (dias) => {
+  if (dias === 'AÑOS') return 3650;
+  const n = String(dias ?? '').match(/\d+/g)?.map(Number) || [];
+  return n.length ? n.reduce((a, b) => a + b, 0) / n.length : 1;
+};
+// En DÍAS solo se pueden escribir números, guiones o la palabra AÑOS
+const soloDias = (v) => v.toUpperCase().replace(/[^0-9AÑOSN\s\-–]/g, '');
+
+const faseVacia = () => ({ nombre: '', sintomas: '', duracion: '', descripcion: '' });
+const esFaseVacia = (f) => !texto(f.nombre).trim() && !texto(f.sintomas).trim() && !texto(f.duracion).trim();
 const FORMULARIO_VACIO = { nombre: '', tipo: '', agente_causal: '', vacuna: '', tratamiento: '', fases: [faseVacia()], vectores: [] };
 
-/** Campos obligatorios vacíos o con un valor no permitido → { campo: true } */
-function validar(form) {
+/**
+ * Vector escrito por nombre → vector de la base (por nombre científico o común, sin tildes ni
+ * mayúsculas). Los que ya tenía la enfermedad valen aunque aún no tengan ficha en la base.
+ */
+function resolverVector(fila, vectoresBD) {
+  const n = normalizar(fila.texto);
+  if (!n) return null;
+  const o = fila.original;
+  if (o && (n === normalizar(o.nombre_cientifico) || (o.nombre_comun && n === normalizar(o.nombre_comun)))) return o;
+  const porCientifico = vectoresBD.filter((v) => normalizar(v.nombre_cientifico) === n);
+  const porComun = vectoresBD.filter((v) => normalizar(v.nombre_comun) === n);
+  const v = porCientifico.length === 1 ? porCientifico[0] : porComun.length === 1 ? porComun[0] : null;
+  if (!v) return undefined; // no existe en la base (o el nombre común es de varios vectores)
+  return { vector: v.id, nombre_cientifico: v.nombre_cientifico, nombre_comun: v.nombre_comun || '', transmision: '' };
+}
+
+/** Campos que no valen → { campo: true }. Se marcan en rojo suave y no se guarda. */
+function validar(form, vectoresBD) {
   const e = {};
   if (!form.nombre.trim()) e.nombre = true;
   if (!form.agente_causal.trim()) e.agente = true;
   if (!codigoDe(form.tipo, TIPO)) e.tipo = true;
   if (!codigoDe(form.vacuna, VACUNA)) e.vacuna = true;
   if (!codigoDe(form.tratamiento, TRATAMIENTO)) e.tratamiento = true;
-  const utiles = form.fases.filter((f) => !esFaseVacia(f));
+  const hayUtiles = form.fases.some((f) => !esFaseVacia(f));
   form.fases.forEach((f, i) => {
-    if (esFaseVacia(f) && utiles.length) return; // una fase vacía de más simplemente no se guarda
+    if (esFaseVacia(f) && hayUtiles) return; // una fila vacía de más no se guarda
     if (!texto(f.nombre).trim()) e[`fase-${i}-nombre`] = true;
-    if (!texto(f.duracion).trim()) e[`fase-${i}-duracion`] = true;
+    if (!diasNormalizados(f.duracion)) e[`fase-${i}-dias`] = true;
   });
   if (!form.fases.length) e.fases = true;
+  const vistos = new Set();
+  form.vectores.forEach((fila, i) => {
+    const v = resolverVector(fila, vectoresBD);
+    if (v === null) return;
+    if (v === undefined || vistos.has(normalizar(v.nombre_cientifico))) e[`vector-${i}`] = true;
+    else vistos.add(normalizar(v.nombre_cientifico));
+  });
   return e;
-}
-
-// ---- Campo de texto con autocompletado: sugerencias recién al escribir, flechas + Enter o mouse ----
-function Autocompletar({ valor, onCambiar, onElegir, opciones, placeholder, className = '', error = false, minLetras = 1 }) {
-  const ref = useRef(null);
-  const [abierto, setAbierto] = useState(false);
-  const [activa, setActiva] = useState(-1);
-  const [pos, setPos] = useState(null);
-  const escrito = normalizar(valor);
-
-  const sugerencias = useMemo(() => {
-    if (escrito.length < minLetras) return [];
-    return opciones
-      .filter((o) => normalizar(o).includes(escrito) && normalizar(o) !== escrito)
-      .sort((a, b) => Number(normalizar(b).startsWith(escrito)) - Number(normalizar(a).startsWith(escrito)))
-      .slice(0, 6);
-  }, [opciones, escrito, minLetras]);
-  const visible = abierto && sugerencias.length > 0;
-
-  // La lista va en el body (las tarjetas recortan lo que sobresale) y sigue al campo
-  useLayoutEffect(() => {
-    if (!visible) return undefined;
-    const ubicar = () => {
-      const r = ref.current?.getBoundingClientRect();
-      if (r) setPos({ left: r.left, top: r.bottom + 3, ancho: r.width });
-    };
-    ubicar();
-    window.addEventListener('scroll', ubicar, true);
-    window.addEventListener('resize', ubicar);
-    return () => { window.removeEventListener('scroll', ubicar, true); window.removeEventListener('resize', ubicar); };
-  }, [visible, valor]);
-
-  const elegir = (o) => { (onElegir || onCambiar)(o); setAbierto(false); setActiva(-1); };
-  const alTeclear = (e) => {
-    if (!visible) return;
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActiva((a) => (a + 1) % sugerencias.length); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActiva((a) => (a <= 0 ? sugerencias.length - 1 : a - 1)); }
-    else if (e.key === 'Enter' && activa >= 0 && activa < sugerencias.length) { e.preventDefault(); elegir(sugerencias[activa]); }
-    else if (e.key === 'Escape') setAbierto(false);
-  };
-
-  return (
-    <>
-      <input
-        ref={ref}
-        className={`exe-input ${className}${error ? ' is-error' : ''}`}
-        value={valor}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={visible}
-        autoComplete="off"
-        onChange={(e) => { onCambiar(e.target.value); setAbierto(true); setActiva(-1); }}
-        onFocus={() => setAbierto(true)}
-        onBlur={() => setAbierto(false)}
-        onKeyDown={alTeclear}
-      />
-      {visible && pos && createPortal(
-        <ul className="exe-sugerencias" role="listbox" style={{ left: pos.left, top: pos.top, minWidth: Math.max(pos.ancho, 150) }}>
-          {sugerencias.map((o, i) => (
-            <li
-              key={o}
-              role="option"
-              aria-selected={i === activa}
-              className={i === activa ? 'is-activa' : ''}
-              onMouseDown={(e) => { e.preventDefault(); elegir(o); }}
-              onMouseEnter={() => setActiva(i)}
-            >
-              {o}
-            </li>
-          ))}
-        </ul>,
-        document.body,
-      )}
-    </>
-  );
 }
 
 // Tarjeta chica de arriba (como ORDEN / FAMILIA en /explorar-vectores).
@@ -140,31 +104,23 @@ function TarjetaDato({ titulo, semilla, clave, children }) {
   );
 }
 
-// Tarjeta con encabezado de galaxia y contenido blanco (como ENFERMEDADES en /explorar-vectores)
-function TarjetaGrande({ titulo, semilla, className = '', children }) {
+// Tarjeta con encabezado de galaxia y contenido blanco (como ENFERMEDADES en /explorar-vectores).
+// `accion`: botón cuadrado opcional pegado a la derecha del encabezado.
+function TarjetaGrande({ titulo, semilla, className = '', accion = null, children }) {
   return (
     <div className={`spec-editorial-card enfermedades-card ${className}`}>
-      <span><SpaceGL seed={semilla} />{titulo}</span>
+      <span><SpaceGL seed={semilla} />{titulo}{accion}</span>
       <div className="exe-lista">{children}</div>
     </div>
   );
 }
 
-// Texto clickeable dentro de una tarjeta blanca (un <button> lo pinta de blanco la regla global de bolivia.css)
-function Accion({ children, onClick, titulo, className = '' }) {
-  const activar = (e) => { e.stopPropagation(); onClick(); };
+// Botón cuadrado con ícono blanco que pasa a dorado (mismo estilo que la columna derecha)
+function BotonCuadro({ titulo, onClick, className = '', children }) {
   return (
-    <span
-      role="button"
-      tabIndex={0}
-      title={titulo}
-      aria-label={titulo}
-      className={`exe-accion ${className}`}
-      onClick={activar}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activar(e); } }}
-    >
-      {children}
-    </span>
+    <button type="button" className={`exe-btn-cuadro ${className}`} onClick={onClick} title={titulo} aria-label={titulo}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+    </button>
   );
 }
 
@@ -187,11 +143,10 @@ export default function ExplorarEnfermedades() {
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(null);
   const [vectoresBD, setVectoresBD] = useState([]);
-  const [fase, setFase] = useState(0);              // fase elegida en la línea de tiempo
+  const [fase, setFase] = useState(0);              // fase elegida (línea de tiempo y tabla)
   const [modo, setModo] = useState('ver');          // 'ver' | 'crear' | 'editar'
   const [form, setForm] = useState(FORMULARIO_VACIO);
   const [intentoGuardar, setIntentoGuardar] = useState(false);
-  const [nuevoVector, setNuevoVector] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState('');       // error del servidor (sin alert)
   const [imagenMapa, setImagenMapa] = useState(null); // copia del mapa para el PDF
@@ -211,7 +166,7 @@ export default function ExplorarEnfermedades() {
   }, []);
 
   useEffect(() => { cargar(); }, [cargar]);
-  // Vectores de la base: para sugerirlos al crear o editar
+  // Vectores de la base: para validar los que se escriben al crear o editar
   useEffect(() => {
     obtenerVectores().then((v) => setVectoresBD(Array.isArray(v) ? v : [])).catch(() => setVectoresBD([]));
   }, []);
@@ -232,56 +187,59 @@ export default function ExplorarEnfermedades() {
   // Al cambiar de enfermedad vuelve a quedar elegida la primera fase
   useEffect(() => { setFase(0); }, [actual?.id]);
 
-  // Lo que se muestra: la enfermedad actual o, al crear/editar, lo que se va escribiendo
   const enEdicion = modo !== 'ver';
-  const mostrada = enEdicion ? form : actual;
-  const fases = Array.isArray(mostrada?.fases) ? mostrada.fases : [];
+  const errores = enEdicion && intentoGuardar ? validar(form, vectoresBD) : {};
+
+  // Fases que se muestran (en edición, las filas de la tabla tal como se van escribiendo)
+  const fases = useMemo(() => {
+    if (enEdicion) {
+      return form.fases.map((f, i) => {
+        const dias = diasNormalizados(f.duracion);
+        return { nombre: f.nombre.trim() || `FASE ${i + 1}`, duracion: dias || f.duracion.trim(), dias: diasPromedio(dias), sintomas: [] };
+      });
+    }
+    return Array.isArray(actual?.fases) ? actual.fases : [];
+  }, [enEdicion, form.fases, actual]);
   const faseSel = fases.length ? Math.max(0, Math.min(fase, fases.length - 1)) : -1;
-  const faseActual = faseSel >= 0 ? fases[faseSel] : null;
-  const vectoresMostrados = (Array.isArray(mostrada?.vectores) ? mostrada.vectores : []).filter((v) => v?.nombre_cientifico);
-  const errores = enEdicion && intentoGuardar ? validar(form) : {};
+
+  // Vectores que se muestran (en edición, los que ya se reconocen en la base)
+  const vectoresMostrados = useMemo(() => (enEdicion
+    ? form.vectores.map((fila) => resolverVector(fila, vectoresBD)).filter(Boolean)
+    : (Array.isArray(actual?.vectores) ? actual.vectores : [])).filter((v) => v?.nombre_cientifico),
+  [enEdicion, form.vectores, vectoresBD, actual]);
 
   // ---- Mapa: calor solo alrededor de las zonas donde están sus vectores ----
   const claveVectores = vectoresMostrados.map((v) => v.nombre_cientifico).join('|');
   const nombresVectores = useMemo(() => (claveVectores ? claveVectores.split('|') : []), [claveVectores]);
   const mapa = useMapaEnfermedad(nombresVectores);
 
-  // ---- Sugerencias para el autocompletado ----
-  const sugerenciasSintomas = useMemo(() => {
-    const vistos = new Map();
-    enfermedades.forEach((e) => (e.fases || []).forEach((f) => sintomasDe(f).forEach((s) => {
-      if (!vistos.has(normalizar(s))) vistos.set(normalizar(s), texto(s).toUpperCase());
-    })));
-    return [...vistos.values()];
-  }, [enfermedades]);
-  const etiquetaVector = (v) => `${texto(v.nombre_comun || v.nombre_cientifico).toUpperCase()} · ${texto(v.nombre_cientifico)}`;
-  const vectoresDisponibles = vectoresBD.filter((v) => v?.nombre_cientifico
-    && !form.vectores.some((x) => normalizar(x.nombre_cientifico) === normalizar(v.nombre_cientifico)));
-
   // ---- ABM ----
   const entrarEdicion = (nuevoForm, nuevoModo) => {
     setForm(nuevoForm);
     setFase(0);
     setIntentoGuardar(false);
-    setNuevoVector('');
     setMensaje('');
     setModo(nuevoModo);
   };
   const abrirCrear = () => entrarEdicion({ ...FORMULARIO_VACIO, fases: [faseVacia()] }, 'crear');
   const abrirEditar = () => {
     if (!actual) return;
-    const fasesActuales = Array.isArray(actual.fases) && actual.fases.length ? actual.fases : [faseVacia()];
     entrarEdicion({
       nombre: texto(actual.nombre),
       tipo: TIPO[actual.tipo] || texto(actual.tipo),
       agente_causal: texto(actual.agente_causal),
       vacuna: VACUNA[actual.vacuna] || '',
       tratamiento: TRATAMIENTO[actual.tratamiento] || '',
-      // se recuerda la duración original para conservar los días si no cambia
-      fases: fasesActuales.map((f) => ({
-        ...f, nombre: texto(f.nombre), duracion: texto(f.duracion), descripcion: texto(f.descripcion), sintomas: sintomasDe(f).map(texto), original: texto(f.duracion),
+      // se recuerda la duración original para conservar los días aproximados si no cambia
+      fases: (Array.isArray(actual.fases) && actual.fases.length ? actual.fases : [faseVacia()]).map((f) => ({
+        nombre: texto(f.nombre),
+        sintomas: Array.isArray(f.sintomas) ? sintomasDe(f).join(', ') : texto(f.sintomas),
+        duracion: texto(f.duracion),
+        descripcion: texto(f.descripcion),
+        dias: f.dias,
+        original: texto(f.duracion),
       })),
-      vectores: (actual.vectores || []).map((v) => ({ ...v })),
+      vectores: (actual.vectores || []).map((v) => ({ texto: texto(v.nombre_cientifico), original: { ...v } })),
     }, 'editar');
   };
   const cancelar = () => { setModo('ver'); setFase(0); setIntentoGuardar(false); setMensaje(''); };
@@ -296,28 +254,18 @@ export default function ExplorarEnfermedades() {
     setForm((f) => ({ ...f, fases: f.fases.filter((_, k) => k !== i) }));
     setFase((s) => Math.max(0, s >= i ? s - 1 : s));
   };
-  const cambiarSintoma = (k, valor) => {
-    if (faseSel < 0) return;
-    const lista = [...(form.fases[faseSel]?.sintomas || [])];
-    lista[k] = valor;
-    cambiarFase(faseSel, 'sintomas', lista);
-  };
-  const quitarSintoma = (k) => {
-    if (faseSel < 0) return;
-    cambiarFase(faseSel, 'sintomas', (form.fases[faseSel]?.sintomas || []).filter((_, j) => j !== k));
-  };
-  const agregarVector = (etiqueta) => {
-    const v = vectoresDisponibles.find((x) => etiquetaVector(x) === etiqueta);
-    setNuevoVector('');
-    if (!v) return;
-    cambiar('vectores', [...form.vectores, { vector: v.id, nombre_cientifico: v.nombre_cientifico, nombre_comun: v.nombre_comun || '', transmision: '' }]);
-  };
-  const quitarVector = (i) => cambiar('vectores', form.vectores.filter((_, k) => k !== i));
+  // Vectores: la última fila vacía sirve para agregar uno nuevo; dejar una fila vacía lo quita
+  const cambiarVector = (i, valor) => setForm((f) => {
+    const filas = [...f.vectores];
+    if (i >= filas.length) filas.push({ texto: valor, original: null });
+    else filas[i] = { ...filas[i], texto: valor };
+    return { ...f, vectores: filas };
+  });
 
   const guardar = async () => {
-    const encontrados = validar(form);
+    const encontrados = validar(form, vectoresBD);
     if (Object.keys(encontrados).length) {
-      // se marcan en rojo suave; si el problema está en una fase, se abre esa fase
+      // se marcan en rojo suave; si el problema está en una fase, queda elegida esa fase
       setIntentoGuardar(true);
       const faseConError = Object.keys(encontrados).map((k) => k.match(/^fase-(\d+)-/)).find(Boolean);
       if (faseConError) setFase(Number(faseConError[1]));
@@ -329,15 +277,18 @@ export default function ExplorarEnfermedades() {
       agente_causal: form.agente_causal.trim(),
       vacuna: codigoDe(form.vacuna, VACUNA),
       tratamiento: codigoDe(form.tratamiento, TRATAMIENTO),
-      fases: form.fases.filter((f) => !esFaseVacia(f)).map((f) => ({
-        nombre: f.nombre.trim(),
-        duracion: f.duracion.trim(),
-        sintomas: (f.sintomas || []).map((s) => texto(s).trim()).filter(Boolean),
-        descripcion: texto(f.descripcion).trim(),
-        // si no cambió la duración se conservan los días; si cambió, el backend los calcula del texto
-        ...(f.original !== undefined && f.original === f.duracion && f.dias ? { dias: f.dias } : {}),
-      })),
-      vectores: form.vectores.map((v) => ({
+      fases: form.fases.filter((f) => !esFaseVacia(f)).map((f) => {
+        const dias = diasNormalizados(f.duracion);
+        return {
+          nombre: f.nombre.trim(),
+          duracion: dias,
+          sintomas: texto(f.sintomas).split(',').map((s) => s.trim()).filter(Boolean),
+          descripcion: texto(f.descripcion).trim(),
+          // si no cambió la duración se conservan los días aproximados; si cambió, los calcula el backend
+          ...(f.original !== undefined && diasNormalizados(f.original) === dias && f.dias ? { dias: f.dias } : {}),
+        };
+      }),
+      vectores: form.vectores.map((fila) => resolverVector(fila, vectoresBD)).filter(Boolean).map((v) => ({
         vector: v.vector ?? null, nombre_cientifico: v.nombre_cientifico, nombre_comun: v.nombre_comun || '', transmision: texto(v.transmision).trim(),
       })),
     };
@@ -384,70 +335,49 @@ export default function ExplorarEnfermedades() {
 
   const irAFicha = (v) => { if (v.vector) navigate(`/explorar-vectores?vector=${encodeURIComponent(v.vector)}`); };
 
-  // ---- Tarjeta LÍNEA DE TIEMPO ----
-  const tarjetaTiempo = enEdicion ? (
-    <div className="exe-fases-edicion" role="group" aria-label="Fases de la enfermedad">
-      {form.fases.map((f, i) => {
-        const conError = errores[`fase-${i}-nombre`] || errores[`fase-${i}-duracion`];
-        return (
-          <div
-            key={i}
-            role="button"
-            tabIndex={0}
-            aria-pressed={i === faseSel}
-            className={`exe-fase-ed${i === faseSel ? ' is-seleccionada' : ''}${conError ? ' is-error' : ''}`}
-            onClick={() => setFase(i)}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFase(i); } }}
-          >
-            <span className="exe-fase-ed-linea"><svg className="exe-fase-ed-circulo" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" /></svg></span>
-            <span className="exe-fase-ed-nombre">{f.nombre.trim() || 'NUEVA FASE'}</span>
-            <span className="exe-fase-ed-duracion">{f.duracion.trim() || 'DURACIÓN'}</span>
-            <Accion titulo="Quitar fase" className="exe-quitar exe-fase-ed-quitar" onClick={() => quitarFase(i)}>×</Accion>
-          </div>
-        );
-      })}
-      <Accion titulo="Agregar fase" className={`exe-mas${errores.fases ? ' is-error' : ''}`} onClick={agregarFase}>+</Accion>
-    </div>
-  ) : fases.length ? (
-    <LineaTiempo key={actual?.id} fases={fases} seleccion={faseSel} onSeleccionar={setFase} />
-  ) : <div className="exe-vacio">SIN FASES REGISTRADAS</div>;
+  // ---- Tarjeta LÍNEA DE TIEMPO (alto fijo) ----
+  const tarjetaTiempo = fases.length
+    ? <LineaTiempo key={enEdicion ? 'edicion' : actual?.id} fases={fases} seleccion={faseSel} onSeleccionar={setFase} />
+    : <div className="exe-vacio">SIN FASES REGISTRADAS</div>;
 
-  // ---- Tarjeta SÍNTOMAS (en edición: nombre, duración y síntomas de la fase elegida) ----
-  const sintomasVer = sintomasDe(faseActual);
+  // ---- Tarjeta SÍNTOMAS: una fila por fase · FASE | SÍNTOMAS | DÍAS (como METAMORFOSIS del ABM) ----
   let tarjetaSintomas;
   if (enEdicion) {
-    const lista = faseActual?.sintomas || [];
-    tarjetaSintomas = faseActual ? (
-      <div className="exe-filas exe-edicion">
-        <input className={`exe-input${errores[`fase-${faseSel}-nombre`] ? ' is-error' : ''}`} value={faseActual.nombre} placeholder="NOMBRE DE LA FASE" aria-label="Nombre de la fase" onChange={(e) => cambiarFase(faseSel, 'nombre', e.target.value)} />
-        <input className={`exe-input${errores[`fase-${faseSel}-duracion`] ? ' is-error' : ''}`} value={faseActual.duracion} placeholder="DURACIÓN (POR EJEMPLO: 7–14 DÍAS)" aria-label="Duración de la fase" onChange={(e) => cambiarFase(faseSel, 'duracion', e.target.value)} />
-        {[...lista, ''].map((s, k) => (
-          <div key={k} className="exe-fila-edicion">
-            <Autocompletar
-              valor={texto(s)}
-              onCambiar={(v) => cambiarSintoma(k, v)}
-              opciones={sugerenciasSintomas}
-              placeholder={k === lista.length ? 'AGREGAR SÍNTOMA' : 'SÍNTOMA'}
-            />
-            {k < lista.length && <Accion titulo="Quitar síntoma" className="exe-quitar" onClick={() => quitarSintoma(k)}>×</Accion>}
+    tarjetaSintomas = form.fases.length ? (
+      <div className="exe-tabla exe-tabla-edicion">
+        {form.fases.map((f, i) => (
+          <div key={i} className={`exe-tabla-fila${i === faseSel ? ' is-seleccionada' : ''}`} onFocus={() => setFase(i)}>
+            <input className={`exe-input${errores[`fase-${i}-nombre`] ? ' is-error' : ''}`} value={f.nombre} aria-label={`Fase ${i + 1}: nombre`} onChange={(e) => cambiarFase(i, 'nombre', e.target.value)} />
+            <input className="exe-input exe-centrado" value={f.sintomas} aria-label={`Fase ${i + 1}: síntomas separados por coma`} onChange={(e) => cambiarFase(i, 'sintomas', e.target.value)} />
+            <input className={`exe-input exe-derecha${errores[`fase-${i}-dias`] ? ' is-error' : ''}`} value={f.duracion} aria-label={`Fase ${i + 1}: días (números o AÑOS)`} onChange={(e) => cambiarFase(i, 'duracion', soloDias(e.target.value))} />
+            <BotonCuadro titulo="Quitar fase" className="exe-btn-fila" onClick={() => quitarFase(i)}>
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </BotonCuadro>
           </div>
         ))}
-        {!sintomasDe(faseActual).length && (
-          <input className="exe-input exe-input-frase" value={faseActual.descripcion || ''} placeholder="Frase del periodo silencioso (opcional)" aria-label="Frase del periodo silencioso" onChange={(e) => cambiarFase(faseSel, 'descripcion', e.target.value)} />
-        )}
       </div>
-    ) : <div className="exe-vacio">AGREGA UNA FASE CON EL +</div>;
-  } else if (sintomasVer.length) {
+    ) : <div className={`exe-vacio${errores.fases ? ' is-error' : ''}`}>AGREGA UNA FASE CON EL +</div>;
+  } else if (fases.length) {
     tarjetaSintomas = (
-      <div key={`${actual?.id}-${faseSel}`} className="exe-filas exe-aparece">
-        {sintomasVer.map((s, k) => <div key={k} className="exe-fila"><span>{s}</span></div>)}
-      </div>
-    );
-  } else if (faseActual) {
-    tarjetaSintomas = (
-      <div key={`${actual?.id}-${faseSel}`} className="exe-filas exe-aparece">
-        <div className="exe-fila exe-silencio"><span>PERIODO SILENCIOSO</span></div>
-        <p className="exe-detalle-texto">{faseActual.descripcion || FRASE_SILENCIO}</p>
+      <div key={actual?.id} className="exe-tabla exe-aparece">
+        {fases.map((f, i) => {
+          const elegir = () => setFase(i);
+          return (
+            <div
+              key={i}
+              role="button"
+              tabIndex={0}
+              aria-pressed={i === faseSel}
+              className={`exe-tabla-fila${i === faseSel ? ' is-seleccionada' : ''}`}
+              onClick={elegir}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } }}
+            >
+              <span>{f.nombre}</span>
+              <span className="exe-centrado">{sintomasDe(f).join(', ') || '—'}</span>
+              <span className="exe-derecha">{f.duracion || '—'}</span>
+            </div>
+          );
+        })}
       </div>
     );
   } else {
@@ -457,19 +387,15 @@ export default function ExplorarEnfermedades() {
   // ---- Tarjeta VECTORES: nombre común a la izquierda y científico en cursiva a la derecha ----
   const tarjetaVectores = enEdicion ? (
     <div className="exe-filas exe-edicion">
-      {form.vectores.map((v, i) => (
-        <div key={`${v.nombre_cientifico}-${i}`} className="exe-fila">
-          <span>{v.nombre_comun || v.nombre_cientifico}</span>
-          <span className="exe-fila-derecha"><em>{v.nombre_cientifico}</em><Accion titulo="Quitar vector" className="exe-quitar" onClick={() => quitarVector(i)}>×</Accion></span>
-        </div>
+      {[...form.vectores, { texto: '', original: null }].map((fila, i) => (
+        <input
+          key={i}
+          className={`exe-input${errores[`vector-${i}`] ? ' is-error' : ''}`}
+          value={fila.texto}
+          aria-label={i === form.vectores.length ? 'Agregar vector (nombre común o científico)' : `Vector ${i + 1}`}
+          onChange={(e) => cambiarVector(i, e.target.value)}
+        />
       ))}
-      <Autocompletar
-        valor={nuevoVector}
-        onCambiar={setNuevoVector}
-        onElegir={agregarVector}
-        opciones={vectoresDisponibles.map(etiquetaVector)}
-        placeholder={vectoresDisponibles.length ? 'AGREGAR VECTOR' : 'NO HAY MÁS VECTORES EN LA BASE'}
-      />
     </div>
   ) : vectoresMostrados.length ? (
     <div key={actual?.id} className="exe-filas exe-aparece">
@@ -494,6 +420,11 @@ export default function ExplorarEnfermedades() {
 
   const hayContenido = enEdicion || actual;
   const claveVista = enEdicion ? 'edicion' : actual?.id;
+  const botonAgregarFase = enEdicion ? (
+    <BotonCuadro titulo="Agregar fase" className={`exe-btn-encabezado${errores.fases ? ' is-error' : ''}`} onClick={agregarFase}>
+      <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+    </BotonCuadro>
+  ) : null;
 
   return (
     <div className="dashboard-page explorar-vectores-root explorar-enfermedades-root">
@@ -510,7 +441,9 @@ export default function ExplorarEnfermedades() {
                 <div className="editorial-empty-state fade-in">
                   <h3 className="empty-state-title">{errorCarga || 'NO HAY ENFERMEDADES EN EL CATÁLOGO'}</h3>
                   {!errorCarga && canEditCreateDelete && (
-                    <Accion className="exe-agregar" onClick={abrirCrear}>+ REGISTRAR NUEVA ENFERMEDAD</Accion>
+                    <BotonCuadro titulo="Registrar nueva enfermedad (solo Administrador)" className="exe-btn-vacio" onClick={abrirCrear}>
+                      <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                    </BotonCuadro>
                   )}
                 </div>
               ) : (
@@ -575,17 +508,17 @@ export default function ExplorarEnfermedades() {
                     <div className="dossier-top-cards">
                       <TarjetaDato titulo="TIPO" semilla={0.52} clave={claveVista}>
                         {enEdicion
-                          ? <Autocompletar valor={form.tipo} onCambiar={(v) => cambiar('tipo', v)} opciones={Object.values(TIPO)} placeholder="TIPO" className="exe-centrado" error={errores.tipo} />
+                          ? <input className={`exe-input exe-centrado${errores.tipo ? ' is-error' : ''}`} value={form.tipo} aria-label="Tipo: viral, parasitaria o bacteriana" onChange={(e) => cambiar('tipo', e.target.value)} />
                           : (TIPO[actual.tipo] || texto(actual.tipo).toUpperCase())}
                       </TarjetaDato>
                       <TarjetaDato titulo="VACUNA" semilla={0.67} clave={claveVista}>
                         {enEdicion
-                          ? <Autocompletar valor={form.vacuna} onCambiar={(v) => cambiar('vacuna', v)} opciones={Object.values(VACUNA)} placeholder="VACUNA" className="exe-centrado" error={errores.vacuna} />
+                          ? <input className={`exe-input exe-centrado${errores.vacuna ? ' is-error' : ''}`} value={form.vacuna} aria-label="Vacuna: sí, no o en desarrollo" onChange={(e) => cambiar('vacuna', e.target.value)} />
                           : (VACUNA[actual.vacuna] || '—')}
                       </TarjetaDato>
                       <TarjetaDato titulo="TRATAMIENTO" semilla={0.82} clave={claveVista}>
                         {enEdicion
-                          ? <Autocompletar valor={form.tratamiento} onCambiar={(v) => cambiar('tratamiento', v)} opciones={Object.values(TRATAMIENTO)} placeholder="TRATAMIENTO" className="exe-centrado" error={errores.tratamiento} />
+                          ? <input className={`exe-input exe-centrado${errores.tratamiento ? ' is-error' : ''}`} value={form.tratamiento} aria-label="Tratamiento: sí, sintomático o no" onChange={(e) => cambiar('tratamiento', e.target.value)} />
                           : (TRATAMIENTO[actual.tratamiento] || '—')}
                       </TarjetaDato>
                     </div>
@@ -608,7 +541,7 @@ export default function ExplorarEnfermedades() {
                     <TarjetaGrande titulo="LÍNEA DE TIEMPO" semilla={0.45} className="exe-tarjeta-tiempo">{tarjetaTiempo}</TarjetaGrande>
 
                     <div className="dossier-bottom-cards">
-                      <TarjetaGrande titulo={enEdicion ? 'FASE Y SÍNTOMAS' : 'SÍNTOMAS'} semilla={0.41}>{tarjetaSintomas}</TarjetaGrande>
+                      <TarjetaGrande titulo="SÍNTOMAS" semilla={0.41} className="exe-tarjeta-sintomas" accion={botonAgregarFase}>{tarjetaSintomas}</TarjetaGrande>
                       <TarjetaGrande titulo="VECTORES" semilla={0.37}>{tarjetaVectores}</TarjetaGrande>
                     </div>
                   </div>

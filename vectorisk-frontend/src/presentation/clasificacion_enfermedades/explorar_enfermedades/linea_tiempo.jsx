@@ -9,7 +9,12 @@ const ALTO_LINEA = 15;     // alto de cada línea de texto
 const SEG_DIBUJO = 0.35;   // segundos que tarda en dibujarse cada tramo
 const LETRA_PX = 7.6;      // ancho aproximado de una letra (14px, mayúsculas espaciadas)
 
-// Parte el nombre en líneas que quepan en el ancho del tramo, sin cortar palabras
+const MAX_LINEAS = 2;      // el nombre de la fase ocupa como máximo 2 líneas
+// Alto fijo: la tarjeta no crece ni se achica según la enfermedad (2 líneas de nombre + 1 de días)
+export const ALTO_SVG = Y_LINEA + R_CIRCULO + 10 + (MAX_LINEAS + 1) * ALTO_LINEA + 2;
+
+// Parte el nombre en líneas que quepan en el ancho del tramo, sin cortar palabras; si no entra
+// en MAX_LINEAS, la última termina en "…"
 function partir(texto, ancho) {
   const maximo = Math.max(6, Math.floor(ancho / LETRA_PX));
   const lineas = [];
@@ -18,8 +23,20 @@ function partir(texto, ancho) {
     if (ultima && `${ultima} ${p}`.length <= maximo) lineas[lineas.length - 1] = `${ultima} ${p}`;
     else lineas.push(p);
   });
-  return lineas;
+  if (lineas.length > MAX_LINEAS) {
+    const resto = lineas.slice(MAX_LINEAS - 1).join(' ');
+    lineas.length = MAX_LINEAS - 1;
+    lineas.push(`${resto.slice(0, Math.max(1, maximo - 1))}…`);
+  }
+  return lineas.map((l) => (l.length > maximo ? `${l.slice(0, Math.max(1, maximo - 1))}…` : l));
 }
+
+// Días de la fase: "7 – 14 DÍAS", "7 DÍAS" o "AÑOS"
+const textoDias = (duracion) => {
+  const d = String(duracion ?? '').trim().toUpperCase();
+  if (!d) return '';
+  return /^\d+(\s*[–-]\s*\d+)?$/.test(d) ? `${d} DÍAS` : d;
+};
 
 /**
  * LÍNEA DE TIEMPO de la enfermedad: un tramo por fase, con su círculo, el nombre debajo y la
@@ -44,7 +61,7 @@ export default function LineaTiempo({ fases, seleccion, onSeleccionar }) {
   // al logaritmo de la duración. Si no entra en la tarjeta, la línea se desplaza de lado.
   const pesos = fases.map((f) => Math.log10((Number(f.dias) || 1) + 1) + 0.6);
   const total = pesos.reduce((a, b) => a + b, 0) || 1;
-  const minimos = fases.map((f) => Math.max(4, ...`${f.nombre ?? ''} ${f.duracion ?? ''}`.split(' ').map((p) => p.length)) * LETRA_PX + 10);
+  const minimos = fases.map((f) => Math.max(4, ...`${f.nombre ?? ''} ${textoDias(f.duracion)}`.split(' ').map((p) => p.length)) * LETRA_PX + 10);
   const sumaMinimos = minimos.reduce((a, b) => a + b, 0);
   const disponible = Math.max(0, ancho - 2 * MARGEN_X - HUECO * (fases.length - 1));
   const sobrante = Math.max(0, disponible - sumaMinimos);
@@ -53,17 +70,16 @@ export default function LineaTiempo({ fases, seleccion, onSeleccionar }) {
     const largo = minimos[i] + (pesos[i] / total) * sobrante;
     const tramo = {
       ...f, xa: x, xb: x + largo, centro: x + largo / 2,
-      lineas: partir(f.nombre, largo), lineasDuracion: partir(f.duracion, largo),
+      lineas: partir(f.nombre, largo), dias: textoDias(f.duracion),
     };
     x += largo + HUECO;
     return tramo;
   });
   const anchoSvg = Math.max(ancho, x - HUECO + MARGEN_X);
-  const maxLineas = Math.max(2, ...tramos.map((t) => t.lineas.length + t.lineasDuracion.length));
-  const alto = Y_LINEA + R_CIRCULO + 10 + maxLineas * ALTO_LINEA + 4;
+  const alto = ALTO_SVG;
 
   return (
-    <div ref={ref} className="exe-linea-tiempo">
+    <div ref={ref} className="exe-linea-tiempo" style={{ height: ALTO_SVG }}>
       {ancho > 0 && (
         <svg width={anchoSvg} height={alto} viewBox={`0 0 ${anchoSvg} ${alto}`} role="group" aria-label="Fases de la enfermedad">
           {tramos.map((t, i) => {
@@ -86,7 +102,7 @@ export default function LineaTiempo({ fases, seleccion, onSeleccionar }) {
                 <circle className="exe-fase-circulo" cx={t.centro} cy={Y_LINEA} r={R_CIRCULO} />
                 <text className="exe-fase-texto" x={t.centro} y={yTexto} textAnchor="middle">
                   {t.lineas.map((l, k) => <tspan key={k} x={t.centro} dy={k === 0 ? 0 : ALTO_LINEA}>{l}</tspan>)}
-                  {t.lineasDuracion.map((l, k) => <tspan key={`d${k}`} className="exe-fase-duracion" x={t.centro} dy={ALTO_LINEA}>{l}</tspan>)}
+                  {t.dias && <tspan className="exe-fase-duracion" x={t.centro} dy={ALTO_LINEA}>{t.dias}</tspan>}
                 </text>
               </g>
             );

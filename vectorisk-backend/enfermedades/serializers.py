@@ -3,25 +3,8 @@ import re
 from rest_framework import serializers
 
 from explorar_vectores.models import ExplorarVectores
+from .duracion import a_dias, dias_promedio
 from .models import Enfermedad, EnfermedadVector
-
-
-# ---- Duración aproximada en días a partir del texto ("7–14 DÍAS", "4–8 SEMANAS", "AÑOS") ----
-_UNIDADES = [
-    (r'HORA', 1 / 24), (r'D[IÍ]A', 1), (r'SEMANA', 7), (r'MES', 30),
-    (r'D[EÉ]CADA', 3650), (r'A[NÑ]O', 365),
-]
-
-
-def dias_aproximados(texto):
-    t = str(texto or '').upper()
-    factor = next((f for patron, f in _UNIDADES if re.search(patron, t)), None)
-    if factor is None:
-        return 1
-    numeros = [float(n.replace(',', '.')) for n in re.findall(r'\d+(?:[.,]\d+)?', t)]
-    if not numeros:  # "AÑOS", "SEMANAS A MESES": se toma una cantidad típica de la unidad
-        return round(factor * 3, 2)
-    return round(sum(numeros) / len(numeros) * factor, 2)
 
 
 class EnfermedadVectorSerializer(serializers.ModelSerializer):
@@ -76,12 +59,16 @@ class EnfermedadSerializer(serializers.ModelSerializer):
             if isinstance(sintomas, str):
                 sintomas = [s for s in re.split(r'[\n,;]+', sintomas)]
             sintomas = [str(s).strip() for s in sintomas if str(s).strip()]
-            duracion = str(fase.get('duracion') or '').strip().upper()
+            # DÍAS: "7", "7 – 14" o "AÑOS"
+            duracion = a_dias(fase.get('duracion'))
+            if duracion is None:
+                raise serializers.ValidationError(
+                    f'Días de la fase "{fase["nombre"]}": escribe solo números (7 o 7 – 14) o AÑOS.')
             dias = fase.get('dias')
             try:
                 dias = float(dias)
             except (TypeError, ValueError):
-                dias = dias_aproximados(duracion)
+                dias = dias_promedio(duracion)
             limpias.append({
                 'nombre': str(fase['nombre']).strip(),
                 'duracion': duracion,

@@ -13,6 +13,10 @@ function EncuadreFijo() {
   const map = useMap();
   useEffect(() => {
     const encuadrar = () => {
+      // Al salir de la página (o si el marco está oculto) el contenedor queda en 0×0 o fuera del
+      // documento: encuadrar ahí da un zoom inválido y MapLibre falla ("reading '0'"). Se espera.
+      const el = map.getContainer();
+      if (!el?.isConnected || !el.clientWidth || !el.clientHeight) return;
       map.invalidateSize({ animate: false });
       map.fitBounds(LIMITES_BOLIVIA, { padding: [MARGEN, MARGEN], animate: false });
     };
