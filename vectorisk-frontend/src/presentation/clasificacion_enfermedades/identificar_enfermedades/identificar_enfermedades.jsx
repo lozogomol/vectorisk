@@ -59,8 +59,8 @@ function useMedia(consulta) {
 class Respaldo3D extends Component {
   constructor(props) { super(props); this.state = { fallo: false }; }
   static getDerivedStateFromError() { return { fallo: true }; }
-  componentDidCatch(e) { console.warn('Esfera 3D no disponible, se usa la de CSS:', e?.message); }
-  render() { return this.state.fallo ? this.props.respaldo : this.props.children; }
+  componentDidCatch(e) { console.warn('Esfera 3D no disponible, se usa la de CSS:', e?.message); this.props.alFallar?.(); }
+  render() { return this.state.fallo ? null : this.props.children; }
 }
 
 // Motor en un Web Worker: devuelve una promesa por pedido
@@ -165,7 +165,7 @@ function Tarjeta({ titulo, izquierda, derecha, className = '', children }) {
 }
 
 function ListaRespuestas({ historial, alElegir, habilitado }) {
-  if (!historial.length) return <p className="ide-vacio">AÚN NO HAY RESPUESTAS</p>;
+  if (!historial.length) return null;
   return (
     <ol className="ide-lista">
       <AnimatePresence initial={false}>
@@ -201,7 +201,6 @@ function ListaEnfermedades({ filas }) {
         <motion.li key={f.clase} layout transition={{ type: 'spring', stiffness: 220, damping: 28 }}>
           <div className={`ide-fila is-enfermedad${f.descartada ? ' is-descartada' : ''}${f.ganadora ? ' is-ganadora' : ''}`}>
             <span className="ide-tachable">{f.nombre}</span>
-            <span className="ide-estado">{f.ganadora ? 'RESULTADO' : f.descartada ? 'DESCARTADA' : 'EN JUEGO'}</span>
           </div>
         </motion.li>
       ))}
@@ -215,6 +214,7 @@ export default function IdentificarEnfermedades() {
   const turno = useRef(0);
   const celular = useMedia(CELULAR);
   const [usar3D, setUsar3D] = useState(puedeUsar3D);
+  const [listo3D, setListo3D] = useState(false); // la esfera 3D ya dibujó su primer cuadro
   const [pestana, setPestana] = useState('respuestas');
 
   // fase: inicio · pensando · pregunta · revelacion · resultado
@@ -329,7 +329,9 @@ export default function IdentificarEnfermedades() {
 
   const preguntaActual = fase === 'pregunta' ? paso?.pregunta : null;
   const numero = historial.length + 1;
-  const tituloCentral = fase === 'inicio' ? 'IDENTIFICAR ENFERMEDAD' : (enResultado ? 'RESULTADO' : fase === 'revelacion' ? 'REVELANDO…' : `PREGUNTA ${numero}`);
+  const tituloCentral = enResultado || fase === 'revelacion' ? 'RESULTADO' : `PREGUNTA ${numero}`;
+  const alFallar3D = useCallback(() => setUsar3D(false), []);
+  const alListo3D = useCallback(() => setListo3D(true), []);
 
   const botonVolver = fase !== 'inicio' && (
     <button type="button" className="ide-cuadrado" onClick={volver} disabled={!puedeVolver} aria-label="Volver a la pregunta anterior (Retroceso)" title="Volver (Retroceso)">
@@ -382,93 +384,106 @@ export default function IdentificarEnfermedades() {
                 <div className="ide-orbe-caja">
                   <div className="ide-orbe">
                     <div className="ide-orbe-esfera">
-                      {usar3D ? (
-                        <Respaldo3D respaldo={respaldo}>
-                          <Suspense fallback={respaldo}>
-                            <EsferaGL estado={estadoEsfera} confianza={confianza} riesgo={colorRiesgo} onFallo={() => setUsar3D(false)} />
+                      {/* La esfera CSS queda debajo mientras la 3D carga y se desvanece cuando ya pintó */}
+                      <AnimatePresence initial={false}>
+                        {(!usar3D || !listo3D) && (
+                          <motion.div key="css" className="ide-capa" exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>{respaldo}</motion.div>
+                        )}
+                      </AnimatePresence>
+                      {usar3D && (
+                        <Respaldo3D alFallar={alFallar3D}>
+                          <Suspense fallback={null}>
+                            <EsferaGL estado={estadoEsfera} confianza={confianza} riesgo={colorRiesgo} onFallo={alFallar3D} onListo={alListo3D} />
                           </Suspense>
                         </Respaldo3D>
-                      ) : respaldo}
+                      )}
                     </div>
                     <AnilloConfianza probabilidad={fase === 'inicio' ? 0 : mejor?.probabilidad || 0} confianza={confianza} riesgo={colorRiesgo} />
                   </div>
                 </div>
 
-                <Tarjeta titulo={tituloCentral} izquierda={botonVolver} derecha={botonesResultado} className="is-central">
-                  <AnimatePresence mode="wait">
-                    {fase === 'inicio' && (
-                      <motion.div key="inicio" className="ide-bloque" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-                        <p className="ide-pregunta"><TextoLetras texto="PIENSA EN TUS SÍNTOMAS. RESPONDE Y EL ORBE DESCUBRIRÁ QUÉ PODRÍAS TENER." /></p>
+                {/* Zona de alto fijo bajo la esfera: el orbe mide lo mismo en todos los estados (sin saltos) */}
+                <div className="ide-zona">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {fase === 'inicio' ? (
+                      <motion.div key="inicio" className="ide-inicio" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
                         {error && <p className="ide-error" role="alert">{error}</p>}
                         <div className="ide-botonera is-unica">
                           <SpaceGL />
-                          <motion.button type="button" className="ide-boton" onClick={comenzar} whileTap={{ scale: 0.95 }} autoFocus>COMENZAR</motion.button>
+                          <motion.button type="button" className="ide-boton" onClick={comenzar} whileTap={{ scale: 0.97, y: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} autoFocus>COMENZAR</motion.button>
                         </div>
                       </motion.div>
-                    )}
-
-                    {(fase === 'pregunta' || fase === 'pensando' || fase === 'revelacion') && (
-                      <motion.div key="juego" className="ide-bloque" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-                        <div className="ide-pregunta-caja" aria-live="polite">
+                    ) : (
+                      <motion.div key="juego" className="ide-zona-tarjeta" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                        <Tarjeta titulo={tituloCentral} izquierda={botonVolver} derecha={botonesResultado} className="is-central">
                           <AnimatePresence mode="wait">
-                            {preguntaActual && (
-                              <motion.p
-                                key={preguntaActual.id}
-                                className="ide-pregunta"
-                                initial={{ opacity: 0, y: 12 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -12, transition: { duration: 0.2 } }}
-                                transition={{ duration: 0.28 }}
-                              >
-                                <TextoLetras texto={preguntaActual.texto.toUpperCase()} />
-                              </motion.p>
+                            {(fase === 'pregunta' || fase === 'pensando' || fase === 'revelacion') && (
+                              <motion.div key="juego" className="ide-bloque" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+                                <div className="ide-pregunta-caja" aria-live="polite">
+                                  <AnimatePresence mode="wait">
+                                    {preguntaActual && (
+                                      <motion.p
+                                        key={preguntaActual.id}
+                                        className="ide-pregunta"
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -12, transition: { duration: 0.2 } }}
+                                        transition={{ duration: 0.28 }}
+                                      >
+                                        <TextoLetras texto={preguntaActual.texto.toUpperCase()} />
+                                      </motion.p>
+                                    )}
+                                  </AnimatePresence>
+                                </div>
+                                <div className="ide-botonera">
+                                  <SpaceGL />
+                                  {[[SI, 'SÍ', 'S'], [NO, 'NO', 'N'], [NO_SE, 'NO SÉ', '?']].map(([valor, texto, atajo]) => (
+                                    <motion.button
+                                      key={valor}
+                                      type="button"
+                                      className="ide-boton"
+                                      onClick={() => responder(valor)}
+                                      disabled={fase !== 'pregunta'}
+                                      whileTap={{ scale: 0.97, y: 1 }}
+                                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                                      title={`${texto} (tecla ${atajo})`}
+                                    >
+                                      {texto}
+                                    </motion.button>
+                                  ))}
+                                </div>
+                              </motion.div>
+                            )}
+
+                            {enResultado && paso && (
+                              <motion.div key="resultado" className="ide-bloque is-resultado" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+                                {seguro ? (
+                                  <>
+                                    <p className="ide-antetitulo"><TextoLetras texto="PODRÍAS TENER…" /></p>
+                                    <motion.h1 className="ide-nombre" initial={{ opacity: 0, letterSpacing: '0.4em' }} animate={{ opacity: 1, letterSpacing: '0.04em' }} transition={{ delay: 0.4, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
+                                      {nombreDe(mejor.clase)}
+                                    </motion.h1>
+                                    <motion.p className="ide-riesgo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
+                                      RIESGO: {RIESGO[bdMejor?.nivel_riesgo] || 'SIN DEFINIR'}
+                                    </motion.p>
+                                  </>
+                                ) : (
+                                  <>
+                                    <h1 className="ide-nombre is-dudoso"><TextoLetras texto="NO PUEDO ESTAR SEGURO…" /></h1>
+                                  </>
+                                )}
+                                <motion.div className="ide-podio" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.5 }}>
+                                  <PodioDonas items={podio} />
+                                </motion.div>
+                                <p className="ide-aviso">Resultado orientativo.</p>
+                              </motion.div>
                             )}
                           </AnimatePresence>
-                        </div>
-                        <div className="ide-botonera">
-                          <SpaceGL />
-                          {[[SI, 'SÍ', 'S'], [NO, 'NO', 'N'], [NO_SE, 'NO SÉ', '?']].map(([valor, texto, atajo]) => (
-                            <motion.button
-                              key={valor}
-                              type="button"
-                              className="ide-boton"
-                              onClick={() => responder(valor)}
-                              disabled={fase !== 'pregunta'}
-                              whileTap={{ scale: 0.94 }}
-                              title={`${texto} (tecla ${atajo})`}
-                            >
-                              {texto}
-                            </motion.button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {enResultado && paso && (
-                      <motion.div key="resultado" className="ide-bloque is-resultado" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
-                        {seguro ? (
-                          <>
-                            <p className="ide-antetitulo"><TextoLetras texto="PODRÍAS TENER…" /></p>
-                            <motion.h1 className="ide-nombre" initial={{ opacity: 0, letterSpacing: '0.4em' }} animate={{ opacity: 1, letterSpacing: '0.04em' }} transition={{ delay: 0.4, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
-                              {nombreDe(mejor.clase)}
-                            </motion.h1>
-                            <motion.p className="ide-riesgo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
-                              RIESGO: {RIESGO[bdMejor?.nivel_riesgo] || 'SIN DEFINIR'}
-                            </motion.p>
-                          </>
-                        ) : (
-                          <>
-                            <h1 className="ide-nombre is-dudoso"><TextoLetras texto="NO PUEDO ESTAR SEGURO…" /></h1>
-                            <motion.p className="ide-riesgo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>ESTAS SON LAS 3 MÁS PROBABLES</motion.p>
-                          </>
-                        )}
-                        <motion.div className="ide-podio" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.5 }}>
-                          <PodioDonas items={podio} />
-                        </motion.div>
+                        </Tarjeta>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </Tarjeta>
+                </div>
 
                 {/* Celular: TUS RESPUESTAS y ENFERMEDADES como pestañas debajo */}
                 {celular && (
@@ -500,11 +515,6 @@ export default function IdentificarEnfermedades() {
 
               {!celular && <div className="ide-columna is-derecha">{tarjetaEnfermedades}</div>}
 
-              {/* Barra de aviso a todo el ancho, como la barra de información del mapa */}
-              <div className="ide-barra">
-                <SpaceGL />
-                <span>RESULTADO ORIENTATIVO · NO REEMPLAZA EL DIAGNÓSTICO DE UN PROFESIONAL DE SALUD</span>
-              </div>
             </div>
           </div>
         </main>

@@ -1,11 +1,11 @@
 /* =====================================================================================
    IDENTIFICAR ENFERMEDADES — experiencia tipo "Akinator" con una esfera mágica.
-   Tarjetas del sistema (encabezado de galaxia con texto dorado, contenido blanco, esquinas rectas,
-   separación fina) alrededor de la esfera, sobre el fondo de galaxia a pantalla completa.
+   Mismo contenedor que el mapa /bolivia (marco azul noche y separación blanca fina) y tarjetas con
+   el estilo de sus barras: encabezado de galaxia con texto dorado y contenido blanco, sin sombras.
    Colores solo con las variables de welcome/fondo/colores.js.
    ===================================================================================== */
 
-/* ---- Marco: superficie de galaxia, como la barra de navegación ---- */
+/* ---- Marco: el mismo del mapa (borde azul noche de 2px), con la galaxia de fondo ---- */
 .identificar-enfermedades-root .dashboard-content > .ide-marco {
   position: relative;
   isolation: isolate;
@@ -13,18 +13,23 @@
   background-color: var(--espacio-base);
   background-image: var(--espacio-degradado);
   background-attachment: fixed;
-  border: 1px solid var(--espacio-borde) !important;
+  border: 2px solid var(--espacio-oscuro) !important;
   border-radius: 0;
+  box-shadow: none !important;
   color: var(--texto-claro);
 }
+.identificar-enfermedades-root {
+  /* Alto fijo de la zona bajo la esfera (pregunta / resultado / COMENZAR): el orbe no salta */
+  --ide-zona: clamp(290px, 40vh, 310px);
+}
 
-/* ---- Escenario: RESPUESTAS · ESFERA + PREGUNTA · ENFERMEDADES, y la barra de aviso abajo ---- */
+/* ---- Escenario: RESPUESTAS · ESFERA + PREGUNTA · ENFERMEDADES ---- */
 .ide-escenario {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: minmax(230px, 22%) minmax(0, 1fr) minmax(230px, 22%);
-  grid-template-rows: minmax(0, 1fr) var(--alto-barra);
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--gap-tarjetas);
   padding: var(--gap-tarjetas);
   box-sizing: border-box;
@@ -56,8 +61,10 @@
 }
 .ide-orbe {
   position: relative;
-  width: min(100cqw, 100cqh);
-  height: min(100cqw, 100cqh);
+  /* Cuadrado: el más grande que cabe, con tope; nunca se deforma */
+  width: min(100cqw, 100cqh, 560px);
+  height: min(100cqw, 100cqh, 560px);
+  flex: 0 0 auto;
 }
 /* El lienzo es más grande que el orbe para que la explosión de partículas no se corte */
 .ide-orbe-esfera {
@@ -65,7 +72,7 @@
   inset: -30%;
   pointer-events: none;
 }
-.ide-orbe-esfera > div,
+.ide-capa { position: absolute; inset: 0; }
 .ide-esfera-canvas {
   width: 100% !important;
   height: 100% !important;
@@ -99,14 +106,31 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border: 1px solid var(--azul-noche);
+  border: 1px solid var(--espacio-borde);
   background: var(--blanco);
+  box-shadow: none;
   box-sizing: border-box;
 }
 .ide-tarjeta.is-lateral { flex: 1; }
-.ide-tarjeta.is-central {
-  flex: 0 0 auto;
+.ide-tarjeta.is-central { width: 100%; height: 100%; }
+
+/* Zona de alto fijo bajo la esfera */
+.ide-zona {
+  flex: 0 0 var(--ide-zona);
+  height: var(--ide-zona);
   width: min(680px, 100%);
+  display: flex;
+  flex-direction: column;
+}
+.ide-zona-tarjeta { flex: 1; min-height: 0; display: flex; }
+.ide-inicio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 18px;
 }
 .ide-tarjeta-titulo {
   position: relative;
@@ -121,7 +145,7 @@
   background-color: var(--espacio-base);
   background-image: var(--espacio-degradado);
   background-attachment: fixed;
-  border-bottom: 1px solid var(--azul-noche);
+  border-bottom: 1px solid var(--espacio-borde);
   font-family: 'Calibri', sans-serif;
   font-size: 14px;
   font-weight: 700;
@@ -147,7 +171,7 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
-  padding: 12px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   color: var(--azul-noche);
@@ -185,11 +209,12 @@
 .ide-cuadrado:disabled { opacity: 0.4; cursor: default; }
 
 /* ---- Contenido de la tarjeta central ---- */
+.ide-tarjeta.is-central .ide-tarjeta-contenido { justify-content: center; }
 .ide-bloque {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
 }
 .ide-pregunta-caja {
   width: 100%;
@@ -233,9 +258,10 @@
   background-attachment: fixed;
   box-sizing: border-box;
 }
-.ide-botonera.is-unica { width: min(260px, 100%); }
+.ide-botonera.is-unica { width: min(240px, 100%); }
 .ide-boton {
-  flex: 1;
+  flex: 1 1 0;   /* SÍ · NO · NO SÉ exactamente del mismo ancho */
+  min-width: 0;
   height: 100%;
   margin: 0;
   padding: 0 12px;
@@ -249,7 +275,7 @@
   letter-spacing: 1.5px;
   text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: color 0.25s ease, background-color 0.25s ease;
 }
 .ide-boton + .ide-boton { border-left: 1px solid var(--espacio-borde); }
 .ide-boton:hover:not(:disabled),
@@ -261,7 +287,7 @@
 .ide-boton:disabled { opacity: 0.45; cursor: default; }
 
 /* Resultado */
-.ide-bloque.is-resultado { gap: 6px; }
+.ide-bloque.is-resultado { gap: 4px; }
 .ide-antetitulo {
   margin: 0;
   font-family: 'Calibri', sans-serif;
@@ -291,9 +317,35 @@
   color: var(--azul-noche);
 }
 .ide-podio {
-  width: min(420px, 100%);
-  margin-top: 8px;
+  width: min(360px, 100%);
+  margin-top: 6px;
   display: flex;
+}
+.ide-podio .idv-dona { flex-basis: 80px; }
+.ide-podio .idv-dona.is-primera { flex-basis: 100px; }
+.ide-podio .idv-dona-anillo strong { font-size: 15px; }
+.ide-podio .idv-dona.is-primera .idv-dona-anillo strong { font-size: 20px; }
+.ide-podio .idv-dona figcaption { font-size: 11px; }
+/* Aviso discreto, solo en el resultado */
+.ide-aviso {
+  margin: 6px 0 0;
+  font-family: 'Calibri', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: none;
+  color: rgba(var(--azul-noche-rgb), 0.45);
+}
+/* Pantallas bajas: el resultado se compacta para caber en la zona fija sin cortarse */
+@media (max-height: 700px) and (min-width: 900px) {
+  .ide-tarjeta.is-central .ide-tarjeta-contenido { padding-top: 6px; padding-bottom: 6px; }
+  .ide-bloque.is-resultado { gap: 2px; }
+  .ide-nombre { font-size: 24px; }
+  .ide-podio { margin-top: 2px; }
+  .ide-podio .idv-dona { flex-basis: 66px; gap: 4px; }
+  .ide-podio .idv-dona.is-primera { flex-basis: 84px; }
+  .ide-podio .idv-dona-anillo strong { font-size: 13px; }
+  .ide-podio .idv-dona.is-primera .idv-dona-anillo strong { font-size: 17px; }
+  .ide-aviso { margin-top: 2px; }
 }
 
 /* ---- Listas (TUS RESPUESTAS y ENFERMEDADES), como la tarjeta ENFERMEDADES del ABM ---- */
@@ -325,14 +377,13 @@
   color: var(--azul-noche);
   transition: background-color 0.2s ease, color 0.4s ease, opacity 0.4s ease;
 }
-.ide-fila > :last-child { flex: 0 0 auto; font-weight: 700; }
+.ide-respuesta { flex: 0 0 auto; font-weight: 700; }
 .ide-fila.is-boton { cursor: pointer; }
 .ide-fila.is-boton:not(.is-inactiva):hover,
 .ide-fila.is-boton:focus-visible { background: var(--gris-ceniza); outline: none; }
 .ide-fila.is-boton:not(.is-inactiva):hover > :first-child { text-decoration: underline; text-underline-offset: 3px; }
 .ide-fila.is-boton.is-inactiva { cursor: default; }
 .ide-respuesta.is-no_se { opacity: 0.6; }
-.ide-estado { font-size: 11px; letter-spacing: 1.5px; }
 
 /* Descartada: línea que tacha el nombre de izquierda a derecha, y todo pasa a gris claro */
 .ide-tachable { position: relative; }
@@ -359,37 +410,6 @@
   margin-right: 6px;
   color: var(--texto-acento);
 }
-.ide-vacio {
-  margin: auto 0;
-  text-align: center;
-  font-size: 13px;
-  opacity: 0.6;
-}
-
-/* ---- Barra de aviso: como la barra de información del mapa ---- */
-.ide-barra {
-  grid-column: 1 / -1;
-  position: relative;
-  z-index: 1;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  border: 1px solid var(--espacio-borde);
-  background-color: var(--espacio-base);
-  background-image: var(--espacio-degradado);
-  background-attachment: fixed;
-  font-family: 'Calibri', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--texto-claro);
-  box-sizing: border-box;
-}
 
 /* ---- Celular: esfera arriba, pregunta, pestañas y aviso, con desplazamiento ---- */
 .ide-escenario.is-celular {
@@ -402,18 +422,12 @@
 .ide-escenario.is-celular::-webkit-scrollbar { display: none; }
 .ide-escenario.is-celular .ide-centro { flex: 0 0 auto; }
 .ide-escenario.is-celular .ide-orbe-caja { flex: 0 0 auto; height: min(34vh, 72vw); }
-.ide-escenario.is-celular .ide-tarjeta.is-central { width: 100%; }
 .ide-escenario.is-celular .ide-pregunta { letter-spacing: 0.12em; }
 .ide-escenario.is-celular .ide-botonera:not(.is-unica) { height: 56px; }
 .ide-escenario.is-celular .ide-boton { font-size: 16px; }
-.ide-escenario.is-celular .ide-barra {
-  flex: 0 0 auto;
-  min-height: var(--alto-barra);
-  padding: 8px 12px;
-  font-size: 11px;
-  letter-spacing: 1px;
-  line-height: 1.3;
-}
+.ide-escenario.is-celular .ide-zona { flex: 0 0 auto; height: auto; width: 100%; }
+.ide-escenario.is-celular .ide-inicio { padding: 12px 0 18px; }
+.ide-escenario.is-celular .ide-tarjeta.is-central { height: auto; }
 .ide-tarjeta.is-pestanas { width: 100%; flex: 0 0 auto; }
 .ide-tarjeta.is-pestanas .ide-tarjeta-contenido { min-height: 160px; }
 .ide-pestanas { padding: 0; }

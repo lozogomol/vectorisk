@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Billboard, PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
@@ -230,7 +230,7 @@ function colorConfianza(confianza, riesgo, destino) {
   return destino.copy(DORADO).lerp(colorRiesgo.set(riesgo || ESFERA.dorado), (confianza - 0.5) / 0.5);
 }
 
-function Escena({ props }) {
+const Escena = memo(function Escena({ props }) {
   const grupo = useRef();
   const esfera = useRef();
   const halo = useRef();
@@ -275,11 +275,19 @@ function Escena({ props }) {
     return g;
   }, []);
   useEffect(() => () => geoPolvo.dispose(), [geoPolvo]);
+  // Al salir de la página: libera geometrías y materiales (R3F también lo hace; esto lo asegura)
+  useEffect(() => {
+    const raiz = grupo.current;
+    return () => raiz?.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  }, []);
 
   const interior = useMemo(() => new THREE.Color(), []);
   const camObj = useMemo(() => new THREE.Vector3(), []);
 
+  const cuadros = useRef(0);
   useFrame((_, deltaReal) => {
+    // Avisa cuando ya se dibujó (2.º cuadro): recién ahí se quita la esfera CSS de debajo, sin parpadeo
+    if (++cuadros.current === 2) props.current.onListo?.();
     const delta = Math.min(deltaReal, 0.05);
     const r = reloj.current;
     const { estado, confianza, riesgo } = props.current;
@@ -367,40 +375,65 @@ function Escena({ props }) {
       </points>
     </group>
   );
-}
+});
 
-export default function EsferaGL({ estado, confianza, riesgo, onFallo }) {
+// Opciones fijas del lienzo (objetos constantes: un render del padre nunca reconfigura el renderer)
+const CAMARA = { position: [0, 0, 10], fov: 35 };
+const OPCIONES_GL = { antialias: true, alpha: true, powerPreference: 'high-performance' };
+const MEDIDA = { scroll: false, debounce: { scroll: 0, resize: 0 } }; // se ajusta al instante al redimensionar
+const MAX_DPR = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 1.5);
+
+function EsferaGL({ estado, confianza, riesgo, onFallo, onListo }) {
   // Los cambios de estado no vuelven a renderizar la escena: se leen en cada cuadro
-  const props = useRef({ estado, confianza, riesgo });
-  props.current = { estado, confianza, riesgo };
+  const props = useRef({ estado, confianza, riesgo, onListo });
+  props.current = { estado, confianza, riesgo, onListo };
+  const alFallar = useRef(onFallo);
+  alFallar.current = onFallo;
 
-  const maxDpr = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 1.5);
-  const [dpr, setDpr] = useState(maxDpr);
+  // Resolución fija (hasta 1.5×). Solo baja a 1× una vez si la laptop no da abasto de forma
+  // sostenida: nunca sube y baja (eso pixela y hace parpadear la esfera)
+  const [dpr, setDpr] = useState(MAX_DPR);
   const [visible, setVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
+  const montado = useRef(true);
+  const quitarEscucha = useRef(null);
 
   // Pestaña oculta: la animación se detiene por completo
   useEffect(() => {
+    montado.current = true;
     const cambiar = () => setVisible(!document.hidden);
     document.addEventListener('visibilitychange', cambiar);
-    return () => document.removeEventListener('visibilitychange', cambiar);
+    return () => {
+      // Al salir, R3F libera el renderer y fuerza la pérdida del contexto: no es un fallo
+      montado.current = false;
+      quitarEscucha.current?.();
+      document.removeEventListener('visibilitychange', cambiar);
+    };
   }, []);
+
+  const alCrear = useCallback(({ gl }) => {
+    gl.setClearColor(0x000000, 0);
+    const perdido = (e) => { e.preventDefault(); if (montado.current) alFallar.current?.(); };
+    gl.domElement.addEventListener('webglcontextlost', perdido, { once: true });
+    quitarEscucha.current = () => gl.domElement.removeEventListener('webglcontextlost', perdido);
+  }, []);
+  const bajarResolucion = useCallback(() => setDpr(1), []);
 
   return (
     <Canvas
       className="ide-esfera-canvas"
       dpr={dpr}
+      resize={MEDIDA}
       frameloop={visible ? 'always' : 'never'}
-      camera={{ position: [0, 0, 10], fov: 35 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(0x000000, 0);
-        gl.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); onFallo?.(); }, { once: true });
-      }}
+      camera={CAMARA}
+      gl={OPCIONES_GL}
+      onCreated={alCrear}
       aria-hidden="true"
     >
-      {/* Si la laptop no da abasto, baja la resolución a 1× (y la sube cuando se recupera) */}
-      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maxDpr)} />
+      <PerformanceMonitor flipflops={3} onFallback={bajarResolucion} />
       <Escena props={props} />
     </Canvas>
   );
 }
+
+// memo: los renders de la página (cada pregunta) no tocan el lienzo; los cambios llegan por props.current
+export default memo(EsferaGL);
