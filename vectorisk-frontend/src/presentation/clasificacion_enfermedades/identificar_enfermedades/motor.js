@@ -16,11 +16,13 @@
 // ---- Umbrales (constantes para ajustar) ----
 export const UMBRAL_CONFIANZA = 0.7;   // la más probable debe superar esto…
 export const VENTAJA_MINIMA = 0.25;    // …y sacarle esta ventaja a la segunda
-export const MAX_PREGUNTAS = 12;       // máximo de preguntas por partida
+export const UMBRAL_DESCARTE = 0.02;   // por debajo de esto en dos pasos seguidos: DESCARTADA
 export const GANANCIA_MINIMA = 0.003;  // bits: por debajo, la pregunta ya no aporta
+export const MAX_PREGUNTAS = 18;       // tope de seguridad (normalmente para mucho antes)
 
 const AJUSTES = {
-  umbral: UMBRAL_CONFIANZA, ventaja: VENTAJA_MINIMA, maximo: MAX_PREGUNTAS, ganancia: GANANCIA_MINIMA,
+  umbral: UMBRAL_CONFIANZA, ventaja: VENTAJA_MINIMA, descarte: UMBRAL_DESCARTE,
+  maximo: MAX_PREGUNTAS, ganancia: GANANCIA_MINIMA,
 };
 
 const SUAVIZADO = 1; // Laplace, para estimar P(SÍ) de cada pregunta según la enfermedad
@@ -28,7 +30,7 @@ const SUAVIZADO = 1; // Laplace, para estimar P(SÍ) de cada pregunta según la 
 /**
  * Las preguntas. `variable` es el índice en las 18 variables del modelo (en orden):
  * la edad (0) es numérica y se convierte en dos preguntas por rango; el resto son 0/1.
- * `resumen` es lo que se muestra en TUS RESPUESTAS cuando la respuesta es SÍ.
+ * `resumen` es el texto corto que se muestra en TUS RESPUESTAS.
  */
 export const PREGUNTAS = [
   { id: 'menor_15', variable: 0, edad: [0, 15], texto: '¿Tienes menos de 15 años?', resumen: 'Menor de 15 años' },
@@ -198,31 +200,54 @@ function probSi(motor, pregunta, k, estado) {
   return (tasa * e.n + SUAVIZADO) / (e.n + 2 * SUAVIZADO);
 }
 
+// Entropía de las enfermedades EN JUEGO (renormalizadas): las descartadas no cuentan
+function entropiaEnJuego(ps, enJuego) {
+  const total = enJuego.reduce((t, k) => t + ps[k], 0) || 1;
+  return entropia(enJuego.map((k) => ps[k] / total));
+}
+
 /**
- * Siguiente paso de la partida. Devuelve las probabilidades actuales y, si corresponde seguir,
- * la pregunta que más reduce la entropía esperada; si no, `terminado` con el motivo.
+ * Siguiente paso de la partida. Devuelve las probabilidades, las enfermedades descartadas y,
+ * si corresponde seguir, la pregunta que más reduce la entropía esperada entre las que siguen
+ * en juego; si no, `terminado` con el motivo.
+ *
+ * Descarte: una enfermedad queda DESCARTADA si su probabilidad está bajo el umbral ahora Y
+ * también estaba bajo el umbral antes de la última respuesta (un solo cambio no alcanza).
+ * Se calcula siempre desde las respuestas, así que al VOLVER las que suben vuelven a estar en juego.
  */
 export function siguientePaso(motor, respuestas, orden, ajustes = AJUSTES) {
   const estado = estadoDesde(respuestas);
   const ps = motor.predecir(estado);
   const top = ranking(motor, ps);
   const respondidas = orden.length;
+
+  let previas = null;
+  if (respondidas > 0) {
+    const sinUltima = { ...respuestas };
+    delete sinUltima[orden[respondidas - 1]];
+    previas = motor.predecir(estadoDesde(sinUltima));
+  }
+  const descartadas = ps.map((p, k) => k)
+    .filter((k) => previas && ps[k] < ajustes.descarte && previas[k] < ajustes.descarte && k !== top[0].indice);
+  const enJuego = ps.map((p, k) => k).filter((k) => !descartadas.includes(k));
+
   const confiado = top[0].probabilidad >= ajustes.umbral
     && top[0].probabilidad - top[1].probabilidad >= ajustes.ventaja;
-
-  const base = { probabilidades: ps, ranking: top, confiado };
+  const base = { probabilidades: ps, ranking: top, confiado, descartadas };
   if (confiado) return { ...base, terminado: 'confianza' };
+  if (enJuego.length === 1) return { ...base, confiado: true, terminado: 'unica' };
   if (respondidas >= ajustes.maximo) return { ...base, terminado: 'maximo' };
 
-  const hActual = entropia(ps);
+  const hActual = entropiaEnJuego(ps, enJuego);
+  const totalEnJuego = enJuego.reduce((t, k) => t + ps[k], 0) || 1;
   let mejor = null;
   for (const p of PREGUNTAS) {
     if (respuestas[p.id]) continue;
     if (p.variable === 0 && edadDecidida(estado.edad, p.edad)) continue;
-    const pSi = ps.reduce((s, pk, k) => s + pk * probSi(motor, p, k, estado), 0);
+    const pSi = enJuego.reduce((t, k) => t + (ps[k] / totalEnJuego) * probSi(motor, p, k, estado), 0);
     const conSi = motor.predecir(estadoDesde({ ...respuestas, [p.id]: SI }));
     const conNo = motor.predecir(estadoDesde({ ...respuestas, [p.id]: NO }));
-    const ganancia = hActual - (pSi * entropia(conSi) + (1 - pSi) * entropia(conNo));
+    const ganancia = hActual - (pSi * entropiaEnJuego(conSi, enJuego) + (1 - pSi) * entropiaEnJuego(conNo, enJuego));
     if (!mejor || ganancia > mejor.ganancia) mejor = { pregunta: p, ganancia };
   }
   if (!mejor || mejor.ganancia < ajustes.ganancia) return { ...base, terminado: 'sin_preguntas' };
