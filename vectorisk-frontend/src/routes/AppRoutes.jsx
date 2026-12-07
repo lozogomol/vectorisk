@@ -1,6 +1,8 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import ErrorBoundary from '../shared/ErrorBoundary';
+import Spinner from '../shared/Spinner';
 
 import Welcome from '../presentation/welcome/Welcome';
 import Acceso from '../presentation/acceso/acceso';
@@ -14,10 +16,13 @@ import ExplorarVectores from '../presentation/clasificacion_vectores/explorar_ve
 import IdentificarVectores from '../presentation/clasificacion_vectores/identificar_vectores/identificar_vectores';
 import ClasificacionEnfermedades from '../presentation/clasificacion_enfermedades/clasificacion_enfermedades';
 import ExplorarEnfermedades from '../presentation/clasificacion_enfermedades/explorar_enfermedades/explorar_enfermedades';
-import IdentificarEnfermedades from '../presentation/clasificacion_enfermedades/identificar_enfermedades/identificar_enfermedades';
 import Backups from '../presentation/backups/backups';
 import Perfil from '../presentation/perfil/perfil';
 import Logs from '../presentation/logs/logs';
+
+// Identificar enfermedades se descarga aparte (three.js, framer-motion y el modelo): no pesa en el resto
+const IdentificarEnfermedades = lazy(() => import('../presentation/clasificacion_enfermedades/identificar_enfermedades/identificar_enfermedades'));
+const cargandoPagina = <div style={{ position: 'relative', height: '100vh' }}><Spinner capa claro /></div>;
 
 export default function AppRoutes() {
   return (
@@ -36,7 +41,7 @@ export default function AppRoutes() {
         <Route path="/identificar-vectores" element={<IdentificarVectores />} />
         <Route path="/clasificacion-enfermedades" element={<ClasificacionEnfermedades />} />
         <Route path="/explorar-enfermedades" element={<ExplorarEnfermedades />} />
-        <Route path="/identificar-enfermedades" element={<IdentificarEnfermedades />} />
+        <Route path="/identificar-enfermedades" element={<Suspense fallback={cargandoPagina}><IdentificarEnfermedades /></Suspense>} />
         <Route path="/backups" element={<Backups />} />
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/logs" element={<Logs />} />

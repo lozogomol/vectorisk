@@ -1,0 +1,77 @@
+/* Dona de PROBABILIDADES (shared/Dona.jsx): anillo en SVG con el porcentaje al centro y el nombre debajo.
+   La usan /identificar-vectores y /identificar-enfermedades (podio de 3: la primera al centro, más grande
+   y en dorado; las otras en azul noche). Colores solo con las variables de welcome/fondo/colores.js. */
+.idv-donas {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.idv-dona {
+  flex: 0 1 96px;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.idv-dona.is-primera { flex-basis: 124px; }
+.idv-dona-anillo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.idv-dona-anillo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* el anillo empieza a llenarse arriba */
+}
+.idv-dona-anillo circle {
+  fill: none;
+  stroke-width: 8;
+}
+.idv-dona-pista { stroke: rgba(var(--azul-noche-rgb), 0.06); }
+.idv-dona-lleno {
+  stroke: var(--azul-noche);
+  stroke-dasharray: 100;
+  animation: idv-llenar 0.9s ease-out both;
+  animation-delay: var(--retraso, 0ms);
+}
+.idv-dona.is-primera .idv-dona-lleno { stroke: var(--texto-acento); }
+.idv-dona-anillo strong {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--titulo-sobre-blanco);
+}
+.idv-dona.is-primera .idv-dona-anillo strong { font-size: 24px; }
+.idv-dona figcaption {
+  width: 100%;
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 1px;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.idv-dona.is-primera figcaption { font-weight: 700; }
+@keyframes idv-llenar {
+  from { stroke-dashoffset: 100; }
+}
+
+.idv-dona.idv-aparece { animation: vk-dona-fundido 0.4s ease both; animation-delay: var(--retraso, 0ms); }
+@keyframes vk-dona-fundido {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .idv-dona-lleno,
+  .idv-dona.idv-aparece { animation: none; }
+}

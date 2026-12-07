@@ -1,8 +1,471 @@
-/* Identificar enfermedades — contenedor principal con el mismo marco que /explorar-vectores:
-   borde fino azul noche, esquinas rectas y fondo blanco. Colores de welcome/fondo/colores.js. */
-.identificar-enfermedades-root .dashboard-content > .dashboard-frame {
-  border: 1px solid var(--azul-noche) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: #ffffff;
+/* =====================================================================================
+   IDENTIFICAR ENFERMEDADES — experiencia tipo "Akinator" con una esfera mágica.
+   Fondo de galaxia (SpaceGL, el mismo de la barra) a pantalla completa bajo la navbar.
+   Colores solo con las variables de welcome/fondo/colores.js.
+   ===================================================================================== */
+
+.identificar-enfermedades-root {
+  --ide-orbe: min(50vh, 440px);
+}
+
+/* ---- Marco: superficie de galaxia, como la barra de navegación ---- */
+.identificar-enfermedades-root .dashboard-content > .ide-marco {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--espacio-base);
+  background-image: var(--espacio-degradado);
+  background-attachment: fixed;
+  border: 1px solid var(--espacio-borde) !important;
+  border-radius: 0;
+  color: var(--texto-claro);
+}
+
+/* ---- Escenario: esfera arriba y panel debajo (en el resultado, lado a lado) ---- */
+.ide-escenario {
+  position: absolute;
+  inset: 0 0 32px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.ide-panel {
+  width: min(760px, 100%);
+  display: flex;
+  justify-content: center;
+}
+.ide-bloque {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+/* ---- Esfera + anillo de 12 estrellas ---- */
+.ide-orbe {
+  position: relative;
+  width: var(--ide-orbe);
+  aspect-ratio: 1 / 1;
+  flex: 0 0 auto;
+}
+/* El lienzo es más grande que el orbe para que la explosión de partículas no se corte */
+.ide-orbe-esfera {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+}
+.ide-orbe-esfera > div,
+.ide-esfera-canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.ide-anillo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ide-estrella {
+  fill: transparent;
+  stroke: var(--texto-claro);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.4;
+  transition: fill 0.4s ease, stroke 0.4s ease, opacity 0.4s ease;
+}
+.ide-estrella.is-on {
+  fill: var(--dorado);
+  stroke: var(--dorado);
+  opacity: 1;
+  filter: drop-shadow(0 0 3px var(--dorado));
+}
+
+/* ---- Pregunta: mayúsculas espaciadas con la letra de la navbar, letra por letra ---- */
+.ide-pregunta-caja {
+  min-height: 2.9em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(18px, 2.2vw, 26px);
+  width: 100%;
+}
+.ide-pregunta {
+  margin: 0;
+  font-family: 'Calibri', sans-serif;
+  font-weight: 700;
+  font-size: clamp(18px, 2.2vw, 26px);
+  line-height: 1.35;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--texto-claro);
+  text-shadow: 0 0 18px rgba(var(--azul-electrico-rgb), 0.9);
+}
+.ide-palabra { display: inline-block; white-space: pre; }
+.ide-letra { display: inline-block; }
+.ide-error {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: var(--dorado);
+}
+
+/* ---- Botones SÍ · NO · NO SÉ: rectángulos de galaxia, texto blanco que pasa a dorado ---- */
+.ide-botones {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.ide-boton {
+  position: relative;
+  height: var(--alto-barra);
+  min-width: 128px;
+  padding: 0 24px;
+  border: 1px solid var(--espacio-borde);
+  border-radius: 0;
+  background: rgba(var(--azul-noche-rgb), 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--texto-claro);
+  font-family: 'Calibri', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.3s ease;
+}
+.ide-boton:hover:not(:disabled),
+.ide-boton:focus-visible {
+  color: var(--texto-acento);
+  border-color: rgba(var(--texto-acento-rgb), 0.6);
+  box-shadow: 0 0 18px rgba(var(--texto-acento-rgb), 0.18), inset 0 0 14px rgba(var(--texto-acento-rgb), 0.08);
+  outline: none;
+}
+.ide-boton:disabled { opacity: 0.4; cursor: default; }
+.ide-boton.is-volver {
+  min-width: 0;
+  width: var(--alto-barra);
+  padding: 0;
+}
+.ide-boton.is-volver svg { width: 5mm; height: 5mm; }
+.ide-boton.is-comenzar { min-width: 200px; letter-spacing: 3px; }
+
+/* ---- Resultado ---- */
+.ide-escenario.is-resultado { gap: 16px; }
+.ide-resultado {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ide-veredicto { text-align: center; }
+.ide-antetitulo {
+  margin: 0 0 6px;
+  font-family: 'Calibri', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.35em;
+  color: var(--texto-claro);
+}
+.ide-nombre {
+  margin: 0;
+  font-family: 'Calibri', sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 4.4vw, 56px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texto-acento);
+  text-shadow: 0 0 24px rgba(var(--texto-acento-rgb), 0.45);
+}
+.ide-nombre.is-dudoso {
+  font-size: clamp(22px, 2.8vw, 34px);
+  letter-spacing: 0.18em;
+  color: var(--texto-claro);
+  text-shadow: 0 0 18px rgba(var(--azul-electrico-rgb), 0.9);
+}
+.ide-riesgo {
+  margin: 8px 0 0;
+  font-family: 'Calibri', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.25em;
+  color: var(--texto-claro);
+}
+
+/* Tarjetas con el estilo del sistema: encabezado de galaxia con texto dorado y contenido blanco */
+.ide-tarjetas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-tarjetas);
+}
+.ide-tarjeta {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--azul-noche);
+  background: var(--blanco);
+  min-width: 0;
+}
+.ide-tarjeta-titulo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--alto-barra);
+  flex: 0 0 var(--alto-barra);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--espacio-base);
+  background-image: var(--espacio-degradado);
+  background-attachment: fixed;
+  border-bottom: 1px solid var(--azul-noche);
+  font-family: 'Calibri', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--texto-acento);
+  white-space: nowrap;
+}
+.ide-tarjeta-contenido {
+  flex: 1;
+  min-height: 190px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  color: var(--azul-noche);
+  letter-spacing: 1px;
+  box-sizing: border-box;
+}
+.ide-marcadas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.ide-marcadas li::before {
+  content: '✦';
+  margin-right: 8px;
+  color: var(--texto-acento);
+}
+.ide-vacio {
+  margin: auto 0;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.7;
+}
+.ide-cuenta {
+  margin: auto 0 0;
+  padding-top: 10px;
+  font-size: 11px;
+  opacity: 0.7;
+  text-align: center;
+}
+
+/* Botones cuadrados (ver ficha, empezar de nuevo): como la columna de botones de las demás páginas */
+.ide-botones-cuadrados {
+  position: absolute;
+  top: var(--gap-tarjetas);
+  right: var(--gap-tarjetas);
+  z-index: 2;
+  width: calc(var(--alto-barra) + 2px);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--espacio-borde);
+  background-color: var(--espacio-base);
+  background-image: var(--espacio-degradado);
+  background-attachment: fixed;
+}
+.ide-cuadrado {
+  width: 100%;
+  height: var(--alto-barra);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--texto-claro);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.ide-cuadrado svg { width: 5mm; height: 5mm; }
+.ide-cuadrado:hover:not(:disabled),
+.ide-cuadrado:focus-visible { color: var(--texto-acento); outline: none; }
+.ide-cuadrado:disabled { opacity: 0.4; cursor: default; }
+
+/* Aviso fijo y discreto */
+.ide-aviso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  margin: 0;
+  padding: 0 12px;
+  text-align: center;
+  font-family: 'Calibri', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--texto-suave);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ---- Pantallas anchas: en el resultado, la esfera a la izquierda y los datos a la derecha ---- */
+@media (min-width: 1000px) {
+  .ide-escenario.is-resultado {
+    flex-direction: row;
+    gap: clamp(32px, 5vw, 80px);
+    padding-right: calc(var(--alto-barra) + 24px);
+  }
+  .ide-escenario.is-resultado .ide-orbe { width: min(46vh, 380px); }
+  .ide-escenario.is-resultado .ide-panel { width: min(600px, 52%); }
+}
+@media (max-width: 999px) {
+  .ide-escenario.is-resultado {
+    justify-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-top: calc(var(--alto-barra) * 2 + 18px);
+  }
+  .ide-escenario.is-resultado .ide-orbe { width: min(30vh, 260px); }
+}
+
+/* ---- Celular: esfera más chica arriba y botones grandes abajo ---- */
+@media (max-width: 700px) {
+  .identificar-enfermedades-root { --ide-orbe: min(36vh, 64vw); }
+  .ide-escenario.is-juego { justify-content: space-between; padding: 28px 12px 12px; }
+  .ide-escenario.is-juego .ide-panel { flex: 1; align-items: flex-end; }
+  .ide-escenario.is-juego .ide-bloque { height: 100%; justify-content: space-between; gap: 12px; }
+  .ide-pregunta { letter-spacing: 0.14em; }
+  .ide-pregunta-caja { flex: 1; }
+  .ide-botones { width: 100%; }
+  .ide-boton { flex: 1; min-width: 0; height: 60px; padding: 0 8px; font-size: 16px; }
+  .ide-boton.is-volver { flex: 0 0 60px; width: 60px; }
+  .ide-tarjetas { grid-template-columns: 1fr; }
+  .ide-escenario.is-resultado { padding: calc(var(--alto-barra) * 2 + 18px) 12px 12px; }
+  .ide-aviso { font-size: 10px; letter-spacing: 1px; bottom: 8px; }
+  .ide-escenario { bottom: 48px; }
+}
+
+/* =====================================================================================
+   ESFERA DE RESPALDO EN CSS (sin WebGL o con "reducir movimiento")
+   --ide-interior: color "r, g, b" según la confianza (azul → dorado → riesgo)
+   ===================================================================================== */
+.ide-esfera-css {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.ide-esfera-css > * { grid-area: 1 / 1; }
+.ide-esfera-css-halo {
+  width: 48%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--ide-interior), 0.5) 0%, rgba(var(--azul-electrico-rgb), 0.22) 45%, transparent 70%);
+  filter: blur(8px);
+}
+.ide-esfera-css-cuerpo {
+  position: relative;
+  width: 31.5%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--blanco) 35%, transparent) 0%, transparent 22%),
+    radial-gradient(circle at 50% 56%, rgba(var(--ide-interior), calc(0.25 + 0.55 * var(--ide-confianza))) 0%, transparent 62%),
+    radial-gradient(circle at 50% 50%, var(--indigo) 0%, var(--azul-noche) 78%);
+  box-shadow:
+    inset 0 0 28px rgba(var(--azul-electrico-rgb), 0.9),
+    inset 0 0 6px rgba(var(--ide-interior), 0.8),
+    0 0 36px rgba(var(--ide-interior), 0.45),
+    0 0 90px rgba(var(--azul-electrico-rgb), 0.35);
+  animation: ide-respirar 5s ease-in-out infinite;
+}
+.ide-esfera-css-nebulosa {
+  position: absolute;
+  inset: -25%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    transparent 0deg, rgba(var(--ide-interior), 0.45) 50deg, transparent 110deg,
+    color-mix(in srgb, var(--indigo) 80%, transparent) 170deg, transparent 220deg,
+    color-mix(in srgb, var(--dorado) 35%, transparent) 280deg, transparent 330deg);
+  filter: blur(14px);
+  mix-blend-mode: screen;
+  animation: ide-girar 18s linear infinite;
+}
+.ide-esfera-css-nebulosa.is-segunda {
+  inset: -10%;
+  opacity: 0.7;
+  animation-duration: 27s;
+  animation-direction: reverse;
+}
+.ide-esfera-css-brillo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, transparent 60%, rgba(var(--azul-electrico-rgb), 0.55) 92%, rgba(var(--ide-interior), 0.6) 100%);
+}
+.ide-esfera-css-polvo {
+  width: 50%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 12% 40%, var(--dorado) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 85% 30%, var(--dorado) 0 1px, transparent 2px),
+    radial-gradient(circle at 70% 88%, var(--dorado) 0 2px, transparent 3px),
+    radial-gradient(circle at 25% 82%, var(--dorado) 0 1px, transparent 2px),
+    radial-gradient(circle at 50% 4%, var(--dorado) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 96% 60%, var(--dorado) 0 1px, transparent 2px),
+    radial-gradient(circle at 4% 62%, var(--dorado) 0 1px, transparent 2px);
+  animation: ide-girar 40s linear infinite;
+}
+.ide-esfera-css.is-pensando .ide-esfera-css-nebulosa { animation-duration: 3s; }
+.ide-esfera-css.is-pensando .ide-esfera-css-polvo { animation-duration: 6s; }
+.ide-esfera-css.is-pensando .ide-esfera-css-cuerpo { animation: ide-pulsar 0.6s ease-in-out; }
+.ide-esfera-css.is-revelacion .ide-esfera-css-cuerpo { animation: ide-revelar 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ide-esfera-css.is-revelacion .ide-esfera-css-polvo { animation: ide-estallar 1.6s ease-out both; }
+.ide-esfera-css.is-resultado .ide-esfera-css-halo,
+.ide-esfera-css.is-revelacion .ide-esfera-css-halo { width: 56%; }
+
+@keyframes ide-girar { to { transform: rotate(360deg); } }
+@keyframes ide-respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes ide-pulsar { 50% { transform: scale(1.07); filter: brightness(1.35); } }
+@keyframes ide-revelar {
+  0% { transform: scale(1); filter: brightness(1); }
+  20% { transform: scale(1.12); filter: brightness(2.2); }
+  35% { transform: scale(0.15); filter: brightness(3); }
+  60% { transform: scale(0.15); filter: brightness(2); }
+  100% { transform: scale(1); filter: brightness(1.25); }
+}
+@keyframes ide-estallar {
+  0% { transform: scale(1); opacity: 1; }
+  40% { transform: scale(2.2) rotate(40deg); opacity: 0.8; }
+  100% { transform: scale(1) rotate(90deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ide-esfera-css *,
+  .ide-esfera-css.is-revelacion * { animation: none !important; }
 }

@@ -18,6 +18,13 @@ const DORADO = '#E6C35C';
 const NEGRO = '#000000';
 const GRIS_CENIZA = '#FAF8F2'; // el ÚNICO gris del sistema: blanco hueso super clarito
 const ROJO_SUAVE = '#E07A7A';  // solo para marcar campos obligatorios vacíos al guardar
+// Escala de calor del mapa, de frío a caliente (también colorea el riesgo de la esfera)
+const CALOR_AZUL = '#2C7BB6';
+const CALOR_CELESTE = '#ABD9E9';
+const CALOR_AMARILLO = '#FFFFBF';
+const CALOR_NARANJA = '#FDAE61';
+const CALOR_ROJO = '#D7191C';
+const INDIGO = '#3A2A8C'; // solo dentro de la esfera de /identificar-enfermedades (nebulosa)
 
 export const ESPACIO = {
   // ---- Fondo ----
@@ -48,7 +55,7 @@ export const MAPA = {
   etiqueta: AZUL_NOCHE,        // nombres de países, departamentos y ciudades
   haloEtiqueta: BLANCO,        // contorno de esos nombres, para leerlos sobre el color
   // Superficie de riesgo, de frío (bajo) a caliente (alto): azul, celeste, amarillo claro, naranja, rojo
-  calor: ['#2C7BB6', '#ABD9E9', '#FFFFBF', '#FDAE61', '#D7191C'],
+  calor: [CALOR_AZUL, CALOR_CELESTE, CALOR_AMARILLO, CALOR_NARANJA, CALOR_ROJO],
   opacidadCalor: 0.75,         // 0 = invisible, 1 = tapa por completo el mapa base
   // Departamentos sin registros de la enfermedad (/explorar-enfermedades): velo gris sobre el mapa base
   sinRegistro: AZUL_NOCHE,
@@ -56,6 +63,16 @@ export const MAPA = {
 };
 
 
+/** Esfera mágica de /identificar-enfermedades (WebGL y respaldo CSS) */
+export const ESFERA = {
+  noche: AZUL_NOCHE,        // fondo de la nebulosa interior
+  indigo: INDIGO,           // nubes de la nebulosa
+  electrico: AZUL_ELECTRICO, // brillo frío y borde (fresnel)
+  dorado: DORADO,           // destellos, partículas, estrellas del anillo y confianza media
+  blanco: BLANCO,           // núcleo del brillo
+  // Color hacia el que va la esfera cuando ya está segura, según el riesgo de la enfermedad (BD)
+  riesgo: { BAJO: CALOR_CELESTE, MEDIO: CALOR_NARANJA, ALTO: CALOR_ROJO, MUY_ALTO: CALOR_ROJO },
+};
 
 /** '#RRGGBB' -> [r, g, b] de 0 a 255 */
 export const hexARgb = (hex) => {
@@ -94,4 +111,5 @@ if (typeof document !== 'undefined') {
   raiz.setProperty('--mapa-agua', GRIS_CENIZA);
   raiz.setProperty('--gris-ceniza', GRIS_CENIZA);
   raiz.setProperty('--rojo-suave', ROJO_SUAVE);
+  raiz.setProperty('--indigo', INDIGO);
 }

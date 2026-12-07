@@ -11,8 +11,11 @@
   },
   "dependencies": {
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@turf/boolean-point-in-polygon": "^7.5.1",
     "axios": "^1.18.1",
+    "framer-motion": "^15.0.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.73.0",
     "maplibre-gl": "^6.19.0",
@@ -20,7 +23,8 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-leaflet": "^5.0.0",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",
