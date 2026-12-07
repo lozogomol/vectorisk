@@ -103,27 +103,11 @@ export function crearGrilla(limites, celdaKm = CELDA_KM) {
   };
 }
 
-/** Distancia en km (aprox. plana, suficiente para Bolivia) al punto más cercano */
-function distanciaMinima(lat, lng, puntos) {
-  const kx = KM_POR_GRADO * Math.cos(lat * RAD);
-  let minimo = Infinity;
-  for (const p of puntos) {
-    const dx = (p.lng - lng) * kx;
-    const dy = (p.lat - lat) * KM_POR_GRADO;
-    const d2 = dx * dx + dy * dy;
-    if (d2 < minimo) minimo = d2;
-  }
-  return Math.sqrt(minimo);
-}
-
 /**
- * Calcula la superficie y la pinta.
- * Opcional `alcance` = { radioKm, bordeKm }: el color solo aparece a menos de radioKm de algún
- * punto, y se desvanece suave en los últimos bordeKm (el resto queda transparente).
- * Sin `alcance` (como en /bolivia) cubre todo el contorno.
- * Devuelve { url, esquinas } o null si no hay datos.
+ * Calcula la superficie y la pinta, recortada a `contorno` (FeatureCollection: el país o
+ * algunos departamentos). Devuelve { url, esquinas } o null si no hay datos.
  */
-export function calcularSuperficie(grilla, puntos, contorno, alcance = null) {
+export function calcularSuperficie(grilla, puntos, contorno) {
   if (!grilla || !puntos.length) return null;
   const { ancho, alto, lngs, lats } = grilla;
 
@@ -139,14 +123,7 @@ export function calcularSuperficie(grilla, puntos, contorno, alcance = null) {
       img.data[i * 4] = TABLA[k];
       img.data[i * 4 + 1] = TABLA[k + 1];
       img.data[i * 4 + 2] = TABLA[k + 2];
-      let opacidad = 255;
-      if (alcance) {
-        const d = distanciaMinima(lats[r], lngs[c], puntos);
-        const lleno = alcance.radioKm - alcance.bordeKm;
-        const t = Math.min(1, Math.max(0, (d - lleno) / Math.max(1e-6, alcance.bordeKm)));
-        opacidad = Math.round(255 * (1 - t * t * (3 - 2 * t))); // desvanecido suave (smoothstep)
-      }
-      img.data[i * 4 + 3] = opacidad;
+      img.data[i * 4 + 3] = 255;
     }
   }
   cctx.putImageData(img, 0, 0);

@@ -435,7 +435,7 @@ export default function ExplorarEnfermedades() {
                   {/* IZQUIERDA: MAPA DE CALOR DE LA ENFERMEDAD (el mismo componente de /bolivia) */}
                   <div className="specimen-stage-frame exe-marco-mapa">
                     <SpaceGL seed={0.82} />
-                    <div className="specimen-image-container exe-mapa">
+                    <div className="specimen-image-container exe-mapa" data-departamentos={mapa.departamentos.join(', ')}>
                       <MapaCalorFijo ref={mapaRef} superficie={mapa.superficie} grises={mapa.grises} cargando={mapa.cargando} />
                       {imagenMapa && <img className="exe-mapa-impresion" src={imagenMapa} alt="Mapa de la enfermedad" />}
                     </div>
